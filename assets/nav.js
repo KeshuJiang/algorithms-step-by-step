@@ -5,12 +5,22 @@
      window.ROOT        = '' (for index.html) or '../' (for pages in problems/)
      window.PROBLEM_ID  = '455' (omit on the landing page)
 
+   Language: English by default, Chinese via the selector in the top-right
+   corner. The choice is saved in localStorage. Pages read Algo.lang and use
+   Algo.T('English text','中文文本') for their own strings.
+
    To add a problem page:
      1. create problems/<id>-<name>.html (copy an existing one)
      2. add its path to FILES below
    ===================================================================== */
 (function(){
 const ROOT=window.ROOT||'';
+
+const LANG_KEY='algo-lang';
+let LANG='en';
+try{if(localStorage.getItem(LANG_KEY)==='zh')LANG='zh'}catch(e){}
+document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+const T=(en,zh)=>LANG==='zh'?zh:en;
 
 const CATEGORIES=[
  {id:'basics',name:'Algorithm Basics',items:[
@@ -102,8 +112,43 @@ const CATEGORIES=[
   {id:'207',tag:'207',title:'Course Schedule'}]}
 ];
 
-/* LeetCode URL slugs, keyed by problem id. Change LC_BASE to use another site, e.g. 'https://leetcode.cn/problems/' */
-const LC_BASE='https://leetcode.com/problems/';
+/* Chinese names, keyed by category id or problem id. */
+const ZH={
+ basics:'算法基础','b-time':'时间复杂度','b-space':'空间复杂度','b-recursion':'递归算法的复杂度',
+ array:'数组','704':'二分查找','27':'移除元素','977':'有序数组的平方','209':'长度最小的子数组','59':'螺旋矩阵 II',
+ linkedlist:'链表','203':'移除链表元素','707':'设计链表','206':'反转链表','24':'两两交换链表中的节点','19':'删除链表的倒数第 N 个结点','142':'环形链表 II',
+ hash:'哈希表','242':'有效的字母异位词','349':'两个数组的交集','202':'快乐数','1':'两数之和','454':'四数相加 II',
+ string:'字符串','344':'反转字符串','541':'反转字符串 II','151':'反转字符串中的单词','28':'找出字符串中第一个匹配项的下标','459':'重复的子字符串',
+ twopointers:'双指针','283':'移动零','11':'盛最多水的容器','15':'三数之和','18':'四数之和',
+ stackqueue:'栈与队列','232':'用栈实现队列','225':'用队列实现栈','20':'有效的括号','150':'逆波兰表达式求值','239':'滑动窗口最大值','347':'前 K 个高频元素',
+ tree:'二叉树','144':'二叉树的前序遍历','102':'二叉树的层序遍历','226':'翻转二叉树','101':'对称二叉树','104':'二叉树的最大深度','98':'验证二叉搜索树','236':'二叉树的最近公共祖先',
+ backtracking:'回溯','77':'组合','216':'组合总和 III','39':'组合总和','17':'电话号码的字母组合','46':'全排列','51':'N 皇后',
+ greedy:'贪心','455':'分发饼干','376':'摆动序列','53':'最大子数组和','122':'买卖股票的最佳时机 II','55':'跳跃游戏','45':'跳跃游戏 II','56':'合并区间','435':'无重叠区间',
+ dp:'动态规划','509':'斐波那契数','70':'爬楼梯','746':'使用最小花费爬楼梯','62':'不同路径','416':'分割等和子集','322':'零钱兑换','300':'最长递增子序列','1143':'最长公共子序列',
+ monostack:'单调栈','739':'每日温度','496':'下一个更大元素 I','503':'下一个更大元素 II','42':'接雨水','84':'柱状图中最大的矩形',
+ graph:'图论','797':'所有可能的路径','200':'岛屿数量','695':'岛屿的最大面积','463':'岛屿的周长','127':'单词接龙','207':'课程表'
+};
+const title=it=>LANG==='zh'&&ZH[it.id]||it.title;
+const catName=c=>LANG==='zh'&&ZH[c.id]||c.name;
+const SITE=T('Algorithms, step by step','算法逐步图解');
+
+/* Shared UI strings for problem pages. */
+const ui={
+  back:T('← Back','← 上一步'),next:T('Next →','下一步 →'),play:T('Play','播放'),pause:T('Pause','暂停'),
+  replay:T('Replay','重播'),reset:T('Reset','重置'),run:T('Run','运行'),speed:T('Speed','速度'),
+  prevAria:T('Previous step','上一步'),nextAria:T('Next step','下一步'),code:T('Solution code','解法代码'),
+  step:(k,n)=>T('Step '+k+' / '+n,'第 '+k+' / '+n+' 步'),
+  problem:T('Problem','题目'),example:T('Example','示例'),approach:T('Approach','思路'),
+  input:T('Input','输入'),output:T('Output','输出'),explain:T('Explanation','解释'),
+  /* Problem statement card: text is HTML, ex = {input, output, explain} */
+  statement:(text,ex)=>'<div class="card stmt"><span class="sectag">'+ui.problem+'</span><p>'+text+'</p>'+
+    '<div class="ex"><span class="sectag">'+ui.example+'</span><pre>'+ui.input+': '+ex.input+'\n'+ui.output+': '+ex.output+'</pre>'+
+    (ex.explain?'<p>'+ui.explain+T(': ','：')+ex.explain+'</p>':'')+'</div></div>',
+  approach_:(text)=>'<p class="lede approach"><span class="sectag">'+ui.approach+'</span>'+text+'</p>'
+};
+
+/* LeetCode URL slugs, keyed by problem id. Chinese mode links to leetcode.cn, which uses the same slugs. */
+const LC_BASE=T('https://leetcode.com/problems/','https://leetcode.cn/problems/');
 const SLUGS={
  '704':'binary-search','27':'remove-element','977':'squares-of-a-sorted-array','209':'minimum-size-subarray-sum','59':'spiral-matrix-ii',
  '203':'remove-linked-list-elements','707':'design-linked-list','206':'reverse-linked-list','24':'swap-nodes-in-pairs','19':'remove-nth-node-from-end-of-list','142':'linked-list-cycle-ii',
@@ -140,16 +185,16 @@ if(found)openCats.add(found.cat.id);
 
 function buildNav(){
   const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>';
-  nav.innerHTML='<a class="brand" href="'+ROOT+'index.html"><b>Algorithms</b><span>step by step</span></a>'+
+  nav.innerHTML='<a class="brand" href="'+ROOT+'index.html"><b>'+T('Algorithms','算法')+'</b><span>'+T('step by step','逐步图解')+'</span></a>'+
    CATEGORIES.map(c=>{
      const live=c.items.filter(i=>FILES[i.id]).length;
      return '<div class="cat'+(live?' has-live':'')+'" data-cat="'+c.id+'">'+
-      '<button type="button" aria-expanded="false">'+chev+'<span class="cname">'+c.name+'</span><span class="cnt">'+(live?live+'/':'')+c.items.length+'</span></button>'+
+      '<button type="button" aria-expanded="false">'+chev+'<span class="cname">'+catName(c)+'</span><span class="cnt">'+(live?live+'/':'')+c.items.length+'</span></button>'+
       '<div class="list">'+c.items.map(i=>{
-        const inner='<span class="n">'+(i.tag||'·')+'</span><span class="t">'+i.title+'</span>';
+        const inner='<span class="n">'+(i.tag||'·')+'</span><span class="t">'+title(i)+'</span>';
         return FILES[i.id]
           ? '<a class="it live" data-id="'+i.id+'" href="'+ROOT+FILES[i.id]+'">'+inner+'</a>'
-          : '<span class="it soon" data-id="'+i.id+'" title="No animation yet">'+inner+'</span>';
+          : '<span class="it soon" data-id="'+i.id+'" title="'+T('No animation yet','暂无动画')+'">'+inner+'</span>';
       }).join('')+'</div></div>';
    }).join('');
   nav.querySelectorAll('.cat>button').forEach(b=>b.addEventListener('click',()=>{
@@ -169,21 +214,31 @@ function sync(){
 function openDrawer(){nav.classList.add('open');document.getElementById('scrim').classList.add('show')}
 function closeDrawer(){nav.classList.remove('open');document.getElementById('scrim').classList.remove('show')}
 
+nav.setAttribute('aria-label',T('Problems','题目'));
 buildNav();sync();
 const menu=document.getElementById('menu'),scrim=document.getElementById('scrim');
-if(menu)menu.onclick=openDrawer;
+if(menu){menu.onclick=openDrawer;menu.textContent=T('☰ Problems','☰ 题目');menu.setAttribute('aria-label',T('Open problem list','打开题目列表'))}
+
+/* Language selector, top-right corner of every page. */
+const langBox=document.createElement('div');langBox.className='langsel';
+langBox.innerHTML='<select aria-label="'+T('Language','语言')+'"><option value="en">English</option><option value="zh">中文</option></select>'+
+  '<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const langSel=langBox.firstChild;
+langSel.value=LANG;
+langSel.onchange=()=>{try{localStorage.setItem(LANG_KEY,langSel.value)}catch(e){}location.reload()};
+document.body.appendChild(langBox);
 if(scrim)scrim.onclick=closeDrawer;
 
 /* Call this from a problem page after its demo is mounted. */
 function finish(){
   if(!found)return;
   const {it}=found;
-  document.title=it.title+' · Algorithms, step by step';
-  const tt=document.getElementById('toptitle');if(tt)tt.textContent=it.title;
+  document.title=title(it)+' · '+SITE;
+  const tt=document.getElementById('toptitle');if(tt)tt.textContent=title(it);
   const url=lcUrl(it);
   const ey=document.querySelector('.eyebrow');
-  if(url&&ey&&!ey.querySelector('.lc'))ey.insertAdjacentHTML('beforeend','<a class="lc" href="'+url+'" target="_blank" rel="noopener">Open on LeetCode ↗</a>');
+  if(url&&ey&&!ey.querySelector('.lc'))ey.insertAdjacentHTML('beforeend','<a class="lc" href="'+url+'" target="_blank" rel="noopener">'+T('Open on LeetCode ↗','在力扣上打开 ↗')+'</a>');
 }
 
-window.Algo={CATEGORIES,FILES,lcUrl,findItem,finish};
+window.Algo={CATEGORIES,FILES,lcUrl,findItem,finish,lang:LANG,T,title,catName,ui,SITE};
 })();

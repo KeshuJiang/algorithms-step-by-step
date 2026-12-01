@@ -21,37 +21,40 @@
 <script>window.ROOT='../';window.PROBLEM_ID='455';</script>
 <script src="../assets/nav.js"></script>
 <script>
+const T=Algo.T,UI=Algo.ui;
 const COOKIE_CODE=[
 '<span class="kw">class</span> Solution:',
 '    <span class="kw">def</span> findContentChildren(self, g, s):',
-'        g.sort()  <span class="cm"># sort the kids by greed factor</span>',
-'        s.sort()  <span class="cm"># sort the cookies by size</span>',
-'        index = <span class="nb">len</span>(s) - <span class="nb">1</span>  <span class="cm"># index into the cookies, starting from the last (biggest) one</span>',
-'        result = <span class="nb">0</span>  <span class="cm"># number of satisfied kids</span>',
-'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(g)-<span class="nb">1</span>, -<span class="nb">1</span>, -<span class="nb">1</span>):  <span class="cm"># iterate over the kids, starting from the greediest</span>',
-'            <span class="kw">if</span> index >= <span class="nb">0</span> <span class="kw">and</span> s[index] >= g[i]:  <span class="cm"># check the biggest remaining cookie</span>',
+'        g.sort()  <span class="cm"># '+T('sort the kids by greed factor','按胃口值给孩子排序')+'</span>',
+'        s.sort()  <span class="cm"># '+T('sort the cookies by size','按尺寸给饼干排序')+'</span>',
+'        index = <span class="nb">len</span>(s) - <span class="nb">1</span>  <span class="cm"># '+T('index into the cookies, starting from the last (biggest) one','饼干下标，从最后（最大）的一块开始')+'</span>',
+'        result = <span class="nb">0</span>  <span class="cm"># '+T('number of satisfied kids','被满足的孩子数')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(g)-<span class="nb">1</span>, -<span class="nb">1</span>, -<span class="nb">1</span>):  <span class="cm"># '+T('iterate over the kids, starting from the greediest','遍历孩子，从胃口最大的开始')+'</span>',
+'            <span class="kw">if</span> index >= <span class="nb">0</span> <span class="kw">and</span> s[index] >= g[i]:  <span class="cm"># '+T('check the biggest remaining cookie','检查剩下最大的饼干')+'</span>',
 '                result += <span class="nb">1</span>',
 '                index -= <span class="nb">1</span>',
 '        <span class="kw">return</span> result'
 ];
 
 const COOKIE_TEMPLATE=
-'<div class="eyebrow">Greedy · LeetCode 455</div>'+
-'<h1>Assign cookies</h1>'+
-'<p class="lede">Each kid has a greed factor <b>g</b>. Each cookie has a size <b>s</b>. A cookie satisfies a kid when <b>s ≥ g</b>. Step through the greedy solution: serve the hungriest kid with the biggest cookie.</p>'+
-'<div class="legend"><span><b>Taller block</b> = greedier kid</span><span><b>Wider cookie</b> = bigger cookie</span><span><b>Orange</b> = being checked</span><span><b>Green</b> = satisfied</span><span><b>Gray</b> = skipped</span></div>'+
+'<div class="eyebrow">'+T('Greedy','贪心')+' · LeetCode 455</div>'+
+'<h1>'+T('Assign cookies','分发饼干')+'</h1>'+
+UI.statement(T('You want to hand out cookies to kids. Kid <code>i</code> has a greed factor <code>g[i]</code>, the smallest cookie size that will satisfy them. Cookie <code>j</code> has size <code>s[j]</code>. Each kid gets at most one cookie, and kid <code>i</code> is satisfied when <code>s[j] ≥ g[i]</code>. Return the largest number of kids you can satisfy.','你要给孩子们分饼干。孩子 <code>i</code> 有一个胃口值 <code>g[i]</code>，即能满足这个孩子的最小饼干尺寸；饼干 <code>j</code> 的尺寸是 <code>s[j]</code>。每个孩子最多分到一块饼干，当 <code>s[j] ≥ g[i]</code> 时孩子 <code>i</code> 会被满足。返回最多能满足的孩子数。'),
+  {input:'g = [1,2,3], s = [1,1]',output:'1',explain:T('Both cookies have size 1, so only the kid with greed 1 can be satisfied.','两块饼干的尺寸都是 1，只有胃口为 1 的孩子能被满足。')})+
+UI.approach_(T('<b>Greedy.</b> Sort both arrays, then serve the hungriest kid with the biggest cookie that is left. If even that cookie is too small, no cookie can satisfy this kid, so skip them. Sorting costs O(n log n + m log m), and the sweep is O(n).','<b>贪心。</b>把两个数组都排序，然后用剩下最大的饼干去满足胃口最大的孩子。如果连这块饼干都不够大，就没有饼干能满足这个孩子，直接跳过。排序耗时 O(n log n + m log m)，遍历耗时 O(n)。'))+
+'<div class="legend">'+T('<span><b>Taller block</b> = greedier kid</span><span><b>Wider cookie</b> = bigger cookie</span><span><b>Orange</b> = being checked</span><span><b>Green</b> = satisfied</span><span><b>Gray</b> = skipped</span>','<span><b>方块越高</b> = 胃口越大</span><span><b>饼干越宽</b> = 饼干越大</span><span><b>橙色</b> = 正在检查</span><span><b>绿色</b> = 已满足</span><span><b>灰色</b> = 已跳过</span>')+'</div>'+
 '<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
 '<div class="bar"><i id="prog"></i></div>'+
 '<div class="controls">'+
- '<button id="prev" aria-label="Previous step">← Back</button>'+
- '<button id="play" class="primary">Play</button>'+
- '<button id="next" aria-label="Next step">Next →</button>'+
- '<button id="reset">Reset</button>'+
- '<select id="speed" aria-label="Speed"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
  '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
 '</div>'+
 '<div class="grid">'+
- '<div class="code" aria-label="Solution code"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
  '<div class="side">'+
   '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>index</small><strong id="vidx">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
   '<div class="card say" id="say" aria-live="polite"></div>'+
@@ -59,9 +62,9 @@ const COOKIE_TEMPLATE=
 '</div>'+
 '<div class="card custom">'+
  '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
- '<div><label for="gin">Greed g</label><input id="gin" value="7, 2, 5, 9, 3"></div>'+
- '<div><label for="sin">Cookies s</label><input id="sin" value="6, 1, 8, 2"></div>'+
- '<button id="run" class="primary">Run</button>'+
+ '<div><label for="gin">'+T('Greed g','胃口 g')+'</label><input id="gin" value="7, 2, 5, 9, 3"></div>'+
+ '<div><label for="sin">'+T('Cookies s','饼干 s')+'</label><input id="sin" value="6, 1, 8, 2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
  '<div class="err" id="err"></div>'+
 '</div>';
 
@@ -74,26 +77,26 @@ function buildCookieSteps(g,s){
   const out=[];
   let st={kidOrder:ks.map(k=>k.id),cookieOrder:cs.map(c=>c.id),i:null,idx:null,result:null,pairs:[],ok:[],skip:[],used:[],line:1,msg:'',tag:'Setup'};
   const push=p=>{st={...st,...p};out.push(st)};
-  push({line:1,tag:'The problem',msg:'<b>'+n+' kid'+(n>1?'s':'')+'</b> each have a greed factor <b>g</b>, and <b>'+m+' cookie'+(m>1?'s':'')+'</b> have a size <b>s</b>. A cookie satisfies a kid when s ≥ g, and each kid gets at most one. How many kids can we satisfy?'});
-  push({line:2,tag:'Sort',kidOrder:sk.map(k=>k.id),msg:'Sort <b>g</b> ascending. The kids are now ordered by greed, and the hungriest is on the right.'});
-  push({line:3,tag:'Sort',cookieOrder:sc.map(c=>c.id),msg:'Sort <b>s</b> ascending. The biggest cookie is on the right.'});
-  push({line:4,tag:'Pointer',idx:m-1,msg:'<b>index</b> starts at the last cookie, position '+(m-1)+', which is the biggest (size '+ss[m-1]+').'});
-  push({line:5,tag:'Counter',result:0,msg:'<b>result</b> counts satisfied kids. It starts at 0.'});
+  push({line:1,tag:T('The problem','题目'),msg:T('<b>'+n+' kid'+(n>1?'s':'')+'</b> each have a greed factor <b>g</b>, and <b>'+m+' cookie'+(m>1?'s':'')+'</b> have a size <b>s</b>. A cookie satisfies a kid when s ≥ g, and each kid gets at most one. How many kids can we satisfy?','<b>'+n+' 个孩子</b>各有一个胃口值 <b>g</b>，<b>'+m+' 块饼干</b>各有一个尺寸 <b>s</b>。当 s ≥ g 时饼干能满足孩子，每个孩子最多分到一块。最多能满足多少个孩子？')});
+  push({line:2,tag:T('Sort','排序'),kidOrder:sk.map(k=>k.id),msg:T('Sort <b>g</b> ascending. The kids are now ordered by greed, and the hungriest is on the right.','把 <b>g</b> 升序排序。孩子按胃口排好，胃口最大的在最右边。')});
+  push({line:3,tag:T('Sort','排序'),cookieOrder:sc.map(c=>c.id),msg:T('Sort <b>s</b> ascending. The biggest cookie is on the right.','把 <b>s</b> 升序排序。最大的饼干在最右边。')});
+  push({line:4,tag:T('Pointer','指针'),idx:m-1,msg:T('<b>index</b> starts at the last cookie, position '+(m-1)+', which is the biggest (size '+ss[m-1]+').','<b>index</b> 从最后一块饼干开始，即位置 '+(m-1)+'，它是最大的（尺寸 '+ss[m-1]+'）。')});
+  push({line:5,tag:T('Counter','计数器'),result:0,msg:T('<b>result</b> counts satisfied kids. It starts at 0.','<b>result</b> 记录被满足的孩子数，初始为 0。')});
   let idx=m-1,res=0;
   for(let i=n-1;i>=0;i--){
     const kid=sk[i].id;
-    push({line:6,tag:'Next kid',i,msg:(i===n-1?'Greedy idea: serve the hungriest kid first, using the biggest cookie. ':'')+'Take the kid at position <b>'+i+'</b>, who wants g = <b>'+gs[i]+'</b>.'});
+    push({line:6,tag:T('Next kid','下一个孩子'),i,msg:T((i===n-1?'Greedy idea: serve the hungriest kid first, using the biggest cookie. ':'')+'Take the kid at position <b>'+i+'</b>, who wants g = <b>'+gs[i]+'</b>.',(i===n-1?'贪心思路：先用最大的饼干满足胃口最大的孩子。':'')+'看位置 <b>'+i+'</b> 的孩子，胃口 g = <b>'+gs[i]+'</b>。')});
     if(idx>=0&&ss[idx]>=gs[i]){
-      push({line:7,tag:'Check',msg:'Is cookie <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b>? <b>Yes.</b> The biggest cookie left is big enough.'});
+      push({line:7,tag:T('Check','检查'),msg:T('Is cookie <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b>? <b>Yes.</b> The biggest cookie left is big enough.','饼干 <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b> 吗？<b>是。</b>剩下最大的饼干够大。')});
       res++;
-      push({line:8,tag:'Match',result:res,pairs:st.pairs.concat([[kid,sc[idx].id]]),ok:st.ok.concat([kid]),used:st.used.concat([sc[idx].id]),msg:'Give cookie <b>'+ss[idx]+'</b> to this kid. <b>result</b> becomes <b>'+res+'</b>.'});
+      push({line:8,tag:T('Match','匹配'),result:res,pairs:st.pairs.concat([[kid,sc[idx].id]]),ok:st.ok.concat([kid]),used:st.used.concat([sc[idx].id]),msg:T('Give cookie <b>'+ss[idx]+'</b> to this kid. <b>result</b> becomes <b>'+res+'</b>.','把饼干 <b>'+ss[idx]+'</b> 分给这个孩子。<b>result</b> 变为 <b>'+res+'</b>。')});
       idx--;
-      push({line:9,tag:'Move pointer',idx,msg:idx>=0?'That cookie is used, so <b>index</b> moves left to the next biggest cookie, size <b>'+ss[idx]+'</b>.':'That cookie is used, and <b>index</b> is now <b>−1</b>: no cookies remain.'});
+      push({line:9,tag:T('Move pointer','移动指针'),idx,msg:idx>=0?T('That cookie is used, so <b>index</b> moves left to the next biggest cookie, size <b>'+ss[idx]+'</b>.','这块饼干已用掉，<b>index</b> 左移到下一块最大的饼干，尺寸 <b>'+ss[idx]+'</b>。'):T('That cookie is used, and <b>index</b> is now <b>−1</b>: no cookies remain.','这块饼干已用掉，<b>index</b> 现在是 <b>−1</b>：没有饼干了。')});
     }else{
-      push({line:7,tag:'Check',skip:st.skip.concat([kid]),msg:idx>=0?'Is cookie <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b>? <b>No.</b> Even the biggest cookie left is too small, and every smaller one is too. This kid goes hungry, so skip them.':'<b>index</b> is −1, so there are no cookies left. The condition is false and this kid goes hungry.'});
+      push({line:7,tag:T('Check','检查'),skip:st.skip.concat([kid]),msg:idx>=0?T('Is cookie <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b>? <b>No.</b> Even the biggest cookie left is too small, and every smaller one is too. This kid goes hungry, so skip them.','饼干 <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b> 吗？<b>否。</b>剩下最大的饼干都不够，更小的就更不行了。这个孩子分不到饼干，跳过。'):T('<b>index</b> is −1, so there are no cookies left. The condition is false and this kid goes hungry.','<b>index</b> 为 −1，已经没有饼干了。条件不成立，这个孩子分不到饼干。')});
     }
   }
-  push({line:10,tag:'Done',i:null,idx:null,done:true,msg:'Return <b>'+res+'</b>. '+res+' of '+n+' kid'+(n>1?'s are':' is')+' satisfied. Sorting made the greedy choice safe: the hungriest kid gets the biggest cookie, or nobody can satisfy them.'});
+  push({line:10,tag:T('Done','完成'),i:null,idx:null,done:true,msg:T('Return <b>'+res+'</b>. '+res+' of '+n+' kid'+(n>1?'s are':' is')+' satisfied. Sorting made the greedy choice safe: the hungriest kid gets the biggest cookie, or nobody can satisfy them.','返回 <b>'+res+'</b>。'+n+' 个孩子中有 '+res+' 个被满足。排序保证了贪心选择是安全的：胃口最大的孩子要么得到最大的饼干，要么没有任何饼干能满足这个孩子。')});
   return out;
 }
 
@@ -133,7 +136,7 @@ function mountAssignCookies(root){
     links=document.createElementNS('http://www.w3.org/2000/svg','svg');links.setAttribute('id','links');
     links.setAttribute('width',(maxCount+1)*W);links.setAttribute('height',SH);
     stage.appendChild(links);
-    stage.insertAdjacentHTML('beforeend','<div class="rowlabel" style="top:'+(YK-62)+'px"><b>Kids</b>greed g</div><div class="rowlabel" style="top:'+(YC-40)+'px"><b>Cookies</b>size s</div>');
+    stage.insertAdjacentHTML('beforeend','<div class="rowlabel" style="top:'+(YK-62)+'px">'+T('<b>Kids</b>greed g','<b>孩子</b>胃口 g')+'</div><div class="rowlabel" style="top:'+(YC-40)+'px">'+T('<b>Cookies</b>size s','<b>饼干</b>尺寸 s')+'</div>');
     g.forEach((v,id)=>{const o=kidSVG(v,max);kidH[id]=o.h;const d=document.createElement('div');d.className='item kid';d.innerHTML=o.svg+'<div class="idx"></div>';stage.appendChild(d);kidEls[id]=d});
     s.forEach((v,id)=>{const o=cookieSVG(v,max,id);cookieH[id]=o.h;const d=document.createElement('div');d.className='item cookie';d.innerHTML=o.svg+'<div class="idx"></div>';stage.appendChild(d);cookieEls[id]=d});
     ptrI=document.createElement('div');ptrI.className='ptr down';ptrI.innerHTML='<span></span>';stage.appendChild(ptrI);
@@ -196,11 +199,11 @@ function mountAssignCookies(root){
     const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
     if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
     $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
-    $q('stepno').textContent='Step '+(n+1)+' / '+steps.length;
+    $q('stepno').textContent=UI.step(n+1,steps.length);
     $q('prog').style.width=(n/(steps.length-1)*100)+'%';
     $q('prev').disabled=n===0;$q('next').disabled=n===steps.length-1;
     $q('prev').style.opacity=n===0?.45:1;$q('next').style.opacity=n===steps.length-1?.45:1;
-    $q('play').textContent=timer?'Pause':(n===steps.length-1?'Replay':'Play');
+    $q('play').textContent=timer?UI.pause:(n===steps.length-1?UI.replay:UI.play);
   }
 
   function stop(){if(timer){clearTimeout(timer);timer=null}}
@@ -228,10 +231,10 @@ function mountAssignCookies(root){
   window.addEventListener('resize',doFit);
 
   const PRESETS=[
-    ['Mixed',[7,2,5,9,3],[6,1,8,2]],
-    ['Classic',[1,2,3],[1,1]],
-    ['Plenty of cookies',[1,2],[1,2,3]],
-    ['Too small',[5,6,7],[1,2,3]]
+    [T('Mixed','混合'),[7,2,5,9,3],[6,1,8,2]],
+    [T('Classic','经典'),[1,2,3],[1,1]],
+    [T('Plenty of cookies','饼干充足'),[1,2],[1,2,3]],
+    [T('Too small','饼干太小'),[5,6,7],[1,2,3]]
   ];
   function parse(t){
     if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
@@ -240,7 +243,7 @@ function mountAssignCookies(root){
   }
   function runInputs(){
     const g=parse($q('gin').value),s=parse($q('sin').value);
-    if(!g||!s){$q('err').textContent='Enter 1 to 8 whole numbers from 1 to 9 in each box, separated by commas.';return false}
+    if(!g||!s){$q('err').textContent=T('Enter 1 to 8 whole numbers from 1 to 9 in each box, separated by commas.','每个输入框请输入 1 到 8 个 1 到 9 之间的整数，用逗号分隔。');return false}
     $q('err').textContent='';setup(g,s);return true;
   }
   $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};

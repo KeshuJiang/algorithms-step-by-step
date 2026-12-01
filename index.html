@@ -16,10 +16,10 @@
   <div>
     <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
     <main id="view"><div class="wrap">
-  <div class="eyebrow">Interactive algorithms</div>
-  <h1>Algorithms, step by step</h1>
-  <p class="lede">Each problem is an animated walk-through of the solution code. Pick a problem in the sidebar, or start with one below. Every problem lives in its own HTML file under <code>problems/</code>.</p>
-  <h2 class="sec">Ready to explore</h2>
+  <div class="eyebrow" id="eyebrow">Interactive algorithms</div>
+  <h1 id="h1">Algorithms, step by step</h1>
+  <p class="lede" id="lede">Each problem is an animated walk-through of the solution code. Pick a problem in the sidebar, or start with one below. Every problem lives in its own HTML file under <code>problems/</code>.</p>
+  <h2 class="sec" id="sec">Ready to explore</h2>
   <div class="cards" id="cards"></div>
 </div></main>
   </div>
@@ -27,15 +27,23 @@
 <script>window.ROOT='';</script>
 <script src="assets/nav.js"></script>
 <script>
+const T=Algo.T;
+if(Algo.lang==='zh'){
+  document.title=Algo.SITE;
+  document.getElementById('eyebrow').textContent='交互式算法';
+  document.getElementById('h1').textContent=Algo.SITE;
+  document.getElementById('lede').innerHTML='每道题都是对解法代码的逐步动画演示。在侧边栏中选择一道题，或从下面的题目开始。每道题都是 <code>problems/</code> 目录下的一个独立 HTML 文件。';
+  document.getElementById('sec').textContent='开始探索';
+}
 const cards=document.getElementById('cards');
 Object.keys(Algo.FILES).forEach(id=>{
   const f=Algo.findItem(id);if(!f)return;
   const a=document.createElement('a');a.className='card pc';a.href=Algo.FILES[id];
-  a.innerHTML='<small>'+f.cat.name+' · '+f.it.tag+'</small><b>'+f.it.title+'</b><span>Step-through animation</span>';
+  a.innerHTML='<small>'+Algo.catName(f.cat)+' · '+f.it.tag+'</small><b>'+Algo.title(f.it)+'</b><span>'+T('Step-through animation','逐步动画')+'</span>';
   cards.appendChild(a);
 });
 const total=Algo.CATEGORIES.reduce((n,c)=>n+c.items.filter(i=>i.tag).length,0);
-document.querySelector('.lede').insertAdjacentHTML('afterend','<p class="lede" style="margin-top:-14px">'+Object.keys(Algo.FILES).length+' of '+total+' problems have an animation so far.</p>');
+document.querySelector('.lede').insertAdjacentHTML('afterend','<p class="lede" style="margin-top:-14px">'+T(Object.keys(Algo.FILES).length+' of '+total+' problems have an animation so far.','目前 '+total+' 道题中已有 '+Object.keys(Algo.FILES).length+' 道配有动画。')+'</p>');
 </script>
 </body>
 </html>

@@ -30,6 +30,7 @@ The sidebar lists the full curriculum: arrays, linked lists, hash tables, string
 - The code panel highlights the line that is running, and the state panel shows the current variable values.
 - Type your own input and click **Run**, or pick one of the presets.
 - **Open on LeetCode ↗** links to the original problem.
+- The selector in the top-right corner switches between English (default) and 中文. The choice is saved in the browser, and Chinese mode links to leetcode.cn.
 
 ## Project structure
 
@@ -47,9 +48,11 @@ assign-cookies.html   Original standalone version of 455 (not linked from the si
 
 1. Copy an existing page in `problems/` to `problems/<id>-<name>.html`.
 2. Set `window.PROBLEM_ID` to the problem's id (it must match an `id` in `CATEGORIES` in `assets/nav.js`).
-3. Write the solution code, the template, and a step generator. Keep the generator pure (no DOM access), like `buildMergeSteps` in `56-merge-intervals.html`, so it is easy to test.
-4. Call `Algo.finish()` once the demo is mounted. It sets the page title and adds the LeetCode link.
-5. Register the page in `FILES` in `assets/nav.js`:
+3. Start the template with the problem, then the algorithm: `Algo.ui.statement(text, {input, output, explain})` renders the **Problem** card with an example, and `Algo.ui.approach_(text)` renders the **Approach** paragraph below it.
+4. Write the solution code, the template, and a step generator. Keep the generator pure (no DOM access), like `buildMergeSteps` in `56-merge-intervals.html`, so it is easy to test.
+5. Write every user-visible string as `Algo.T('English','中文')`, and use `Algo.ui` for the shared control labels. Add the Chinese problem title to `ZH` in `assets/nav.js` if it is missing.
+6. Call `Algo.finish()` once the demo is mounted. It sets the page title and adds the LeetCode link.
+7. Register the page in `FILES` in `assets/nav.js`:
    ```js
    const FILES={
      '455':'problems/455-assign-cookies.html',
@@ -60,4 +63,4 @@ assign-cookies.html   Original standalone version of 455 (not linked from the si
 
 The sidebar and the landing page pick up the new problem automatically.
 
-To link to a different LeetCode site (for example leetcode.cn), change `LC_BASE` in `assets/nav.js`.
+The LeetCode site depends on the language (`LC_BASE` in `assets/nav.js`): leetcode.com for English, leetcode.cn for Chinese.
