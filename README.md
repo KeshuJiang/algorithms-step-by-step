@@ -1,12 +1,14 @@
 # Algorithms, step by step
 
+**Live site: [keshujiang.github.io/algorithms-step-by-step](https://keshujiang.github.io/algorithms-step-by-step/index.html)**
+
 Interactive, animated walk-throughs of classic LeetCode problems. Each problem page steps through the Python solution line by line and shows the data structure changing as the code runs.
 
 Everything is plain HTML, CSS, and JavaScript. There is no build step and no dependencies (fonts load from Google Fonts).
 
 ## Running it
 
-Open `index.html` in a browser. To serve it locally instead:
+Visit the [live site](https://keshujiang.github.io/algorithms-step-by-step/index.html), or open `index.html` in a browser. To serve it locally instead:
 
 ```bash
 python3 -m http.server 8000
