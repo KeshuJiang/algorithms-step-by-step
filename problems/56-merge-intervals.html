@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge Intervals · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='56';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const MERGE_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> merge(self, intervals):',
+'        intervals.sort(key=<span class="kw">lambda</span> x: x[<span class="nb">0</span>])  <span class="cm"># sort by start</span>',
+'        merged = [intervals[<span class="nb">0</span>]]  <span class="cm"># seed with the first interval</span>',
+'        <span class="kw">for</span> start, end <span class="kw">in</span> intervals[<span class="nb">1</span>:]:',
+'            last = merged[-<span class="nb">1</span>]  <span class="cm"># the interval we may extend</span>',
+'            <span class="kw">if</span> start <= last[<span class="nb">1</span>]:  <span class="cm"># overlaps the last merged interval</span>',
+'                last[<span class="nb">1</span>] = <span class="nb">max</span>(last[<span class="nb">1</span>], end)  <span class="cm"># extend it</span>',
+'            <span class="kw">else</span>:',
+'                merged.append([start, end])  <span class="cm"># gap: start a new interval</span>',
+'        <span class="kw">return</span> merged'
+];
+
+const MERGE_TEMPLATE=
+'<div class="eyebrow">Greedy · LeetCode 56</div>'+
+'<h1>Merge intervals</h1>'+
+'<p class="lede">Merge every group of overlapping intervals. The greedy trick: sort by start, then sweep once from left to right, stretching the last merged interval whenever the next one overlaps it.</p>'+
+'<div class="legend"><span><b>Each bar</b> = one interval on the number line</span><span><b>Orange</b> = being checked</span><span><b>Same color</b> = merged together</span><span><b>Dashed line</b> = end of the last merged interval</span></div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="Previous step">← Back</button>'+
+ '<button id="play" class="primary">Play</button>'+
+ '<button id="next" aria-label="Next step">Next →</button>'+
+ '<button id="reset">Reset</button>'+
+ '<select id="speed" aria-label="Speed"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="Solution code"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>start</small><strong id="vst">–</strong></div><div><small>last[1]</small><strong id="vend">–</strong></div><div><small>merged</small><strong id="vcnt">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="iin">Intervals</label><input id="iin" style="width:380px" value="[8,10], [1,3], [2,6], [15,18]"></div>'+
+ '<button id="run" class="primary">Run</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test. */
+function buildMergeSteps(list){
+  const n=list.length;
+  const order0=list.map((_,i)=>i);
+  const sorted=[...order0].sort((a,b)=>list[a][0]-list[b][0]||list[a][1]-list[b][1]||a-b);
+  const show=ms=>'['+ms.map(x=>'['+x.s+','+x.e+']').join(',')+']';
+  const out=[];
+  let st={order:order0,cur:null,merged:[],assign:{},startMk:null,endMk:null,activeOut:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:'The problem',msg:'Given <b>'+n+' interval'+(n>1?'s':'')+'</b>, merge every group that overlaps and return the result. Intervals that only touch, like [1,4] and [4,5], count as overlapping.'});
+  push({line:2,tag:'Sort',order:sorted,msg:'Sort by <b>start</b>. Now anything that overlaps the current merged interval must come right after it, so a single left-to-right sweep is enough.'});
+  const first=sorted[0];
+  let merged=[{s:list[first][0],e:list[first][1],g:0}];
+  push({line:3,tag:'Seed',cur:0,merged:merged.map(m=>({...m})),assign:{[first]:0},msg:'Start the answer with the first interval, <b>['+list[first][0]+', '+list[first][1]+']</b>.'});
+  for(let k=1;k<n;k++){
+    const id=sorted[k],s=list[id][0],e=list[id][1];
+    const last=merged[merged.length-1];
+    push({line:4,tag:'Next interval',cur:k,startMk:s,endMk:null,activeOut:false,msg:'Take the next interval, <b>['+s+', '+e+']</b>. Its start is <b>'+s+'</b>.'});
+    push({line:5,tag:'Last merged',endMk:last.e,activeOut:true,msg:'<b>last</b> is the most recent merged interval, <b>['+last.s+', '+last.e+']</b>. Because of the sort, only this one can overlap the new interval.'});
+    if(s<=last.e){
+      push({line:6,tag:'Check',msg:'Is start <b>'+s+'</b> ≤ last[1] <b>'+last.e+'</b>? <b>Yes</b>, so they overlap.'});
+      const ne=Math.max(last.e,e);
+      merged=merged.map((m,j)=>j===merged.length-1?{...m,e:ne}:m);
+      push({line:7,tag:'Extend',merged,assign:{...st.assign,[id]:last.g},endMk:ne,msg:e>last.e?'Stretch <b>last</b> to end at <b>'+ne+'</b>, the larger of '+last.e+' and '+e+'.':'The new interval lies inside <b>last</b>, so the end stays at <b>'+ne+'</b> (the larger of '+last.e+' and '+e+').'});
+    }else{
+      push({line:6,tag:'Check',msg:'Is start <b>'+s+'</b> ≤ last[1] <b>'+last.e+'</b>? <b>No</b>. There is a gap.'});
+      merged=merged.concat([{s,e,g:merged.length}]);
+      push({line:9,tag:'New interval',merged,assign:{...st.assign,[id]:merged.length-1},endMk:e,msg:'No overlap, and every later interval starts even further right. Append <b>['+s+', '+e+']</b> as a new merged interval.'});
+    }
+  }
+  push({line:10,tag:'Done',cur:null,startMk:null,endMk:null,activeOut:false,done:true,msg:'Return <b>'+show(merged)+'</b>. '+n+' interval'+(n>1?'s':'')+' became '+merged.length+'.'});
+  return out;
+}
+
+function mountMergeIntervals(root){
+  const LEFT=90,U=28,TOP=40,ROWH=34;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=MERGE_TEMPLATE;
+  $q('code').innerHTML=MERGE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,list=[],n=0,maxV=1,rowEls=[],outEls=[],mkEnd,mkStart,pEnd,pStart,laneY,stageW,stageH;
+  const bw=(a,b)=>Math.max((b-a)*U,16);
+
+  function setup(l){
+    stop();
+    list=l;n=l.length;steps=buildMergeSteps(l);cur=0;
+    maxV=Math.max(...l.map(x=>x[1]));
+    const rowsEnd=TOP+n*ROWH,axisY=rowsEnd+4;
+    laneY=axisY+34;
+    const laneBottom=laneY+27;
+    stageW=LEFT+(maxV+1)*U+10;stageH=laneBottom+10+34;
+    let h='';
+    h+='<div style="position:absolute;left:'+LEFT+'px;top:'+(TOP-6)+'px;width:'+(maxV*U+1)+'px;height:'+(laneBottom-TOP+8)+'px;background-image:repeating-linear-gradient(90deg,rgba(58,42,28,.09) 0,rgba(58,42,28,.09) 1px,transparent 1px,transparent '+U+'px)"></div>';
+    h+='<div class="maxis" style="left:'+LEFT+'px;top:'+axisY+'px;width:'+(maxV*U+1)+'px"></div>';
+    for(let i=0;i<=maxV;i++)h+='<span class="mtick" style="left:'+(LEFT+i*U-12)+'px;top:'+(axisY+6)+'px">'+i+'</span>';
+    h+='<div class="rowlabel" style="top:'+(TOP-2)+'px"><b>Input</b>intervals</div>';
+    h+='<div class="rowlabel" style="top:'+(laneY-4)+'px"><b>Merged</b>result</div>';
+    stage.innerHTML=h;
+    rowEls=[];outEls=[];
+    l.forEach(([a,b],id)=>{
+      const r=document.createElement('div');r.className='mrow';
+      r.innerHTML='<span class="mlab">['+a+', '+b+']</span><div class="mbar" style="left:'+(LEFT+a*U)+'px;width:'+bw(a,b)+'px"></div>';
+      r.style.transform='translateY('+(TOP+id*ROWH)+'px)';
+      stage.appendChild(r);rowEls[id]=r;
+    });
+    for(let g=0;g<n;g++){
+      const o=document.createElement('div');o.className='mout';o.style.top=laneY+'px';o.style.opacity=0;
+      stage.appendChild(o);outEls[g]=o;
+    }
+    const lineH=laneBottom+8-28;
+    mkEnd=document.createElement('div');mkEnd.className='mkl end';mkEnd.style.cssText='top:28px;height:'+lineH+'px;opacity:0';
+    mkStart=document.createElement('div');mkStart.className='mkl start';mkStart.style.cssText='top:28px;height:'+lineH+'px;opacity:0';
+    pEnd=document.createElement('div');pEnd.className='ptr down';pEnd.innerHTML='<span></span>';pEnd.style.opacity=0;
+    pStart=document.createElement('div');pStart.className='ptr start up';pStart.innerHTML='<span></span>';pStart.style.opacity=0;
+    [mkStart,mkEnd,pEnd,pStart].forEach(e=>stage.appendChild(e));
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/stageW);
+    stage.style.width=stageW+'px';stage.style.height=stageH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(stageH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    rowEls.forEach((r,id)=>{
+      const pos=s.order.indexOf(id);
+      r.style.transform='translateY('+(TOP+pos*ROWH)+'px)';
+      const bar=r.querySelector('.mbar');
+      const asg=s.assign[id];
+      bar.className='mbar'+(asg!==undefined?' g'+(asg%4):'')+((s.cur!==null&&s.order[s.cur]===id&&asg===undefined)?' act':'');
+      r.querySelector('.mlab').style.color=(s.cur!==null&&s.order[s.cur]===id)?'var(--ink)':'';
+    });
+    outEls.forEach((o,g)=>{
+      const m=s.merged[g];
+      if(m){
+        o.style.left=(LEFT+m.s*U)+'px';o.style.width=bw(m.s,m.e)+'px';o.style.opacity=1;
+        o.className='mout g'+(g%4)+((s.activeOut&&g===s.merged.length-1)?' act':'');
+      }else{o.style.opacity=0;o.className='mout'}
+    });
+    if(s.endMk===null){mkEnd.style.opacity=0;pEnd.style.opacity=0}else{
+      const x=LEFT+s.endMk*U;
+      mkEnd.style.opacity=1;mkEnd.style.transform='translateX('+(x-1)+'px)';
+      pEnd.style.opacity=1;pEnd.firstChild.textContent='last[1] = '+s.endMk;
+      pEnd.style.transform='translate('+(x-42)+'px,0px)';
+    }
+    if(s.startMk===null){mkStart.style.opacity=0;pStart.style.opacity=0}else{
+      const x=LEFT+s.startMk*U;
+      mkStart.style.opacity=1;mkStart.style.transform='translateX('+(x-1)+'px)';
+      pStart.style.opacity=1;pStart.firstChild.textContent='start = '+s.startMk;
+      pStart.style.transform='translate('+(x-42)+'px,'+(stageH-34-2)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vst').textContent=s.startMk===null?'–':s.startMk;
+    $q('vend').textContent=s.endMk===null?'–':s.endMk;
+    const vc=$q('vcnt');const prev=vc.textContent;
+    vc.textContent=s.merged.length?s.merged.length:'–';
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent='Step '+(k+1)+' / '+steps.length;
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?'Pause':(k===steps.length-1?'Replay':'Play');
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const fmtList=a=>a.map(x=>'['+x[0]+','+x[1]+']').join(', ');
+  const PRESETS=[
+    ['Classic',[[8,10],[1,3],[2,6],[15,18]]],
+    ['Touching',[[1,4],[4,5]]],
+    ['Nested',[[1,10],[2,3],[4,8],[12,14]]],
+    ['Chain',[[5,9],[1,4],[14,16],[8,12],[3,6],[15,18]]]
+  ];
+  function parse(t){
+    t=t.trim();
+    if(t.startsWith('[[')&&t.endsWith(']]'))t=t.slice(1,-1);
+    const re=/\[\s*(\d+)\s*,\s*(\d+)\s*\]/g;
+    if(t.replace(re,'').replace(/[\s,]/g,'')!=='')return null;
+    const a=[...t.matchAll(re)].map(m=>[+m[1],+m[2]]);
+    return a.length>=1&&a.length<=8&&a.every(x=>x[0]<=x[1]&&x[1]<=20)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('iin').value);
+    if(!a){$q('err').textContent='Enter 1 to 8 intervals like [1,3], [2,6], with start ≤ end and values from 0 to 20.';return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('iin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('iin').value=fmtList(p[1]);runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountMergeIntervals(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

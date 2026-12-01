@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assign Cookies · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='455';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const COOKIE_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> findContentChildren(self, g, s):',
+'        g.sort()  <span class="cm"># sort the kids by greed factor</span>',
+'        s.sort()  <span class="cm"># sort the cookies by size</span>',
+'        index = <span class="nb">len</span>(s) - <span class="nb">1</span>  <span class="cm"># index into the cookies, starting from the last (biggest) one</span>',
+'        result = <span class="nb">0</span>  <span class="cm"># number of satisfied kids</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(g)-<span class="nb">1</span>, -<span class="nb">1</span>, -<span class="nb">1</span>):  <span class="cm"># iterate over the kids, starting from the greediest</span>',
+'            <span class="kw">if</span> index >= <span class="nb">0</span> <span class="kw">and</span> s[index] >= g[i]:  <span class="cm"># check the biggest remaining cookie</span>',
+'                result += <span class="nb">1</span>',
+'                index -= <span class="nb">1</span>',
+'        <span class="kw">return</span> result'
+];
+
+const COOKIE_TEMPLATE=
+'<div class="eyebrow">Greedy · LeetCode 455</div>'+
+'<h1>Assign cookies</h1>'+
+'<p class="lede">Each kid has a greed factor <b>g</b>. Each cookie has a size <b>s</b>. A cookie satisfies a kid when <b>s ≥ g</b>. Step through the greedy solution: serve the hungriest kid with the biggest cookie.</p>'+
+'<div class="legend"><span><b>Taller block</b> = greedier kid</span><span><b>Wider cookie</b> = bigger cookie</span><span><b>Orange</b> = being checked</span><span><b>Green</b> = satisfied</span><span><b>Gray</b> = skipped</span></div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="Previous step">← Back</button>'+
+ '<button id="play" class="primary">Play</button>'+
+ '<button id="next" aria-label="Next step">Next →</button>'+
+ '<button id="reset">Reset</button>'+
+ '<select id="speed" aria-label="Speed"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="Solution code"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>index</small><strong id="vidx">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="gin">Greed g</label><input id="gin" value="7, 2, 5, 9, 3"></div>'+
+ '<div><label for="sin">Cookies s</label><input id="sin" value="6, 1, 8, 2"></div>'+
+ '<button id="run" class="primary">Run</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator. Kept separate from the DOM so it is easy to test. */
+function buildCookieSteps(g,s){
+  const n=g.length,m=s.length;
+  const ks=g.map((v,id)=>({id,v})),cs=s.map((v,id)=>({id,v}));
+  const sk=[...ks].sort((a,b)=>a.v-b.v||a.id-b.id),sc=[...cs].sort((a,b)=>a.v-b.v||a.id-b.id);
+  const gs=sk.map(k=>k.v),ss=sc.map(c=>c.v);
+  const out=[];
+  let st={kidOrder:ks.map(k=>k.id),cookieOrder:cs.map(c=>c.id),i:null,idx:null,result:null,pairs:[],ok:[],skip:[],used:[],line:1,msg:'',tag:'Setup'};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:'The problem',msg:'<b>'+n+' kid'+(n>1?'s':'')+'</b> each have a greed factor <b>g</b>, and <b>'+m+' cookie'+(m>1?'s':'')+'</b> have a size <b>s</b>. A cookie satisfies a kid when s ≥ g, and each kid gets at most one. How many kids can we satisfy?'});
+  push({line:2,tag:'Sort',kidOrder:sk.map(k=>k.id),msg:'Sort <b>g</b> ascending. The kids are now ordered by greed, and the hungriest is on the right.'});
+  push({line:3,tag:'Sort',cookieOrder:sc.map(c=>c.id),msg:'Sort <b>s</b> ascending. The biggest cookie is on the right.'});
+  push({line:4,tag:'Pointer',idx:m-1,msg:'<b>index</b> starts at the last cookie, position '+(m-1)+', which is the biggest (size '+ss[m-1]+').'});
+  push({line:5,tag:'Counter',result:0,msg:'<b>result</b> counts satisfied kids. It starts at 0.'});
+  let idx=m-1,res=0;
+  for(let i=n-1;i>=0;i--){
+    const kid=sk[i].id;
+    push({line:6,tag:'Next kid',i,msg:(i===n-1?'Greedy idea: serve the hungriest kid first, using the biggest cookie. ':'')+'Take the kid at position <b>'+i+'</b>, who wants g = <b>'+gs[i]+'</b>.'});
+    if(idx>=0&&ss[idx]>=gs[i]){
+      push({line:7,tag:'Check',msg:'Is cookie <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b>? <b>Yes.</b> The biggest cookie left is big enough.'});
+      res++;
+      push({line:8,tag:'Match',result:res,pairs:st.pairs.concat([[kid,sc[idx].id]]),ok:st.ok.concat([kid]),used:st.used.concat([sc[idx].id]),msg:'Give cookie <b>'+ss[idx]+'</b> to this kid. <b>result</b> becomes <b>'+res+'</b>.'});
+      idx--;
+      push({line:9,tag:'Move pointer',idx,msg:idx>=0?'That cookie is used, so <b>index</b> moves left to the next biggest cookie, size <b>'+ss[idx]+'</b>.':'That cookie is used, and <b>index</b> is now <b>−1</b>: no cookies remain.'});
+    }else{
+      push({line:7,tag:'Check',skip:st.skip.concat([kid]),msg:idx>=0?'Is cookie <b>'+ss[idx]+'</b> ≥ <b>'+gs[i]+'</b>? <b>No.</b> Even the biggest cookie left is too small, and every smaller one is too. This kid goes hungry, so skip them.':'<b>index</b> is −1, so there are no cookies left. The condition is false and this kid goes hungry.'});
+    }
+  }
+  push({line:10,tag:'Done',i:null,idx:null,done:true,msg:'Return <b>'+res+'</b>. '+res+' of '+n+' kid'+(n>1?'s are':' is')+' satisfied. Sorting made the greedy choice safe: the hungriest kid gets the biggest cookie, or nobody can satisfy them.'});
+  return out;
+}
+
+function mountAssignCookies(root){
+  const W=84,OFF=84,YK=176,YC=300,SH=YC+62;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=COOKIE_TEMPLATE;
+  $q('code').innerHTML=COOKIE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,kidEls=[],cookieEls=[],kidH=[],cookieH=[],linkEls=new Map(),maxCount=1,ptrI,ptrX,links;
+
+  function cookieSVG(v,max,id){
+    const r=Math.round(10+v/max*24),th=9,h=r+th,w=2*r,ry=r/2;
+    const chips=[[.35,.45,2.4],[.65,.35,2],[.55,.7,2.2],[.25,.7,1.8],[.8,.62,1.8]].slice(0,3+(id%3));
+    const cp=chips.map(c=>'<circle class="chip" cx="'+(c[0]*w).toFixed(1)+'" cy="'+(c[1]*r).toFixed(1)+'" r="'+c[2]+'"/>').join('');
+    return {h,svg:'<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+
+     '<path class="fl ol" d="M0 '+ry+' L0 '+(ry+th)+' A'+r+' '+ry+' 0 0 0 '+w+' '+(ry+th)+' L'+w+' '+ry+' Z"/>'+
+     '<ellipse class="ft ol" cx="'+r+'" cy="'+ry+'" rx="'+r+'" ry="'+ry+'"/>'+cp+
+     '<ellipse class="ring" cx="'+r+'" cy="'+ry+'" rx="'+(r+3)+'" ry="'+(ry+3)+'"/>'+
+     '<text class="num" x="'+r+'" y="'+(ry+4.5)+'">'+v+'</text></svg>'};
+  }
+  function kidSVG(v,max){
+    const a=26,H=Math.round(12+v/max*88),h=a+H,w=2*a;
+    return {h,svg:'<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+
+     '<path class="fl ol" d="M0 '+a/2+' L'+a+' '+a+' L'+a+' '+(a+H)+' L0 '+(a/2+H)+' Z"/>'+
+     '<path class="fr ol" d="M'+a+' '+a+' L'+w+' '+a/2+' L'+w+' '+(a/2+H)+' L'+a+' '+(a+H)+' Z"/>'+
+     '<path class="ft ol" d="M'+a+' 0 L'+w+' '+a/2+' L'+a+' '+a+' L0 '+a/2+' Z"/>'+
+     '<text class="num" x="'+a+'" y="'+(a/2+4.5)+'">'+v+'</text></svg>'};
+  }
+
+  function setup(g,s){
+    stop();
+    steps=buildCookieSteps(g,s);cur=0;
+    maxCount=Math.max(g.length,s.length);
+    const max=Math.max(...g,...s);
+    stage.innerHTML='';kidEls=[];cookieEls=[];kidH=[];cookieH=[];linkEls=new Map();
+    links=document.createElementNS('http://www.w3.org/2000/svg','svg');links.setAttribute('id','links');
+    links.setAttribute('width',(maxCount+1)*W);links.setAttribute('height',SH);
+    stage.appendChild(links);
+    stage.insertAdjacentHTML('beforeend','<div class="rowlabel" style="top:'+(YK-62)+'px"><b>Kids</b>greed g</div><div class="rowlabel" style="top:'+(YC-40)+'px"><b>Cookies</b>size s</div>');
+    g.forEach((v,id)=>{const o=kidSVG(v,max);kidH[id]=o.h;const d=document.createElement('div');d.className='item kid';d.innerHTML=o.svg+'<div class="idx"></div>';stage.appendChild(d);kidEls[id]=d});
+    s.forEach((v,id)=>{const o=cookieSVG(v,max,id);cookieH[id]=o.h;const d=document.createElement('div');d.className='item cookie';d.innerHTML=o.svg+'<div class="idx"></div>';stage.appendChild(d);cookieEls[id]=d});
+    ptrI=document.createElement('div');ptrI.className='ptr down';ptrI.innerHTML='<span></span>';stage.appendChild(ptrI);
+    ptrX=document.createElement('div');ptrX.className='ptr up';ptrX.innerHTML='<span></span>';stage.appendChild(ptrX);
+    doFit();
+    kidEls.forEach((e,id)=>{e.style.transform='translate('+(OFF+id*W)+'px,'+(YK-kidH[id])+'px)'});
+    cookieEls.forEach((e,id)=>{e.style.transform='translate('+(OFF+id*W)+'px,'+(YC-cookieH[id])+'px)'});
+    render(0,true);
+  }
+
+  function doFit(){
+    const sw=(maxCount+1)*W,cw=fit.clientWidth,sc=Math.min(1,cw/sw);
+    stage.style.width=sw+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(n,instant){
+    const s=steps[n];cur=n;
+    s.kidOrder.forEach((id,slot)=>{
+      const e=kidEls[id];
+      e.style.transform='translate('+(OFF+slot*W)+'px,'+(YK-kidH[id])+'px)';
+      e.querySelector('.idx').textContent='['+slot+']';
+      const act=s.i!==null&&s.kidOrder[s.i]===id;
+      e.classList.toggle('ok',s.ok.includes(id));
+      e.classList.toggle('skip',s.skip.includes(id));
+      e.classList.toggle('active',act&&!s.ok.includes(id)&&!s.skip.includes(id));
+    });
+    s.cookieOrder.forEach((id,slot)=>{
+      const e=cookieEls[id];
+      e.style.transform='translate('+(OFF+slot*W)+'px,'+(YC-cookieH[id])+'px)';
+      e.querySelector('.idx').textContent='['+slot+']';
+      e.classList.toggle('used',s.used.includes(id));
+      e.classList.toggle('active',s.idx!==null&&s.idx>=0&&s.cookieOrder[s.idx]===id);
+    });
+    if(s.i===null){ptrI.style.opacity=0}else{
+      const id=s.kidOrder[s.i];ptrI.style.opacity=1;
+      ptrI.firstChild.textContent='i = '+s.i;
+      ptrI.style.transform='translate('+(OFF+s.i*W)+'px,'+(YK-kidH[id]-36)+'px)';
+    }
+    if(s.idx===null){ptrX.style.opacity=0}else{
+      ptrX.style.opacity=1;ptrX.classList.toggle('dim',s.idx<0);
+      ptrX.firstChild.textContent='index = '+(s.idx<0?'−1':s.idx);
+      ptrX.style.transform='translate('+(OFF+s.idx*W)+'px,'+(YC+26)+'px)';
+    }
+    const want=new Set();
+    s.pairs.forEach(([k,c])=>{
+      const key=k+'-'+c;want.add(key);
+      const x1=OFF+s.kidOrder.indexOf(k)*W+W/2,y1=YK+26;
+      const x2=OFF+s.cookieOrder.indexOf(c)*W+W/2,y2=YC-cookieH[c]-6;
+      let p=linkEls.get(key);
+      if(!p){p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','link'+(instant?'':' new'));p.setAttribute('pathLength','1');links.appendChild(p);linkEls.set(key,p)}
+      p.setAttribute('d','M'+x1+' '+y1+' C'+x1+' '+(y1+36)+' '+x2+' '+(y2-36)+' '+x2+' '+y2);
+    });
+    linkEls.forEach((p,key)=>{if(!want.has(key)){p.remove();linkEls.delete(key)}});
+
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vidx').textContent=s.idx===null?'–':(s.idx<0?'−1':s.idx);
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent='Step '+(n+1)+' / '+steps.length;
+    $q('prog').style.width=(n/(steps.length-1)*100)+'%';
+    $q('prev').disabled=n===0;$q('next').disabled=n===steps.length-1;
+    $q('prev').style.opacity=n===0?.45:1;$q('next').style.opacity=n===steps.length-1?.45:1;
+    $q('play').textContent=timer?'Pause':(n===steps.length-1?'Replay':'Play');
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0,true)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1,true)};
+  $q('reset').onclick=()=>{stop();render(0,true)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    ['Mixed',[7,2,5,9,3],[6,1,8,2]],
+    ['Classic',[1,2,3],[1,1]],
+    ['Plenty of cookies',[1,2],[1,2,3]],
+    ['Too small',[5,6,7],[1,2,3]]
+  ];
+  function parse(t){
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=8&&a.every(x=>x>=1&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const g=parse($q('gin').value),s=parse($q('sin').value);
+    if(!g||!s){$q('err').textContent='Enter 1 to 8 whole numbers from 1 to 9 in each box, separated by commas.';return false}
+    $q('err').textContent='';setup(g,s);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('gin').addEventListener('input',()=>$q('err').textContent='');
+  $q('sin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('gin').value=p[1].join(', ');$q('sin').value=p[2].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountAssignCookies(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

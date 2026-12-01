@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap">
+  <div class="eyebrow">Interactive algorithms</div>
+  <h1>Algorithms, step by step</h1>
+  <p class="lede">Each problem is an animated walk-through of the solution code. Pick a problem in the sidebar, or start with one below. Every problem lives in its own HTML file under <code>problems/</code>.</p>
+  <h2 class="sec">Ready to explore</h2>
+  <div class="cards" id="cards"></div>
+</div></main>
+  </div>
+</div>
+<script>window.ROOT='';</script>
+<script src="assets/nav.js"></script>
+<script>
+const cards=document.getElementById('cards');
+Object.keys(Algo.FILES).forEach(id=>{
+  const f=Algo.findItem(id);if(!f)return;
+  const a=document.createElement('a');a.className='card pc';a.href=Algo.FILES[id];
+  a.innerHTML='<small>'+f.cat.name+' · '+f.it.tag+'</small><b>'+f.it.title+'</b><span>Step-through animation</span>';
+  cards.appendChild(a);
+});
+const total=Algo.CATEGORIES.reduce((n,c)=>n+c.items.filter(i=>i.tag).length,0);
+document.querySelector('.lede').insertAdjacentHTML('afterend','<p class="lede" style="margin-top:-14px">'+Object.keys(Algo.FILES).length+' of '+total+' problems have an animation so far.</p>');
+</script>
+</body>
+</html>
