@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='704';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const BS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> search(self, nums, target):',
+'        left, right = <span class="nb">0</span>, <span class="nb">len</span>(nums) - <span class="nb">1</span>  <span class="cm"># '+T('closed interval [left, right]','左闭右闭区间 [left, right]')+'</span>',
+'        <span class="kw">while</span> left <= right:  <span class="cm"># '+T('[left, right] is not empty','[left, right] 不为空')+'</span>',
+'            middle = left + (right - left) // <span class="nb">2</span>  <span class="cm"># '+T('no overflow in other languages','其他语言中可防止溢出')+'</span>',
+'            <span class="kw">if</span> nums[middle] > target:',
+'                right = middle - <span class="nb">1</span>  <span class="cm"># '+T('target is in [left, middle - 1]','target 在 [left, middle - 1] 中')+'</span>',
+'            <span class="kw">elif</span> nums[middle] < target:',
+'                left = middle + <span class="nb">1</span>  <span class="cm"># '+T('target is in [middle + 1, right]','target 在 [middle + 1, right] 中')+'</span>',
+'            <span class="kw">else</span>:',
+'                <span class="kw">return</span> middle  <span class="cm"># '+T('found it','找到了')+'</span>',
+'        <span class="kw">return</span> -<span class="nb">1</span>  <span class="cm"># '+T('the interval is empty: not found','区间为空：没找到')+'</span>'
+];
+
+const BS_TEMPLATE=
+'<div class="eyebrow">'+T('Array','数组')+' · LeetCode 704</div>'+
+'<h1>'+T('Binary search','二分查找')+'</h1>'+
+UI.statement(T('You are given an array of integers <code>nums</code> sorted in ascending order, with no duplicates, and an integer <code>target</code>. Return the index of <code>target</code> in <code>nums</code>, or <code>-1</code> if it is not there. The algorithm must run in O(log n) time.','给定一个升序排列、没有重复元素的整数数组 <code>nums</code> 和一个整数 <code>target</code>。返回 <code>target</code> 在 <code>nums</code> 中的下标，如果不存在则返回 <code>-1</code>。算法的时间复杂度必须是 O(log n)。'),
+  {input:'nums = [-1,0,3,5,9,12], target = 9',output:'4',explain:T('9 is in nums at index 4.','9 出现在 nums 中，下标为 4。')})+
+UI.approach_(T('<b>Binary search on a closed interval.</b> Keep the rule that target, if it exists, is always inside <b>[left, right]</b>, both ends included. Look at the middle element. Because the array is sorted, one comparison tells us which half cannot contain target, and we throw that half away. Since <b>middle</b> has already been checked, the new bound skips it: <b>right = middle − 1</b> or <b>left = middle + 1</b>. The loop runs while <b>left ≤ right</b>, because with both ends included, left = right is still a one-element interval worth checking. Each step halves the interval: O(log n) time, O(1) space.','<b>左闭右闭区间上的二分查找。</b>始终保持这条规则：如果 target 存在，它一定在 <b>[left, right]</b> 中，两端都包含在内。看中间的元素。因为数组有序，比较一次就能知道哪一半不可能有 target，把那一半丢掉。由于 <b>middle</b> 已经检查过，新的边界要跳过它：<b>right = middle − 1</b> 或 <b>left = middle + 1</b>。循环条件是 <b>left ≤ right</b>，因为两端都包含时，left = right 仍是一个有一个元素、需要检查的区间。每一步区间减半：时间 O(log n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Sand</b> = still in [left, right]</span><span><b>Orange</b> = nums[middle], being compared</span><span><b>Gray</b> = ruled out</span><span><b>Green</b> = found</span>','<span><b>沙色</b> = 仍在 [left, right] 中</span><span><b>橙色</b> = nums[middle]，正在比较</span><span><b>灰色</b> = 已排除</span><span><b>绿色</b> = 找到了</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>left</small><strong id="vl">–</strong></div><div><small>right</small><strong id="vr">–</strong></div><div><small>middle</small><strong id="vm">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">'+T('Sorted nums','有序数组 nums')+'</label><input id="nin" style="width:320px" value="-1, 0, 3, 5, 9, 12"></div>'+
+ '<div><label for="tin">target</label><input id="tin" style="width:90px" value="9"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   l, r = the closed interval [left, right]; mid = middle (kept after it is
+   ruled out, like the Python variable); found = index of target or null. */
+function buildBinarySteps(nums,target){
+  const n=nums.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={l:null,r:null,mid:null,found:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const size=(l,r)=>r-l+1;
+  push({line:1,tag:T('The problem','题目'),msg:T('Find <b>target = '+fmt(target)+'</b> in a sorted array of <b>'+n+'</b> number'+(n>1?'s':'')+'. Instead of checking every number, halve the search range each time.','在一个有 <b>'+n+'</b> 个数的有序数组中查找 <b>target = '+fmt(target)+'</b>。不用逐个检查，每次把搜索范围缩小一半。')});
+  let l=0,r=n-1;
+  push({line:2,tag:T('Setup','初始化'),l,r,msg:T('<b>left</b> = 0 and <b>right</b> = '+r+'. The interval <b>[0, '+r+']</b> includes both ends, so it covers the whole array.','<b>left</b> = 0，<b>right</b> = '+r+'。区间 <b>[0, '+r+']</b> 两端都包含，覆盖整个数组。')});
+  while(true){
+    if(l>r){
+      push({line:3,tag:T('Loop check','循环判断'),msg:T('left = <b>'+l+'</b> > right = <b>'+fmt(r)+'</b>. The interval [left, right] is empty, so target cannot be anywhere. Stop.','left = <b>'+l+'</b> > right = <b>'+fmt(r)+'</b>。区间 [left, right] 为空，target 不可能在任何位置。停止。')});
+      push({line:11,tag:T('Done','完成'),done:true,msg:T('Return <b>−1</b>: '+fmt(target)+' is not in nums.','返回 <b>−1</b>：'+fmt(target)+' 不在 nums 中。')});
+      break;
+    }
+    const k=size(l,r);
+    push({line:3,tag:T('Loop check','循环判断'),msg:T('left = <b>'+l+'</b> ≤ right = <b>'+r+'</b>. [left, right] still holds '+k+' element'+(k>1?'s':'')+(k===1?' (left = right still counts, since both ends are included)':'')+', so keep searching.','left = <b>'+l+'</b> ≤ right = <b>'+r+'</b>。[left, right] 中还有 '+k+' 个元素'+(k===1?'（两端都包含，所以 left = right 也算一个元素）':'')+'，继续查找。')});
+    const mid=l+Math.floor((r-l)/2);
+    push({line:4,tag:T('Middle','中点'),mid,msg:T('middle = '+l+' + ('+r+' − '+l+') // 2 = <b>'+mid+'</b>. nums['+mid+'] = <b>'+fmt(nums[mid])+'</b>.','middle = '+l+' + ('+r+' − '+l+') // 2 = <b>'+mid+'</b>，nums['+mid+'] = <b>'+fmt(nums[mid])+'</b>。')});
+    const v=nums[mid];
+    if(v>target){
+      push({line:5,tag:T('Compare','比较'),msg:T('Is nums[middle] = <b>'+fmt(v)+'</b> > target = <b>'+fmt(target)+'</b>? <b>Yes.</b> Everything from middle to the right is at least '+fmt(v)+', too big.','nums[middle] = <b>'+fmt(v)+'</b> > target = <b>'+fmt(target)+'</b> 吗？<b>是。</b>从 middle 往右的数都不小于 '+fmt(v)+'，太大了。')});
+      r=mid-1;
+      push({line:6,tag:T('Go left','向左'),r,msg:T('<b>right</b> = middle − 1 = <b>'+fmt(r)+'</b>. middle itself is already ruled out, so the new interval is <b>['+l+', '+fmt(r)+']</b>.','<b>right</b> = middle − 1 = <b>'+fmt(r)+'</b>。middle 本身已经排除，新区间是 <b>['+l+', '+fmt(r)+']</b>。')});
+    }else if(v<target){
+      push({line:5,tag:T('Compare','比较'),msg:T('Is nums[middle] = <b>'+fmt(v)+'</b> > target = <b>'+fmt(target)+'</b>? <b>No.</b>','nums[middle] = <b>'+fmt(v)+'</b> > target = <b>'+fmt(target)+'</b> 吗？<b>否。</b>')});
+      push({line:7,tag:T('Compare','比较'),msg:T('Is nums[middle] = <b>'+fmt(v)+'</b> < target = <b>'+fmt(target)+'</b>? <b>Yes.</b> Everything from middle to the left is at most '+fmt(v)+', too small.','nums[middle] = <b>'+fmt(v)+'</b> < target = <b>'+fmt(target)+'</b> 吗？<b>是。</b>从 middle 往左的数都不大于 '+fmt(v)+'，太小了。')});
+      l=mid+1;
+      push({line:8,tag:T('Go right','向右'),l,msg:T('<b>left</b> = middle + 1 = <b>'+l+'</b>. middle itself is already ruled out, so the new interval is <b>['+l+', '+fmt(r)+']</b>.','<b>left</b> = middle + 1 = <b>'+l+'</b>。middle 本身已经排除，新区间是 <b>['+l+', '+fmt(r)+']</b>。')});
+    }else{
+      push({line:5,tag:T('Compare','比较'),msg:T('Is nums[middle] = <b>'+fmt(v)+'</b> > target = <b>'+fmt(target)+'</b>? <b>No.</b>','nums[middle] = <b>'+fmt(v)+'</b> > target = <b>'+fmt(target)+'</b> 吗？<b>否。</b>')});
+      push({line:7,tag:T('Compare','比较'),msg:T('Is nums[middle] = <b>'+fmt(v)+'</b> < target = <b>'+fmt(target)+'</b>? <b>No.</b> Neither bigger nor smaller, so it is equal.','nums[middle] = <b>'+fmt(v)+'</b> < target = <b>'+fmt(target)+'</b> 吗？<b>否。</b>既不大也不小，那就是相等。')});
+      push({line:10,tag:T('Done','完成'),found:mid,done:true,msg:T('Found it. Return <b>'+mid+'</b>: nums['+mid+'] = '+fmt(target)+'.','找到了。返回 <b>'+mid+'</b>：nums['+mid+'] = '+fmt(target)+'。')});
+      break;
+    }
+  }
+  return out;
+}
+
+function mountBinarySearch(root){
+  const W=60,X0=90+W,CY=64,SH=CY+150;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=BS_TEMPLATE;
+  $q('code').innerHTML=BS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],cellEls=[],pL,pR,pM,SW=0;
+  const cx=j=>X0+j*W+W/2;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+
+  function setup(a,target){
+    stop();
+    nums=a;steps=buildBinarySteps(a,target);cur=0;
+    const n=a.length;
+    SW=X0+(Math.max(n,4)+1)*W+10;
+    let h='<div class="rowlabel" style="top:0">'+T('<b>target</b>','<b>target</b>')+fmt(target)+'</div>'+
+      '<div class="rowlabel" style="top:'+(CY+5)+'px">'+T('<b>nums</b>sorted','<b>nums</b>有序')+'</div>';
+    a.forEach((v,j)=>{h+='<span class="aidx" style="left:'+(X0+j*W+6)+'px;top:'+(CY+56)+'px">['+j+']</span>'});
+    stage.innerHTML=h;
+    cellEls=a.map((v,j)=>{
+      const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);
+      d.style.transform='translate('+(X0+j*W+6)+'px,'+CY+'px)';stage.appendChild(d);return d;
+    });
+    const mk=cls=>{const p=document.createElement('div');p.className='ptr '+cls;p.innerHTML='<span></span>';p.style.opacity=0;stage.appendChild(p);return p};
+    pM=mk('down');pL=mk('up');pR=mk('up');
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function place(p,label,j,y,dim){
+    if(j===null){p.style.opacity=0;return}
+    p.style.opacity=1;p.classList.toggle('dim',!!dim);
+    p.firstChild.textContent=label;
+    p.style.transform='translate('+(cx(j)-42)+'px,'+y+'px)';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    cellEls.forEach((d,j)=>{
+      const inside=s.l!==null&&j>=s.l&&j<=s.r;
+      let c='acell';
+      if(s.found===j)c+=' ok';
+      else if(s.mid===j&&inside)c+=' act';
+      else if(s.l!==null&&!inside)c+=' dim';
+      if(s.mid===j&&s.found===null&&!inside)c+=' ring';
+      d.className=c;
+    });
+    const midOut=s.mid!==null&&(s.mid<s.l||s.mid>s.r)&&s.found===null;
+    place(pM,'middle = '+s.mid,s.mid,CY-34,midOut);
+    place(pL,'left = '+s.l,s.l,CY+80,false);
+    place(pR,'right = '+(s.r===null?'':fmt(s.r)),s.r,CY+112,false);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const set=(id,v)=>{const e=$q(id),prev=e.textContent;e.textContent=v===null?'–':fmt(v);if(prev!==e.textContent&&k>0){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),500)}};
+    set('vl',s.l);set('vr',s.r);set('vm',s.mid);
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Found','找到'),[-1,0,3,5,9,12],9],
+    [T('Not found','找不到'),[-1,0,3,5,9,12],2],
+    [T('First element','第一个元素'),[2,4,6,8,10,12,14,16,18,20,22,24],2],
+    [T('Single element','单个元素'),[5],5],
+    [T('Bigger than all','比所有数都大'),[1,3,5,7,9],10]
+  ];
+  function parseNums(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    if(a.length<1||a.length>12||!a.every(x=>x>=-99&&x<=99))return null;
+    for(let i=1;i<a.length;i++)if(a[i]<=a[i-1])return null;
+    return a;
+  }
+  function parseTarget(t){
+    if(!/^\s*-?\d+\s*$/.test(t))return null;
+    const v=parseInt(t,10);return v>=-99&&v<=99?v:null;
+  }
+  function runInputs(){
+    const a=parseNums($q('nin').value),t=parseTarget($q('tin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from −99 to 99 in strictly ascending order (no duplicates), separated by commas.','请输入 1 到 12 个 −99 到 99 之间的整数，严格升序（不能重复），用逗号分隔。');return false}
+    if(t===null){$q('err').textContent=T('Enter one whole number from −99 to 99 as target.','target 请输入一个 −99 到 99 之间的整数。');return false}
+    $q('err').textContent='';setup(a,t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');$q('tin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountBinarySearch(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

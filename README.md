@@ -19,9 +19,15 @@ python3 -m http.server 8000
 
 | # | Problem | Category | Page |
 |---|---------|----------|------|
+| 704 | Binary Search | Array | `problems/704-binary-search.html` |
+| 27 | Remove Element | Array | `problems/27-remove-element.html` |
+| 977 | Squares of a Sorted Array | Array | `problems/977-squares-of-a-sorted-array.html` |
+| 209 | Minimum Size Subarray Sum | Array | `problems/209-minimum-size-subarray-sum.html` |
+| 59 | Spiral Matrix II | Array | `problems/59-spiral-matrix-ii.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |
+| 200 | Number of Islands | Graph Theory | `problems/200-number-of-islands.html` |
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.
 
@@ -59,6 +65,7 @@ assign-cookies.html   Original standalone version of 455 (not linked from the si
      '455':'problems/455-assign-cookies.html',
      '376':'problems/376-wiggle-subsequence.html',
      '56':'problems/56-merge-intervals.html',
+     '200':'problems/200-number-of-islands.html',
      '<id>':'problems/<id>-<name>.html'
    };
    ```

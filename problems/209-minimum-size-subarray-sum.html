@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Size Subarray Sum · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='209';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const WINDOW_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> minSubArrayLen(self, target, nums):',
+'        left = <span class="nb">0</span>  <span class="cm"># '+T('start of the window','窗口起点')+'</span>',
+'        total = <span class="nb">0</span>  <span class="cm"># '+T('sum of nums[left..right]','nums[left..right] 的和')+'</span>',
+'        result = <span class="nb">float</span>(<span class="nb">\'inf\'</span>)  <span class="cm"># '+T('shortest length found','找到的最短长度')+'</span>',
+'        <span class="kw">for</span> right <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(nums)):',
+'            total += nums[right]  <span class="cm"># '+T('grow: add the new right end','扩大：加入新的右端')+'</span>',
+'            <span class="kw">while</span> total >= target:  <span class="cm"># '+T('big enough: try to shrink','够大了：尝试缩小')+'</span>',
+'                result = <span class="nb">min</span>(result, right - left + <span class="nb">1</span>)',
+'                total -= nums[left]  <span class="cm"># '+T('drop the left end','去掉左端')+'</span>',
+'                left += <span class="nb">1</span>',
+'        <span class="kw">return</span> <span class="nb">0</span> <span class="kw">if</span> result == <span class="nb">float</span>(<span class="nb">\'inf\'</span>) <span class="kw">else</span> result'
+];
+
+const WINDOW_TEMPLATE=
+'<div class="eyebrow">'+T('Array','数组')+' · LeetCode 209</div>'+
+'<h1>'+T('Minimum size subarray sum','长度最小的子数组')+'</h1>'+
+UI.statement(T('Given an array of positive integers <code>nums</code> and a positive integer <code>target</code>, return the length of the shortest <b>subarray</b> (a contiguous run of elements) whose sum is greater than or equal to <code>target</code>. If there is no such subarray, return <code>0</code>.','给定一个正整数数组 <code>nums</code> 和一个正整数 <code>target</code>，找出总和大于等于 <code>target</code> 的最短<b>子数组</b>（连续的一段元素），返回它的长度。如果不存在这样的子数组，返回 <code>0</code>。'),
+  {input:'target = 7, nums = [2,3,1,2,4,3]',output:'2',explain:T('The subarray [4,3] has sum 7 and is the shortest one that reaches the target.','子数组 [4,3] 的和为 7，是达到目标的最短子数组。')})+
+UI.approach_(T('<b>Sliding window.</b> Keep a window <b>nums[left..right]</b> and its sum <b>total</b>. Move <b>right</b> one step at a time to grow the window. Whenever total ≥ target, record the length, then drop elements from the left while the sum still reaches the target. Shrinking is safe because every number is positive: a window that starts at the same <b>left</b> and ends further right could only be longer. Each element enters the window once and leaves at most once, so the whole thing is O(n) time and O(1) space.','<b>滑动窗口。</b>维护窗口 <b>nums[left..right]</b> 和它的和 <b>total</b>。每次把 <b>right</b> 右移一步来扩大窗口。只要 total ≥ target，就记录长度，然后在和仍然达标时从左边去掉元素。缩小是安全的，因为所有数都是正数：起点同为 <b>left</b>、终点更靠右的窗口只会更长。每个元素最多进入窗口一次、离开一次，所以时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Purple band</b> = current window and its sum</span><span><b>Orange</b> = element entering the window</span><span><b>Orange ring</b> = element about to leave</span><span><b>Gray</b> = already left, never needed again</span><span><b>Green bar</b> = shortest window found so far</span>','<span><b>紫色带</b> = 当前窗口及其和</span><span><b>橙色</b> = 正在进入窗口的元素</span><span><b>橙色圈</b> = 即将离开的元素</span><span><b>灰色</b> = 已离开，不会再用到</span><span><b>绿色条</b> = 目前找到的最短窗口</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>total</small><strong id="vtot">–</strong></div><div><small>'+T('window len','窗口长度')+'</small><strong id="vlen">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">target</label><input id="tin" style="width:100px" value="7"></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:320px" value="2, 3, 1, 2, 4, 3"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   The window is nums[WL..WR] (empty when WL > WR). It differs from the pointers
+   left/right for one step each: WR = R-1 on the `for right` line (nums[right]
+   not added yet), WL = L+1 on the `total -= nums[left]` line (left not moved yet). best = [l, r] of the shortest
+   valid window so far, or null. result is Infinity until one is found. */
+function buildWindowSteps(target,nums){
+  const n=nums.length;
+  const out=[];
+  let st={L:null,WL:null,R:null,WR:null,total:null,result:null,best:null,enter:null,leave:null,line:1,tag:'',msg:''};
+  const push=p=>{st={enter:null,leave:null,...st,...p};out.push(st)};
+  const reset=p=>({enter:null,leave:null,...p});
+  push({line:1,tag:T('The problem','题目'),msg:T('Find the shortest run of neighboring numbers in these <b>'+n+'</b> that adds up to at least <b>'+target+'</b>. All numbers are positive, so adding an element always increases the sum and removing one always decreases it.','在这 <b>'+n+'</b> 个数中找出和至少为 <b>'+target+'</b> 的最短连续一段。所有数都是正数，所以加入元素总会让和变大，去掉元素总会让和变小。')});
+  push(reset({line:2,tag:T('Setup','初始化'),L:0,WL:0,msg:T('<b>left</b> = 0: the window starts at the first element.','<b>left</b> = 0：窗口从第一个元素开始。')}));
+  push(reset({line:3,tag:T('Setup','初始化'),total:0,msg:T('<b>total</b> = 0: the window is empty so far.','<b>total</b> = 0：窗口目前是空的。')}));
+  push(reset({line:4,tag:T('Setup','初始化'),result:Infinity,msg:T('<b>result</b> = ∞: no valid window yet.','<b>result</b> = ∞：还没有满足条件的窗口。')}));
+  let L=0,total=0,result=Infinity,best=null,shrunk=false;
+  for(let R=0;R<n;R++){
+    push(reset({line:5,tag:T('Grow','扩大'),R,WR:R-1,msg:T((R===0?'Move <b>right</b> across the array, one element at a time. ':'')+'right = <b>'+R+'</b>.',(R===0?'让 <b>right</b> 逐个扫过数组。':'')+'right = <b>'+R+'</b>。')}));
+    const old=total;total+=nums[R];
+    push(reset({line:6,tag:T('Grow','扩大'),total,WR:R,enter:R,msg:T('Add nums['+R+'] = <b>'+nums[R]+'</b> to the window. total = '+old+' + '+nums[R]+' = <b>'+total+'</b>.','把 nums['+R+'] = <b>'+nums[R]+'</b> 加入窗口。total = '+old+' + '+nums[R]+' = <b>'+total+'</b>。')}));
+    for(;;){
+      if(total<target){
+        push(reset({line:7,tag:T('Check','检查'),msg:T('Is total <b>'+total+'</b> ≥ '+target+'? <b>No.</b> '+(R<n-1?'Not enough yet, so grow the window to the right.':'Not enough, and right is at the last element, so the loop ends.'),'total <b>'+total+'</b> ≥ '+target+' 吗？<b>否。</b>'+(R<n-1?'还不够，继续向右扩大窗口。':'还不够，而 right 已经是最后一个元素，循环结束。'))}));
+        break;
+      }
+      push(reset({line:7,tag:T('Check','检查'),msg:T('Is total <b>'+total+'</b> ≥ '+target+'? <b>Yes.</b> The window nums['+L+'..'+R+'] reaches the target. Record it, then try to make it shorter from the left.','total <b>'+total+'</b> ≥ '+target+' 吗？<b>是。</b>窗口 nums['+L+'..'+R+'] 达到了目标。先记录下来，再尝试从左边缩短。')}));
+      const len=R-L+1,prev=result;
+      if(len<result){result=len;best=[L,R]}
+      push(reset({line:8,tag:T('Record','记录'),result,best,msg:T('The window length is '+R+' − '+L+' + 1 = <b>'+len+'</b>. '+(len<prev?(prev===Infinity?'It is the first valid window, so result = <b>'+len+'</b>.':'Shorter than '+prev+', so result = <b>'+len+'</b>.'):'Not shorter than '+prev+', so result stays <b>'+prev+'</b>.'),'窗口长度为 '+R+' − '+L+' + 1 = <b>'+len+'</b>。'+(len<prev?(prev===Infinity?'这是第一个满足条件的窗口，所以 result = <b>'+len+'</b>。':'比 '+prev+' 短，所以 result = <b>'+len+'</b>。'):'不比 '+prev+' 短，result 保持 <b>'+prev+'</b>。'))}));
+      const v=nums[L],o=total;total-=v;
+      push(reset({line:9,tag:T('Shrink','缩小'),total,WL:L+1,leave:L,msg:T('Drop nums['+L+'] = <b>'+v+'</b> from the left. total = '+o+' − '+v+' = <b>'+total+'</b>.'+(shrunk?'':' This is safe: a window starting at '+L+' and ending further right could only be longer, so index '+L+' is never needed again.'),'从左边去掉 nums['+L+'] = <b>'+v+'</b>。total = '+o+' − '+v+' = <b>'+total+'</b>。'+(shrunk?'':'这样做是安全的：起点为 '+L+'、终点更靠右的窗口只会更长，所以下标 '+L+' 再也用不到了。'))}));
+      shrunk=true;L++;
+      push(reset({line:10,tag:T('Shrink','缩小'),L,WL:L,msg:T('<b>left</b> moves to <b>'+L+'</b>. Check the sum again.','<b>left</b> 移到 <b>'+L+'</b>。再检查一次和。')}));
+    }
+  }
+  let msg;
+  if(result===Infinity){
+    const sum=nums.reduce((a,b)=>a+b,0);
+    msg=T('result is still ∞: even the whole array only sums to '+sum+', less than '+target+'. Return <b>0</b>.','result 仍为 ∞：即使整个数组的和也只有 '+sum+'，小于 '+target+'。返回 <b>0</b>。');
+  }else{
+    const w=nums.slice(best[0],best[1]+1);
+    msg=T('Return <b>'+result+'</b>. The shortest window is nums['+best[0]+'..'+best[1]+'] = ['+w.join(', ')+'], with sum '+w.reduce((a,b)=>a+b,0)+'.','返回 <b>'+result+'</b>。最短窗口是 nums['+best[0]+'..'+best[1]+'] = ['+w.join(', ')+']，和为 '+w.reduce((a,b)=>a+b,0)+'。');
+  }
+  push(reset({line:11,tag:T('Done','完成'),done:true,answer:result===Infinity?0:result,msg}));
+  return out;
+}
+
+function mountWindow(root){
+  const LEFT=90,W=56,CY=48,SH=216;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=WINDOW_TEMPLATE;
+  $q('code').innerHTML=WINDOW_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],cellEls=[],band,sumEl,bestEl,pL,pR,SW=0;
+  const cx=j=>LEFT+j*W+W/2;
+
+  function setup(target,a){
+    stop();
+    nums=a;steps=buildWindowSteps(target,a);cur=0;
+    const n=a.length;
+    SW=LEFT+(Math.max(n,4)+1)*W+10;
+    let h='<div class="rowlabel" style="top:'+(CY+6)+'px"><b>nums</b>target = '+target+'</div>';
+    h+='<div class="rowlabel" style="top:'+(CY+136)+'px">'+T('best','最短')+'</div>';
+    a.forEach((v,j)=>{h+='<span class="aidx" style="left:'+(LEFT+j*W+4)+'px;top:'+(CY+56)+'px">['+j+']</span>'});
+    stage.innerHTML=h;
+    band=document.createElement('div');band.className='swband';band.innerHTML='<span class="swsum"></span>';stage.appendChild(band);sumEl=band.firstChild;
+    cellEls=a.map((v,j)=>{const d=document.createElement('div');d.className='acell';d.textContent=v;d.style.transform='translate('+(LEFT+j*W+4)+'px,'+CY+'px)';stage.appendChild(d);return d});
+    bestEl=document.createElement('div');bestEl.className='swbest';bestEl.style.top=(CY+134)+'px';stage.appendChild(bestEl);
+    pR=document.createElement('div');pR.className='ptr down';pR.innerHTML='<span></span>';stage.appendChild(pR);
+    pL=document.createElement('div');pL.className='ptr start up';pL.innerHTML='<span></span>';stage.appendChild(pL);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const hasWin=s.WR!==null&&s.WL!==null&&s.WL<=s.WR;
+    cellEls.forEach((d,j)=>{
+      let c='acell';
+      if(s.enter===j)c+=' act';
+      else if(hasWin&&j>=s.WL&&j<=s.WR)c+=' win';
+      else if(s.WL!==null&&j<s.WL)c+=' dim';
+      if(s.leave===j)c+=' ring';
+      d.className=c;
+    });
+    if(hasWin){
+      band.style.opacity=1;band.style.left=(LEFT+s.WL*W)+'px';band.style.width=((s.WR-s.WL+1)*W)+'px';
+      sumEl.textContent='sum = '+s.total;
+    }else{band.style.opacity=0}
+    if(s.best){
+      bestEl.style.opacity=1;bestEl.style.left=(LEFT+s.best[0]*W+4)+'px';bestEl.style.width=((s.best[1]-s.best[0]+1)*W-8)+'px';
+      bestEl.textContent=T('length ','长度 ')+(s.best[1]-s.best[0]+1);
+    }else bestEl.style.opacity=0;
+    if(s.R===null){pR.style.opacity=0}else{
+      pR.style.opacity=1;pR.firstChild.textContent='right = '+s.R;
+      pR.style.transform='translate('+(cx(s.R)-42)+'px,4px)';
+    }
+    if(s.L===null){pL.style.opacity=0}else{
+      pL.style.opacity=1;pL.firstChild.textContent='left = '+s.L;
+      pL.style.transform='translate('+(cx(s.L)-42)+'px,'+(CY+92)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vtot').textContent=s.total===null?'–':s.total;
+    $q('vlen').textContent=s.WR===null?'–':Math.max(0,s.WR-s.WL+1);
+    const vr=$q('vres');const prev=vr.textContent;
+    vr.textContent=s.done?s.answer:(s.result===null?'–':(s.result===Infinity?'∞':s.result));
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),7,[2,3,1,2,4,3]],
+    [T('One is enough','一个就够'),4,[1,4,4]],
+    [T('No answer','无解'),11,[1,1,1,1,1,1,1,1]],
+    [T('Big numbers late','大数在后'),15,[5,1,3,5,10,7,4,9,2,8]],
+    [T('Whole array','整个数组'),15,[1,2,3,4,5]]
+  ];
+  function parseNums(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=1&&x<=50)?a:null;
+  }
+  function runInputs(){
+    const tv=$q('tin').value.trim(),a=parseNums($q('nin').value);
+    const target=/^\d+$/.test(tv)?parseInt(tv,10):NaN;
+    if(!(target>=1&&target<=200)||!a){$q('err').textContent=T('Enter a target from 1 to 200, and 1 to 12 whole numbers from 1 to 50 separated by commas.','请输入 1 到 200 之间的 target，以及 1 到 12 个 1 到 50 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(target,a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];$q('nin').value=p[2].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountWindow(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

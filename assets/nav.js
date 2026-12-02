@@ -168,9 +168,15 @@ const lcUrl=it=>SLUGS[it.id]?LC_BASE+SLUGS[it.id]+'/':null;
 
 /* id -> page file, relative to the folder that holds index.html */
 const FILES={
+  '704':'problems/704-binary-search.html',
+  '27':'problems/27-remove-element.html',
+  '977':'problems/977-squares-of-a-sorted-array.html',
+  '209':'problems/209-minimum-size-subarray-sum.html',
+  '59':'problems/59-spiral-matrix-ii.html',
   '455':'problems/455-assign-cookies.html',
   '376':'problems/376-wiggle-subsequence.html',
-  '56':'problems/56-merge-intervals.html'
+  '56':'problems/56-merge-intervals.html',
+  '200':'problems/200-number-of-islands.html'
 };
 
 function findItem(id){

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove Element · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='27';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const REMOVE_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> removeElement(self, nums, val):',
+'        slow = <span class="nb">0</span>  <span class="cm"># '+T('next slot to write a kept element','下一个保留元素要写入的位置')+'</span>',
+'        <span class="kw">for</span> fast <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(nums)):  <span class="cm"># '+T('fast reads every element','fast 读取每个元素')+'</span>',
+'            <span class="kw">if</span> nums[fast] != val:',
+'                nums[slow] = nums[fast]  <span class="cm"># '+T('keep it: copy into slot slow','保留：复制到 slow 位置')+'</span>',
+'                slow += <span class="nb">1</span>',
+'        <span class="kw">return</span> slow  <span class="cm"># '+T('k = number of kept elements','k = 保留的元素个数')+'</span>'
+];
+
+const REMOVE_TEMPLATE=
+'<div class="eyebrow">'+T('Array','数组')+' · LeetCode 27</div>'+
+'<h1>'+T('Remove element','移除元素')+'</h1>'+
+UI.statement(T('Given an integer array <code>nums</code> and an integer <code>val</code>, remove every occurrence of <code>val</code> <b>in place</b> and return <code>k</code>, the number of elements that are not equal to <code>val</code>. The first <code>k</code> elements of <code>nums</code> must hold those elements, in any order. What is left after them does not matter. Do it with O(1) extra memory.','给你一个整数数组 <code>nums</code> 和一个整数 <code>val</code>，<b>原地</b>移除所有等于 <code>val</code> 的元素，并返回 <code>k</code>，即不等于 <code>val</code> 的元素个数。<code>nums</code> 的前 <code>k</code> 个元素必须是这些元素，顺序不限，之后的内容无关紧要。只能使用 O(1) 的额外空间。'),
+  {input:'nums = [3,2,2,3], val = 3',output:'2, nums = [2,2,_,_]',explain:T('Two elements are not 3. They are moved to the front; the underscores can hold anything.','有两个元素不等于 3，它们被移到前面；下划线处可以是任意值。')})+
+UI.approach_(T('<b>Fast and slow pointers.</b> <b>fast</b> reads every element once. <b>slow</b> marks the slot where the next kept element is written. When <b>nums[fast]</b> is not <b>val</b>, copy it to <b>nums[slow]</b> and move <b>slow</b> forward; when it is <b>val</b>, just let <b>fast</b> pass it. Everything before <b>slow</b> is always the answer so far, so the array is compacted in place in one pass: O(n) time, O(1) space.','<b>快慢指针。</b><b>fast</b> 依次读取每个元素，<b>slow</b> 指向下一个保留元素要写入的位置。当 <b>nums[fast]</b> 不等于 <b>val</b> 时，把它复制到 <b>nums[slow]</b>，再让 <b>slow</b> 前进；等于 <b>val</b> 时，<b>fast</b> 直接跳过。<b>slow</b> 之前的部分始终是目前的答案，所以一次遍历就能原地压缩数组：时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Green</b> = kept, before slow</span><span><b>Orange</b> = nums[fast], being read</span><span><b>Blue</b> = equals val, will be skipped</span><span><b>Gray</b> = already read, free to overwrite</span><span><b>Arrow</b> = copy nums[fast] → nums[slow]</span>','<span><b>绿色</b> = 已保留，位于 slow 之前</span><span><b>橙色</b> = nums[fast]，正在读取</span><span><b>蓝色</b> = 等于 val，会被跳过</span><span><b>灰色</b> = 已读过，可以被覆盖</span><span><b>箭头</b> = 把 nums[fast] 复制到 nums[slow]</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>fast</small><strong id="vfast">–</strong></div><div><small>slow</small><strong id="vslow">–</strong></div><div><small>val</small><strong id="vval">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:300px" value="0, 1, 2, 2, 3, 0, 4, 2"></div>'+
+ '<div><label for="vin">val</label><input id="vin" style="width:90px" value="2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   arr is the array as it looks after the step; write = {from, to} on a copy. */
+function buildRemoveSteps(nums,val){
+  const n=nums.length;
+  const out=[];
+  let st={arr:nums.slice(),fast:null,slow:null,write:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,write:null,...p};out.push(st)};
+  const cnt=nums.filter(v=>v===val).length;
+  push({line:1,tag:T('The problem','题目'),msg:n?T('Remove every <b>'+val+'</b> from these '+n+' number'+(n>1?'s':'')+' in place ('+cnt+' of them '+(cnt===1?'is':'are')+' '+val+'), and return how many are left.','原地移除这 '+n+' 个数中所有的 <b>'+val+'</b>（共有 '+cnt+' 个），并返回剩下的个数。'):T('The array is empty, so there is nothing to remove.','数组是空的，没有可移除的元素。')});
+  push({line:2,tag:T('Setup','初始化'),slow:0,msg:T('<b>slow</b> = 0: the next kept element will be written to slot 0.','<b>slow</b> = 0：下一个保留的元素会写到位置 0。')});
+  let slow=0,arr=nums.slice();
+  for(let f=0;f<n;f++){
+    const v=arr[f];
+    push({line:3,tag:T('Read','读取'),fast:f,msg:T((f===0?'<b>fast</b> walks over every element. ':'')+'<b>fast</b> = '+f+': read nums['+f+'] = <b>'+v+'</b>.',(f===0?'<b>fast</b> 依次走过每个元素。':'')+'<b>fast</b> = '+f+'：读取 nums['+f+'] = <b>'+v+'</b>。')});
+    if(v===val){
+      push({line:4,tag:T('Check','检查'),msg:T('nums['+f+'] = <b>'+v+'</b> equals val. <b>Drop it:</b> do nothing, so slow stays at <b>'+slow+'</b> and this slot becomes free to overwrite.','nums['+f+'] = <b>'+v+'</b> 等于 val。<b>丢弃：</b>什么都不做，slow 仍为 <b>'+slow+'</b>，这个位置之后可以被覆盖。')});
+    }else{
+      push({line:4,tag:T('Check','检查'),msg:T('nums['+f+'] = <b>'+v+'</b> ≠ '+val+'. <b>Keep it.</b>','nums['+f+'] = <b>'+v+'</b> ≠ '+val+'。<b>保留。</b>')});
+      const old=arr[slow];
+      arr=arr.slice();arr[slow]=v;
+      push({line:5,tag:T('Write','写入'),arr,write:{from:f,to:slow},msg:f===slow?T('Copy nums['+f+'] into nums['+slow+']. fast and slow point at the same slot, so <b>'+v+'</b> stays where it is.','把 nums['+f+'] 复制到 nums['+slow+']。fast 和 slow 指向同一个位置，<b>'+v+'</b> 原地不动。'):T('Copy <b>'+v+'</b> from nums['+f+'] into nums['+slow+'], overwriting the '+old+' there. That slot was already read, so nothing is lost.','把 <b>'+v+'</b> 从 nums['+f+'] 复制到 nums['+slow+']，覆盖那里的 '+old+'。那个位置已经读过了，不会丢失信息。')});
+      slow++;
+      push({line:6,tag:T('Advance','前进'),slow,msg:T('<b>slow</b> moves to <b>'+slow+'</b>. nums[0..'+(slow-1)+'] now holds the '+slow+' kept element'+(slow>1?'s':'')+' so far.','<b>slow</b> 移到 <b>'+slow+'</b>。nums[0..'+(slow-1)+'] 现在存放着目前保留的 '+slow+' 个元素。')});
+    }
+  }
+  const kept='['+arr.slice(0,slow).join(', ')+']';
+  push({line:7,tag:T('Done','完成'),fast:null,done:true,msg:slow===0?T('Return <b>k = 0</b>. No element survives'+(n?': every one was '+val+'.':'.'),'返回 <b>k = 0</b>。没有元素被保留'+(n?'：每一个都是 '+val+'。':'。')):T('Return <b>k = '+slow+'</b>. The first '+slow+' element'+(slow===1?' is':'s are')+' <b>'+kept+'</b>; whatever is after them does not matter.','返回 <b>k = '+slow+'</b>。前 '+slow+' 个元素是 <b>'+kept+'</b>，之后的内容无关紧要。')});
+  return out;
+}
+
+function mountRemove(root){
+  const LEFT=90,W=60,CT=86,SH=CT+48+70;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=REMOVE_TEMPLATE;
+  $q('code').innerHTML=REMOVE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,n=0,val=0,cellEls=[],svg,pFast,pSlow,SW=0;
+  const cx=j=>LEFT+j*W+W/2;
+
+  function setup(nums,v){
+    stop();
+    n=nums.length;val=v;steps=buildRemoveSteps(nums,v);cur=0;
+    SW=LEFT+(Math.max(n,4)+1)*W;
+    let h='<div class="rowlabel" style="top:'+(CT+6)+'px">'+T('<b>nums</b>in place','<b>nums</b>原地修改')+'</div>';
+    for(let j=0;j<n;j++)h+='<span class="aidx" style="left:'+(cx(j)-24)+'px;top:'+(CT+56)+'px">['+j+']</span>';
+    stage.innerHTML=h;
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('id','resvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs><marker id="rehd" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rehead" d="M0 0L10 5L0 10z"/></marker></defs>';
+    stage.appendChild(svg);
+    cellEls=[];
+    for(let j=0;j<n;j++){
+      const d=document.createElement('div');d.className='acell';
+      d.style.transform='translate('+(cx(j)-24)+'px,'+CT+'px)';
+      stage.appendChild(d);cellEls[j]=d;
+    }
+    pSlow=document.createElement('div');pSlow.className='ptr down reslow';pSlow.innerHTML='<span></span>';stage.appendChild(pSlow);
+    pFast=document.createElement('div');pFast.className='ptr up';pFast.innerHTML='<span></span>';stage.appendChild(pFast);
+    doFit();
+    render(0,true);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k,instant){
+    const s=steps[k];cur=k;
+    const slow=s.slow===null?0:s.slow;
+    cellEls.forEach((d,j)=>{
+      let c='acell';
+      if(s.done)c+=j<slow?' ok':' dim';
+      else if(j<slow)c+=' ok';
+      else if(s.fast!==null&&j===s.fast)c+=s.arr[j]===val?' alt ring':' act';
+      else if(s.fast!==null&&j<s.fast)c+=' dim';
+      else if(s.arr[j]===val)c+=' alt';
+      if(s.write&&j===s.write.to)c+=' ring';
+      d.className=c;d.textContent=s.arr[j];
+    });
+    svg.querySelectorAll('.rearc').forEach(p=>p.remove());
+    if(s.write&&s.write.from!==s.write.to){
+      const x1=cx(s.write.from),x2=cx(s.write.to)+6,y=CT-6,hgt=Math.min(46,18+(s.write.from-s.write.to)*10);
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('class','rearc'+(instant?'':' new'));p.setAttribute('pathLength','1');
+      p.setAttribute('d','M'+x1+' '+y+' C'+x1+' '+(y-hgt)+' '+x2+' '+(y-hgt)+' '+x2+' '+(y-2));
+      p.setAttribute('marker-end','url(#rehd)');
+      svg.appendChild(p);
+    }
+    if(s.slow===null||n===0){pSlow.style.opacity=0}else{
+      pSlow.style.opacity=1;pSlow.firstChild.textContent=(s.done?'k = slow = ':'slow = ')+s.slow;
+      pSlow.style.transform='translate('+(Math.min(cx(s.slow),cx(n-1)+W)-42)+'px,8px)';
+    }
+    if(s.fast===null){pFast.style.opacity=0}else{
+      pFast.style.opacity=1;pFast.firstChild.textContent='fast = '+s.fast;
+      pFast.style.transform='translate('+(cx(s.fast)-42)+'px,'+(CT+78)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vfast').textContent=s.fast===null?'–':s.fast;
+    const vs=$q('vslow');const prev=vs.textContent;vs.textContent=s.slow===null?'–':s.slow;
+    if(prev!==vs.textContent){vs.classList.add('pop');setTimeout(()=>vs.classList.remove('pop'),500)}
+    $q('vval').textContent=val;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0,true)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1,true)};
+  $q('reset').onclick=()=>{stop();render(0,true)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Example 2','示例 2'),[0,1,2,2,3,0,4,2],2],
+    [T('Example 1','示例 1'),[3,2,2,3],3],
+    [T('No matches','没有匹配'),[1,2,3,4],5],
+    [T('All matches','全部匹配'),[7,7,7],7],
+    [T('Empty','空数组'),[],1]
+  ];
+  function parseNums(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+    if(t==='')return [];
+    if(!/^\d+(\s*,\s*\d+)*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length<=12&&a.every(x=>x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parseNums($q('nin').value),vt=$q('vin').value.trim();
+    const v=/^\d+$/.test(vt)?parseInt(vt,10):NaN;
+    if(!a||!(v>=0&&v<=99)){$q('err').textContent=T('Enter 0 to 12 whole numbers from 0 to 99 for nums, separated by commas, and one whole number from 0 to 99 for val.','nums 请输入 0 到 12 个 0 到 99 之间的整数，用逗号分隔；val 请输入一个 0 到 99 之间的整数。');return false}
+    $q('err').textContent='';setup(a,v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  $q('vin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');$q('vin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountRemove(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

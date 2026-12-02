@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiral Matrix II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='59';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const SPIRAL_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> generateMatrix(self, n):',
+'        nums = [[<span class="nb">0</span>] * n <span class="kw">for</span> _ <span class="kw">in</span> <span class="nb">range</span>(n)]',
+'        startx, starty = <span class="nb">0</span>, <span class="nb">0</span>  <span class="cm"># '+T('top-left corner of the current layer','当前这一圈的左上角')+'</span>',
+'        loop, mid = n // <span class="nb">2</span>, n // <span class="nb">2</span>  <span class="cm"># '+T('number of full layers, center index','完整的圈数，中心下标')+'</span>',
+'        count = <span class="nb">1</span>  <span class="cm"># '+T('next number to write','下一个要填的数')+'</span>',
+'        <span class="kw">for</span> offset <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, loop + <span class="nb">1</span>):  <span class="cm"># '+T('one layer per pass','每次处理一圈')+'</span>',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(starty, n - offset):  <span class="cm"># '+T('top row, left → right','上边，从左到右')+'</span>',
+'                nums[startx][j] = count; count += <span class="nb">1</span>',
+'            <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(startx, n - offset):  <span class="cm"># '+T('right column, top → bottom','右边，从上到下')+'</span>',
+'                nums[i][n - offset] = count; count += <span class="nb">1</span>',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(n - offset, starty, -<span class="nb">1</span>):  <span class="cm"># '+T('bottom row, right → left','下边，从右到左')+'</span>',
+'                nums[n - offset][j] = count; count += <span class="nb">1</span>',
+'            <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(n - offset, startx, -<span class="nb">1</span>):  <span class="cm"># '+T('left column, bottom → top','左边，从下到上')+'</span>',
+'                nums[i][starty] = count; count += <span class="nb">1</span>',
+'            startx += <span class="nb">1</span>; starty += <span class="nb">1</span>  <span class="cm"># '+T('move in one layer','向内收缩一圈')+'</span>',
+'        <span class="kw">if</span> n % <span class="nb">2</span> != <span class="nb">0</span>:',
+'            nums[mid][mid] = count  <span class="cm"># '+T('odd n: the center is left over','n 为奇数：中心格单独填')+'</span>',
+'        <span class="kw">return</span> nums'
+];
+
+const SPIRAL_TEMPLATE=
+'<div class="eyebrow">'+T('Array','数组')+' · LeetCode 59</div>'+
+'<h1>'+T('Spiral matrix II','螺旋矩阵 II')+'</h1>'+
+UI.statement(T('Given a positive integer <code>n</code>, build an <code>n × n</code> matrix filled with the numbers <code>1</code> to <code>n²</code> in spiral order: start at the top-left corner, go right, then down, then left, then up, and keep turning inward until every cell is filled.','给你一个正整数 <code>n</code>，生成一个 <code>n × n</code> 的矩阵，按螺旋顺序填入 <code>1</code> 到 <code>n²</code>：从左上角开始，先向右、再向下、再向左、再向上，不断向内转圈，直到填满所有格子。'),
+  {input:'n = 3',output:'[[1,2,3],[8,9,4],[7,6,5]]',explain:T('1, 2, 3 go along the top, 4 and 5 down the right side, 6 and 7 back along the bottom, 8 up the left side, and 9 lands in the center.','1、2、3 填在上边，4、5 沿右边向下，6、7 沿下边向左，8 沿左边向上，最后 9 落在中心。')})+
+UI.approach_(T('<b>Simulation, one layer at a time.</b> Each layer is four edges: top, right, bottom, left. The key is to treat every edge the same way, as a <b>left-closed, right-open</b> range: an edge fills its first cell but not its last, and that last cell is the corner where the next edge starts. Then the four edges of a layer never overlap and never leave a gap. After a layer, move the corner (startx, starty) one step inward; <b>offset</b> shrinks the far end. There are n // 2 full layers. When n is odd, the single center cell is not part of any layer, so it is filled at the end. O(n²) time, and no extra space besides the answer.','<b>模拟，一圈一圈地填。</b>每一圈由四条边组成：上、右、下、左。关键是每条边都用同一个规则：<b>左闭右开</b>。每条边填它的第一个格子，但不填最后一个，最后那个格子是下一条边起点所在的拐角。这样同一圈的四条边既不会重叠，也不会漏格子。填完一圈后，把左上角 (startx, starty) 向内移一格；<b>offset</b> 控制远端向内收缩。完整的圈共有 n // 2 圈。n 为奇数时，中心那一格不属于任何一圈，所以最后单独填。时间 O(n²)，除答案外不需要额外空间。'))+
+'<div class="legend">'+T('<span><b>Dashed cell</b> = not written yet</span><span><b>Orange</b> = being written</span><span><b>Green / blue / purple / pink</b> = written by the top / right / bottom / left edge</span><span><b>Yellow</b> = center</span><span><b>Dashed band</b> = range of the current edge; the arrow points at the corner it leaves for the next edge</span>','<span><b>虚线格</b> = 还没填</span><span><b>橙色</b> = 正在填</span><span><b>绿 / 蓝 / 紫 / 粉</b> = 由上 / 右 / 下 / 左边填入</span><span><b>黄色</b> = 中心</span><span><b>虚线带</b> = 当前这条边的范围，箭头指向留给下一条边的拐角</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>offset</small><strong id="voff">–</strong></div><div><small>(i, j)</small><strong id="vpos">–</strong></div><div><small>count</small><strong id="vcnt">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" value="4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   mat[r*n+c] is the number written in a cell (0 = not yet), edge[r*n+c] is
+   which edge wrote it (0 top, 1 right, 2 bottom, 3 left, 4 center, -1 none).
+   band = {r0,c0,r1,c1,dir} marks the cells the current edge will fill. */
+function buildSpiralSteps(n){
+  const P=(x,y)=>'('+x+', '+y+')';
+  const out=[];
+  let st={mat:Array(n*n).fill(0),edge:Array(n*n).fill(-1),cur:null,offset:null,count:null,band:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const write=(r,c,e,count,line,msg)=>{
+    const mat=st.mat.slice(),edge=st.edge.slice();mat[r*n+c]=count;edge[r*n+c]=e;
+    push({line,mat,edge,cur:[r,c],count:count+1,tag:T('Write','填数'),msg});
+  };
+  const loop=Math.floor(n/2),mid=Math.floor(n/2);
+  push({line:1,tag:T('The problem','题目'),msg:T('Fill a <b>'+n+' × '+n+'</b> matrix with 1 to <b>'+(n*n)+'</b> in spiral order: right, down, left, up, and turn inward.','把 1 到 <b>'+(n*n)+'</b> 按螺旋顺序填进 <b>'+n+' × '+n+'</b> 的矩阵：向右、向下、向左、向上，再向内转圈。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('Start with an '+n+' × '+n+' matrix of zeros. Every cell is still empty.','先建一个 '+n+' × '+n+' 的全零矩阵，所有格子都还是空的。')});
+  push({line:3,tag:T('Setup','初始化'),msg:T('(startx, starty) = (0, 0) is the top-left corner of the outer layer.','(startx, starty) = (0, 0) 是最外圈的左上角。')});
+  push({line:4,tag:T('Setup','初始化'),msg:T('loop = '+n+' // 2 = <b>'+loop+'</b> full layer'+(loop===1?'':'s')+'. mid = <b>'+mid+'</b>'+(n%2?', the index of the center cell.':'.'),'loop = '+n+' // 2 = <b>'+loop+'</b> 圈完整的圈。mid = <b>'+mid+'</b>'+(n%2?'，是中心格的下标。':'。'))});
+  push({line:5,tag:T('Setup','初始化'),count:1,msg:T('<b>count</b> = 1 is the next number to write.','<b>count</b> = 1 是下一个要填的数。')});
+  let count=1,sx=0,sy=0;
+  for(let offset=1;offset<=loop;offset++){
+    const e=n-offset;
+    push({line:6,tag:T('Layer','一圈'),offset,cur:null,band:null,msg:T('offset = <b>'+offset+'</b>: layer '+offset+', with its top-left corner at '+P(sx,sy)+'. Each edge stops before n − offset = <b>'+e+'</b>.','offset = <b>'+offset+'</b>：第 '+offset+' 圈，左上角在 '+P(sx,sy)+'。每条边都在 n − offset = <b>'+e+'</b> 之前停下。')});
+    const len=e-sy;
+    // top row
+    push({line:7,tag:T('Top edge','上边'),cur:null,band:{r0:sx,c0:sy,r1:sx,c1:e-1,dir:0},msg:T('Top row '+sx+', left → right: j in [<b>'+sy+'</b>, <b>'+e+'</b>), '+len+' cell'+(len===1?'':'s')+'. Left-closed, right-open: '+P(sx,e)+' is left for the right edge.','第 '+sx+' 行，从左到右：j ∈ [<b>'+sy+'</b>, <b>'+e+'</b>)，共 '+len+' 格。左闭右开：'+P(sx,e)+' 留给右边。')});
+    for(let j=sy;j<e;j++){write(sx,j,0,count,8,T('nums['+sx+']['+j+'] = <b>'+count+'</b>.','nums['+sx+']['+j+'] = <b>'+count+'</b>。'));count++}
+    // right column
+    push({line:9,tag:T('Right edge','右边'),cur:null,band:{r0:sx,c0:e,r1:e-1,c1:e,dir:1},msg:T('Right column '+e+', top → bottom: i in [<b>'+sx+'</b>, <b>'+e+'</b>). It starts at the corner the top edge skipped and leaves '+P(e,e)+' for the bottom edge.','第 '+e+' 列，从上到下：i ∈ [<b>'+sx+'</b>, <b>'+e+'</b>)。它从上边跳过的拐角开始，把 '+P(e,e)+' 留给下边。')});
+    for(let i=sx;i<e;i++){write(i,e,1,count,10,T('nums['+i+']['+e+'] = <b>'+count+'</b>.','nums['+i+']['+e+'] = <b>'+count+'</b>。'));count++}
+    // bottom row
+    push({line:11,tag:T('Bottom edge','下边'),cur:null,band:{r0:e,c0:sy+1,r1:e,c1:e,dir:2},msg:T('Bottom row '+e+', right → left: j goes from <b>'+e+'</b> down to <b>'+sy+'</b>, not including '+sy+'. Same rule, mirrored: '+P(e,sy)+' is left for the left edge.','第 '+e+' 行，从右到左：j 从 <b>'+e+'</b> 递减到 <b>'+sy+'</b>，不含 '+sy+'。同样的规则反过来用：'+P(e,sy)+' 留给左边。')});
+    for(let j=e;j>sy;j--){write(e,j,2,count,12,T('nums['+e+']['+j+'] = <b>'+count+'</b>.','nums['+e+']['+j+'] = <b>'+count+'</b>。'));count++}
+    // left column
+    push({line:13,tag:T('Left edge','左边'),cur:null,band:{r0:sx+1,c0:sy,r1:e,c1:sy,dir:3},msg:T('Left column '+sy+', bottom → top: i goes from <b>'+e+'</b> down to <b>'+sx+'</b>, not including '+sx+'. '+P(sx,sy)+' was already filled by the top edge, so the layer closes without overlap.','第 '+sy+' 列，从下到上：i 从 <b>'+e+'</b> 递减到 <b>'+sx+'</b>，不含 '+sx+'。'+P(sx,sy)+' 已经由上边填过，这一圈正好闭合，没有重叠。')});
+    for(let i=e;i>sx;i--){write(i,sy,3,count,14,T('nums['+i+']['+sy+'] = <b>'+count+'</b>.','nums['+i+']['+sy+'] = <b>'+count+'</b>。'));count++}
+    sx++;sy++;
+    push({line:15,tag:T('Move in','向内收缩'),cur:null,band:null,msg:T('Layer '+offset+' is done: 4 edges × '+len+' = '+(4*len)+' cells. Move the corner in to '+P(sx,sy)+'.','第 '+offset+' 圈填完：4 条边 × '+len+' = '+(4*len)+' 格。左上角向内移到 '+P(sx,sy)+'。')});
+  }
+  if(n%2){
+    push({line:16,tag:T('Center?','中心？'),cur:null,band:null,msg:T('n = '+n+' is odd, so the center '+P(mid,mid)+' belongs to no layer. '+(loop?'Every layer has a top and a bottom, but the center is a single cell.':'There are no layers at all here.'),'n = '+n+' 是奇数，中心 '+P(mid,mid)+' 不属于任何一圈。'+(loop?'每一圈都有上下两条边，而中心只是一个格子。':'这里一圈都没有。'))});
+    write(mid,mid,4,count,17,T('nums['+mid+']['+mid+'] = <b>'+count+'</b>, the last number.','nums['+mid+']['+mid+'] = <b>'+count+'</b>，最后一个数。'));
+  }else{
+    push({line:16,tag:T('Center?','中心？'),cur:null,band:null,msg:T('n = '+n+' is even, so the layers cover every cell. No center to fill.','n = '+n+' 是偶数，所有格子都被圈覆盖了，没有中心格要填。')});
+  }
+  push({line:18,tag:T('Done','完成'),cur:null,band:null,offset:null,done:true,msg:T('Return the matrix. All <b>'+(n*n)+'</b> cells hold 1 to '+(n*n)+', each written exactly once.','返回矩阵。<b>'+(n*n)+'</b> 个格子装着 1 到 '+(n*n)+'，每格恰好填了一次。')});
+  return out;
+}
+
+function mountSpiral(root){
+  const C=56,GX=30,GY=26;
+  const EDGE=['ok','alt','win','sp-e3','sp-c'];
+  const ARROW=['→','↓','←','↑'];
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=SPIRAL_TEMPLATE;
+  $q('code').innerHTML=SPIRAL_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,n=0,cellEls=[],bandEl,arEl,SW=0,SH=0;
+  const px=c=>GX+c*C+4,py=r=>GY+r*C+4;
+  const P=(x,y)=>'('+x+', '+y+')';
+
+  function setup(N){
+    stop();
+    n=N;steps=buildSpiralSteps(n);cur=0;
+    SW=GX+Math.max(n,3)*C+20;SH=GY+n*C+16;
+    let h='';
+    for(let c=0;c<n;c++)h+='<span class="iax" style="left:'+(px(c)+12)+'px;top:4px">'+c+'</span>';
+    for(let r=0;r<n;r++)h+='<span class="iax" style="left:0;top:'+(py(r)+16)+'px">'+r+'</span>';
+    stage.innerHTML=h;
+    cellEls=[];
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const d=document.createElement('div');
+      d.style.transform='translate('+px(c)+'px,'+py(r)+'px)';
+      stage.appendChild(d);cellEls[r*n+c]=d;
+    }
+    bandEl=document.createElement('div');bandEl.className='spband';bandEl.style.opacity=0;
+    arEl=document.createElement('span');arEl.className='spar';bandEl.appendChild(arEl);
+    stage.appendChild(bandEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const d=cellEls[r*n+c],v=s.mat[r*n+c],e=s.edge[r*n+c];
+      const isCur=s.cur&&s.cur[0]===r&&s.cur[1]===c;
+      d.className='acell '+(isCur?'act ring':e<0?'empty':EDGE[e]);
+      d.textContent=v||'';
+    }
+    if(s.band){
+      const b=s.band,w=(b.c1-b.c0+1)*C,h=(b.r1-b.r0+1)*C;
+      bandEl.style.opacity=1;
+      bandEl.style.left=(GX+b.c0*C)+'px';bandEl.style.top=(GY+b.r0*C)+'px';
+      bandEl.style.width=w+'px';bandEl.style.height=h+'px';
+      arEl.textContent=ARROW[b.dir];
+      const pos=[[w-10,h/2-11],[w/2-11,h-10],[-14,h/2-11],[w/2-11,-14]][b.dir];
+      arEl.style.left=pos[0]+'px';arEl.style.top=pos[1]+'px';
+    }else bandEl.style.opacity=0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('voff').textContent=s.offset===null?'–':s.offset;
+    $q('vpos').textContent=s.cur?P(s.cur[0],s.cur[1]):'–';
+    const vc=$q('vcnt');const prev=vc.textContent;vc.textContent=s.count===null?'–':s.count;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[[4,'n = 4'],[3,'n = 3'],[5,'n = 5'],[2,'n = 2'],[1,'n = 1']];
+  function parse(t){
+    if(!/^\s*\d+\s*$/.test(t))return null;
+    const v=parseInt(t,10);
+    return v>=1&&v<=7?v:null;
+  }
+  function runInputs(){
+    const v=parse($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number n from 1 to 7.','请输入 1 到 7 之间的整数 n。');return false}
+    $q('err').textContent='';setup(v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[1];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[0];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountSpiral(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

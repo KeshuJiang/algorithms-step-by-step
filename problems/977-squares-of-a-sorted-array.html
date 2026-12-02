@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squares of a Sorted Array · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='977';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const SQ_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> sortedSquares(self, nums):',
+'        l, r, i = <span class="nb">0</span>, <span class="nb">len</span>(nums) - <span class="nb">1</span>, <span class="nb">len</span>(nums) - <span class="nb">1</span>',
+'        result = [<span class="nb">float</span>(<span class="nb">\'inf\'</span>)] * <span class="nb">len</span>(nums)  <span class="cm"># '+T('filled from the back','从后往前填')+'</span>',
+'        <span class="kw">while</span> l <= r:',
+'            <span class="kw">if</span> nums[l] ** <span class="nb">2</span> < nums[r] ** <span class="nb">2</span>:  <span class="cm"># '+T('the right end is bigger','右端更大')+'</span>',
+'                result[i] = nums[r] ** <span class="nb">2</span>',
+'                r -= <span class="nb">1</span>',
+'            <span class="kw">else</span>:  <span class="cm"># '+T('the left end is bigger, or they tie','左端更大或相等')+'</span>',
+'                result[i] = nums[l] ** <span class="nb">2</span>',
+'                l += <span class="nb">1</span>',
+'            i -= <span class="nb">1</span>  <span class="cm"># '+T('next empty slot, moving left','左移到下一个空位')+'</span>',
+'        <span class="kw">return</span> result'
+];
+
+const SQ_TEMPLATE=
+'<div class="eyebrow">'+T('Array','数组')+' · LeetCode 977</div>'+
+'<h1>'+T('Squares of a sorted array','有序数组的平方')+'</h1>'+
+UI.statement(T('You are given an integer array <code>nums</code> sorted in non-decreasing order. Return an array of the squares of each number, also sorted in non-decreasing order.','给你一个按非递减顺序排序的整数数组 <code>nums</code>，返回每个数字的平方组成的新数组，要求也按非递减顺序排序。'),
+  {input:'nums = [-4,-1,0,3,10]',output:'[0,1,9,16,100]',explain:T('The squares are [16,1,0,9,100]. Sorted, they become [0,1,9,16,100].','平方后是 [16,1,0,9,100]，排序后为 [0,1,9,16,100]。')})+
+UI.approach_(T('<b>Two pointers.</b> Because <b>nums</b> is sorted, the largest square is always at one of the two ends: a big negative number on the left or a big positive number on the right. The numbers in the middle are closer to 0. So put <b>l</b> and <b>r</b> at the two ends, compare their squares, write the larger one into the last empty slot of <b>result</b>, and move that pointer inward. Each number is placed once: O(n) time, O(n) space for the result.','<b>双指针。</b>因为 <b>nums</b> 有序，最大的平方一定在两端之一：要么是左边绝对值很大的负数，要么是右边很大的正数，中间的数更接近 0。所以让 <b>l</b> 和 <b>r</b> 指向两端，比较它们的平方，把较大的写进 <b>result</b> 最后一个空位，再把这个指针向内移动。每个数只放一次：时间 O(n)，结果数组占用 O(n) 空间。'))+
+'<div class="legend">'+T('<span><b>Orange ring</b> = the two ends being compared</span><span><b>Orange</b> = the square being placed</span><span><b>Gray</b> = already placed</span><span><b>Dashed</b> = empty result slot</span><span><b>Green</b> = filled result slot</span>','<span><b>橙色圈</b> = 正在比较的两端</span><span><b>橙色</b> = 正在放入的平方</span><span><b>灰色</b> = 已放入</span><span><b>虚线</b> = 结果中的空位</span><span><b>绿色</b> = 已填好的位置</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>l</small><strong id="vl">–</strong></div><div><small>r</small><strong id="vr">–</strong></div><div><small>i</small><strong id="vi">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">'+T('nums (sorted)','nums（有序）')+'</label><input id="nin" style="width:380px" value="-4, -1, 0, 3, 10"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   res[k] is the value written into result[k], or null while the slot is empty.
+   pick = input index whose square is being written, just = result index just written. */
+function buildSquareSteps(nums){
+  const n=nums.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const sqs=v=>(v<0?'('+fmt(v)+')':fmt(v))+'² = '+v*v;
+  const out=[];
+  let st={l:null,r:null,i:null,res:Array(n).fill(null),cmp:false,pick:null,just:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('<b>nums</b> has '+n+' number'+(n>1?'s':'')+', sorted. Square every number and return the squares in sorted order. Negative numbers make this tricky: squaring them can make them the biggest.','<b>nums</b> 有 '+n+' 个数，已排好序。把每个数平方，并按顺序返回。难点在于负数：平方之后它们可能变成最大的。')});
+  push({line:2,tag:T('Pointers','指针'),l:0,r:n-1,i:n-1,msg:T('<b>l</b> and <b>r</b> start at the two ends of nums. <b>i</b> points at the last slot of result: we place the largest square first and fill from the back.','<b>l</b> 和 <b>r</b> 指向 nums 的两端。<b>i</b> 指向 result 的最后一个位置：先放最大的平方，从后往前填。')});
+  push({line:3,tag:T('Setup','初始化'),msg:T('<b>result</b> starts with '+n+' empty slot'+(n>1?'s':'')+'.','<b>result</b> 一开始有 '+n+' 个空位。')});
+  let l=0,r=n-1,i=n-1,first=true;
+  while(l<=r){
+    push({line:4,tag:T('Loop','循环'),cmp:false,pick:null,just:null,msg:T('l = <b>'+l+'</b> ≤ r = <b>'+r+'</b>, so '+(l===r?'one number is':(r-l+1)+' numbers are')+' still waiting to be placed.','l = <b>'+l+'</b> ≤ r = <b>'+r+'</b>，还有 '+(r-l+1)+' 个数等待放入。')});
+    const L=nums[l]*nums[l],R=nums[r]*nums[r];
+    const why=first?T(' The biggest square left must be at one of the ends, since the numbers in between are closer to 0.',' 剩下最大的平方一定在两端之一，因为中间的数更接近 0。'):'';
+    first=false;
+    let cmpMsg;
+    if(l===r)cmpMsg=T('l = r: only nums['+l+'] is left. Its square '+L+' is not less than itself, so the <b>else</b> branch places it.','l = r：只剩 nums['+l+']。它的平方 '+L+' 不小于自身，所以由 <b>else</b> 分支放入。');
+    else cmpMsg=T('Compare the ends: nums[l]² = '+sqs(nums[l])+' and nums[r]² = '+sqs(nums[r])+'.'+why+' '+(L<R?L+' < '+R+': the <b>right</b> end is bigger.':L+' ≥ '+R+': the <b>left</b> end '+(L===R?'ties, and the else branch takes it.':'is bigger.')),'比较两端：nums[l]² = '+sqs(nums[l])+'，nums[r]² = '+sqs(nums[r])+'。'+why+(L<R?L+' < '+R+'：<b>右端</b>更大。':L+' ≥ '+R+'：<b>左端</b>'+(L===R?'相等，由 else 分支取它。':'更大。')));
+    push({line:5,tag:T('Compare','比较'),cmp:true,msg:cmpMsg});
+    const res=st.res.slice();
+    if(L<R){
+      res[i]=R;
+      push({line:6,tag:T('Place','放入'),cmp:false,pick:r,res,just:i,msg:T('Write <b>'+R+'</b> into result['+i+']. It is the largest square not yet placed.','把 <b>'+R+'</b> 写入 result['+i+']。它是还没放入的平方中最大的。')});
+      r--;
+      push({line:7,tag:T('Move r','移动 r'),pick:null,r,msg:T('nums['+(r+1)+'] is done, so <b>r</b> moves left to '+(r<0?'−1':r)+'.','nums['+(r+1)+'] 已处理，<b>r</b> 左移到 '+(r<0?'−1':r)+'。')});
+    }else{
+      res[i]=L;
+      push({line:9,tag:T('Place','放入'),cmp:false,pick:l,res,just:i,msg:T('Write <b>'+L+'</b> into result['+i+']. It is the largest square not yet placed.','把 <b>'+L+'</b> 写入 result['+i+']。它是还没放入的平方中最大的。')});
+      l++;
+      push({line:10,tag:T('Move l','移动 l'),pick:null,l,msg:T('nums['+(l-1)+'] is done, so <b>l</b> moves right to '+l+'.','nums['+(l-1)+'] 已处理，<b>l</b> 右移到 '+l+'。')});
+    }
+    i--;
+    push({line:11,tag:T('Move i','移动 i'),i,msg:i>=0?T('<b>i</b> moves left to the next empty slot, result['+i+'].','<b>i</b> 左移到下一个空位 result['+i+']。'):T('<b>i</b> = −1: every slot of result is filled.','<b>i</b> = −1：result 的所有位置都填满了。')});
+  }
+  push({line:4,tag:T('Loop','循环'),just:null,msg:T('l = <b>'+l+'</b> > r = <b>'+(r<0?'−1':r)+'</b>: every number has been placed, so the loop ends.','l = <b>'+l+'</b> > r = <b>'+(r<0?'−1':r)+'</b>：所有数都已放入，循环结束。')});
+  push({line:12,tag:T('Done','完成'),done:true,msg:T('Return <b>['+st.res.join(', ')+']</b>. One pass with two pointers, and no sorting needed.','返回 <b>['+st.res.join(', ')+']</b>。双指针扫一遍即可，不需要再排序。')});
+  return out;
+}
+
+function mountSquares(root){
+  const LEFT=90,SLOT=60,YI=44,YR=176,SH=YR+56+50;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=SQ_TEMPLATE;
+  $q('code').innerHTML=SQ_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],n=0,inEls=[],sqEls=[],outEls=[],pL,pR,pI,SW=0;
+  const cx=k=>LEFT+k*SLOT;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+
+  function setup(a){
+    stop();
+    nums=a;n=a.length;steps=buildSquareSteps(a);cur=0;
+    SW=LEFT+Math.max(n,5)*SLOT+10;
+    let h='<div class="rowlabel" style="top:'+(YI+2)+'px">'+T('<b>nums</b>squares below','<b>nums</b>下方是平方')+'</div>'+
+      '<div class="rowlabel" style="top:'+(YR+2)+'px">'+T('<b>result</b>filled from the back','<b>result</b>从后往前填')+'</div>';
+    for(let k=0;k<n;k++){
+      h+='<span class="aidx" style="left:'+cx(k)+'px;top:'+(YI+72)+'px">['+k+']</span>';
+      h+='<span class="aidx" style="left:'+cx(k)+'px;top:'+(YR+56)+'px">['+k+']</span>';
+    }
+    stage.innerHTML=h;
+    inEls=[];sqEls=[];outEls=[];
+    a.forEach((v,k)=>{
+      const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);
+      d.style.transform='translate('+cx(k)+'px,'+YI+'px)';stage.appendChild(d);inEls[k]=d;
+      const q=document.createElement('span');q.className='sqv';q.textContent=v*v;
+      q.style.left=cx(k)+'px';q.style.top=(YI+56)+'px';stage.appendChild(q);sqEls[k]=q;
+      const o=document.createElement('div');o.className='acell empty';
+      o.style.transform='translate('+cx(k)+'px,'+YR+'px)';stage.appendChild(o);outEls[k]=o;
+    });
+    const mk=cls=>{const p=document.createElement('div');p.className='ptr '+cls;p.innerHTML='<span></span>';p.style.opacity=0;stage.appendChild(p);return p};
+    pL=mk('down');pR=mk('down');pI=mk('up');
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function place(p,k,y,text){
+    p.style.opacity=1;p.firstChild.textContent=text;
+    p.style.transform='translate('+(cx(k)+24-42)+'px,'+y+'px)';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    inEls.forEach((e,j)=>{
+      const done=s.l!==null&&(j<s.l||j>s.r);
+      const cmp=s.cmp&&(j===s.l||j===s.r);
+      e.className='acell'+(s.pick===j?' act':done?' dim':'')+(cmp?' ring':'');
+      sqEls[j].className='sqv'+(cmp||s.pick===j?' on':done?' dim':'');
+    });
+    outEls.forEach((e,j)=>{
+      const v=s.res[j];
+      e.className='acell'+(v===null?' empty':(s.just===j?' act':' ok'))+(s.i===j&&v===null?' ring':'');
+      e.textContent=v===null?'':v;
+    });
+    if(s.l===null){pL.style.opacity=0;pR.style.opacity=0;pI.style.opacity=0}else{
+      const yP=YI-36;
+      if(s.l===s.r){place(pL,s.l,yP,'l = r = '+s.l);pR.style.opacity=0}
+      else{place(pL,s.l,yP,'l = '+s.l);place(pR,s.r,yP,'r = '+(s.r<0?'−1':s.r))}
+      pL.classList.toggle('dim',s.l>s.r);pR.classList.toggle('dim',s.l>s.r);
+      place(pI,s.i,YR+74,'i = '+(s.i<0?'−1':s.i));pI.classList.toggle('dim',s.i<0);
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const set=(id,v)=>{const e=$q(id);const prev=e.textContent;e.textContent=v===null?'–':(v<0?'−'+(-v):v);if(prev!==e.textContent&&k>0){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),500)}};
+    set('vl',s.l);set('vr',s.r);set('vi',s.i);
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[-4,-1,0,3,10]],
+    [T('Example 2','示例 2'),[-7,-3,2,3,11]],
+    [T('All negative','全是负数'),[-9,-5,-3,-1]],
+    [T('All positive','全是正数'),[1,2,5,8]],
+    [T('Ties','平方相等'),[-3,-2,2,3]]
+  ];
+  function parse(t){
+    t=t.replace(/−/g,'-').trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    if(a.length<1||a.length>10||!a.every(x=>x>=-20&&x<=20))return null;
+    for(let k=1;k<a.length;k++)if(a[k]<a[k-1])return null;
+    return a;
+  }
+  function runInputs(){
+    const a=parse($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 10 whole numbers from −20 to 20, sorted from smallest to largest, separated by commas.','请输入 1 到 10 个 −20 到 20 之间的整数，从小到大排好序，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountSquares(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
