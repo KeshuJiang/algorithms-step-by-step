@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unique Paths · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='62';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const PATHS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> uniquePaths(self, m, n):',
+'        dp = [[<span class="nb">0</span>] * n <span class="kw">for</span> _ <span class="kw">in</span> <span class="nb">range</span>(m)]  <span class="cm"># '+T('m rows, each a new list of n zeros','m 行，每行都是一个新的、含 n 个 0 的列表')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(m):',
+'            dp[i][<span class="nb">0</span>] = <span class="nb">1</span>  <span class="cm"># '+T('first column: only one way, straight down','第一列：只有一种走法，一直向下')+'</span>',
+'        <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(n):',
+'            dp[<span class="nb">0</span>][j] = <span class="nb">1</span>  <span class="cm"># '+T('first row: only one way, straight right','第一行：只有一种走法，一直向右')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, m):',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, n):',
+'                dp[i][j] = dp[i - <span class="nb">1</span>][j] + dp[i][j - <span class="nb">1</span>]  <span class="cm"># '+T('from above + from the left','从上方来 + 从左边来')+'</span>',
+'        <span class="kw">return</span> dp[m - <span class="nb">1</span>][n - <span class="nb">1</span>]  <span class="cm"># '+T('the bottom-right cell','右下角的格子')+'</span>'
+];
+
+const PATHS_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 62</div>'+
+'<h1>'+T('Unique paths','不同路径')+'</h1>'+
+UI.statement(T('A robot stands in the top-left corner of an <code>m × n</code> grid and wants to reach the bottom-right corner. At every step it can only move <b>down</b> or <b>right</b>. Given <code>m</code> and <code>n</code>, return how many different paths the robot can take.','一个机器人位于 <code>m × n</code> 网格的左上角，想要到达右下角。每一步它只能向<b>下</b>或向<b>右</b>移动。给定 <code>m</code> 和 <code>n</code>，返回机器人有多少条不同的路径。'),
+  {input:'m = 3, n = 2',output:'3',explain:T('The three paths are right → down → down, down → down → right, and down → right → down.','三条路径分别是：右 → 下 → 下，下 → 下 → 右，下 → 右 → 下。')})+
+UI.approach_(T('<b>Dynamic programming in five steps.</b> <b>1) Meaning:</b> dp[i][j] is the number of different paths from the start (0, 0) to cell (i, j). <b>2) Recurrence:</b> the last move into (i, j) is either down from (i − 1, j) or right from (i, j − 1), and those two groups of paths never overlap, so dp[i][j] = dp[i − 1][j] + dp[i][j − 1]. <b>3) Initialization:</b> every cell in the first row or first column has exactly one path, because the robot can only keep moving right (or down) to get there, so those cells are 1. <b>4) Order:</b> fill row by row, left to right, so the cell above and the cell to the left are always ready. <b>5) Example:</b> for m = 3, n = 3 the rows are 1 1 1, 1 2 3, 1 3 6, so the answer is 6. O(m·n) time and space.','<b>动态规划五部曲。</b><b>1）含义：</b>dp[i][j] 表示从起点 (0, 0) 走到格子 (i, j) 的不同路径数。<b>2）递推公式：</b>走进 (i, j) 的最后一步，要么是从 (i − 1, j) 向下，要么是从 (i, j − 1) 向右，这两组路径互不重叠，所以 dp[i][j] = dp[i − 1][j] + dp[i][j − 1]。<b>3）初始化：</b>第一行和第一列的每个格子都只有一条路径，因为机器人只能一直向右（或一直向下）走过去，所以这些格子都是 1。<b>4）遍历顺序：</b>一行一行、从左到右地填，这样上方和左边的格子总是已经算好。<b>5）举例：</b>m = 3、n = 3 时三行分别是 1 1 1、1 2 3、1 3 6，答案是 6。时间和空间都是 O(m·n)。'))+
+'<div class="legend">'+T('<span><b>Dashed</b> = not filled yet (still 0)</span><span><b>Blue</b> = first row or column, set to 1</span><span><b>Orange</b> = cell being filled</span><span><b>Ringed</b> = the two cells it adds up</span><span><b>Green</b> = the answer</span><span>🤖 = start, 🏁 = finish</span>','<span><b>虚线</b> = 还没填（仍是 0）</span><span><b>蓝色</b> = 第一行或第一列，设为 1</span><span><b>橙色</b> = 正在填的格子</span><span><b>圆环</b> = 它要相加的两个格子</span><span><b>绿色</b> = 答案</span><span>🤖 = 起点，🏁 = 终点</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>j</small><strong id="vj">–</strong></div><div><small>dp[i][j]</small><strong id="vv">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="min">m '+T('(rows)','（行数）')+'</label><input id="min" style="width:110px" value="3"></div>'+
+ '<div><label for="nin">n '+T('(columns)','（列数）')+'</label><input id="nin" style="width:110px" value="7"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GEN-START — pure step generator (no DOM), so it is easy to test.
+   kind[r*n+c]: 'blank' (grid not created yet), 'zero' (created, still 0), 'base' (first row/column = 1), 'calc' (filled by the recurrence). */
+function buildPathsSteps(m,n){
+  const out=[];
+  const N=m*n,at=(r,c)=>r*n+c,P=(r,c)=>'('+r+', '+c+')';
+  let st={dp:Array(N).fill(0),kind:Array(N).fill('blank'),cur:null,deps:[],i:null,j:null,val:null,fx:'',path:null,done:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const set=(r,c,v,k)=>{const dp=st.dp.slice(),kind=st.kind.slice();dp[at(r,c)]=v;kind[at(r,c)]=k;return {dp,kind}};
+  push({line:1,tag:T('The problem','题目'),msg:T('The grid has <b>'+m+'</b> row'+(m>1?'s':'')+' and <b>'+n+'</b> column'+(n>1?'s':'')+'. The robot 🤖 starts at '+P(0,0)+' and must reach 🏁 at '+P(m-1,n-1)+', moving only down or right. How many different paths are there?','网格有 <b>'+m+'</b> 行 <b>'+n+'</b> 列。机器人 🤖 从 '+P(0,0)+' 出发，只能向下或向右走，要到达 🏁 '+P(m-1,n-1)+'。一共有多少条不同的路径？')});
+  push({line:2,tag:T('Create dp','创建 dp'),kind:Array(N).fill('zero'),msg:T('Build the table: <b>[[0] * n for _ in range(m)]</b> runs <code>[0] * '+n+'</code> once per row, making '+m+' separate lists of '+n+' zeros (<b>_</b> is a loop variable we never use). The shortcut <code>[[0] * n] * m</code> would be a bug: it repeats the <i>same</i> row list '+m+' times, so writing dp[1][0] = 1 would also change dp[0][0], dp[2][0], and every other row.','建表：<b>[[0] * n for _ in range(m)]</b> 每一行都执行一次 <code>[0] * '+n+'</code>，得到 '+m+' 个互相独立、各含 '+n+' 个 0 的列表（<b>_</b> 是用不到的循环变量）。简写 <code>[[0] * n] * m</code> 是错的：它把<i>同一个</i>行列表重复了 '+m+' 次，写 dp[1][0] = 1 时 dp[0][0]、dp[2][0] 以及每一行都会跟着变。')});
+  for(let i=0;i<m;i++){
+    const first=i===0?T('<b>range('+m+')</b> gives i = 0 to '+(m-1)+'. ','<b>range('+m+')</b> 依次给出 i = 0 到 '+(m-1)+'。'):'';
+    push({line:4,tag:T('First column','第一列'),...set(i,0,1,'base'),cur:[i,0],deps:[],i,j:0,val:1,fx:'dp['+i+'][0] = 1',msg:first+T('dp['+i+'][0] = <b>1</b>. To reach '+P(i,0)+' in the first column the robot can only go straight down, so there is exactly one path.','dp['+i+'][0] = <b>1</b>。要到第一列的 '+P(i,0)+'，机器人只能一直向下走，所以恰好只有一条路径。')});
+  }
+  for(let j=0;j<n;j++){
+    const first=j===0?T('<b>range('+n+')</b> gives j = 0 to '+(n-1)+'. dp[0][0] is already 1, so setting it again changes nothing. ','<b>range('+n+')</b> 依次给出 j = 0 到 '+(n-1)+'。dp[0][0] 已经是 1，再设一次也没有变化。'):'';
+    push({line:6,tag:T('First row','第一行'),...set(0,j,1,'base'),cur:[0,j],deps:[],i:0,j,val:1,fx:'dp[0]['+j+'] = 1',msg:first+T('dp[0]['+j+'] = <b>1</b>. To reach '+P(0,j)+' in the first row the robot can only go straight right.','dp[0]['+j+'] = <b>1</b>。要到第一行的 '+P(0,j)+'，机器人只能一直向右走。')});
+  }
+  if(m===1||n===1){
+    push({line:7,tag:T('No inner cells','没有内部格子'),cur:null,deps:[],fx:'',msg:T((m===1?'<b>range(1, '+m+')</b> is empty because it starts at 1 and stops before '+m+'.':'<b>range(1, '+n+')</b> is empty because it starts at 1 and stops before '+n+'.')+' The grid is a single '+(m===1?'row':'column')+', so every cell was already set to 1 and there is nothing left to fill.',(m===1?'<b>range(1, '+m+')</b> 是空的：它从 1 开始，在 '+m+' 之前就停了。':'<b>range(1, '+n+')</b> 是空的：它从 1 开始，在 '+n+' 之前就停了。')+'网格只有一'+(m===1?'行':'列')+'，所有格子都已经设成 1，没有要填的了。')});
+  }else{
+    let firstInner=true;
+    for(let i=1;i<m;i++)for(let j=1;j<n;j++){
+      const up=st.dp[at(i-1,j)],left=st.dp[at(i,j-1)],v=up+left;
+      const fx='dp['+i+']['+j+'] = dp['+(i-1)+']['+j+'] + dp['+i+']['+(j-1)+'] = '+up+' + '+left+' = '+v;
+      const intro=firstInner?T('Now the inner cells. <b>range(1, '+m+')</b> and <b>range(1, '+n+')</b> start at 1 because row 0 and column 0 are done. ','现在填内部格子。<b>range(1, '+m+')</b> 和 <b>range(1, '+n+')</b> 从 1 开始，因为第 0 行和第 0 列已经填好。'):'';
+      firstInner=false;
+      push({line:9,tag:T('Fill','填表'),...set(i,j,v,'calc'),cur:[i,j],deps:[[i-1,j],[i,j-1]],i,j,val:v,fx,msg:intro+T('Paths into '+P(i,j)+' come from above, '+P(i-1,j)+' with <b>'+up+'</b>, or from the left, '+P(i,j-1)+' with <b>'+left+'</b>. <b>'+fx+'</b>.','走进 '+P(i,j)+' 的路径要么来自上方 '+P(i-1,j)+'（<b>'+up+'</b> 条），要么来自左边 '+P(i,j-1)+'（<b>'+left+'</b> 条）。<b>'+fx+'</b>。')});
+    }
+  }
+  const ans=st.dp[at(m-1,n-1)];
+  push({line:10,tag:T('Done','完成'),cur:null,deps:[],i:m-1,j:n-1,val:ans,fx:'dp['+(m-1)+']['+(n-1)+'] = '+ans,done:true,msg:T('Return dp['+(m-1)+']['+(n-1)+'] = <b>'+ans+'</b>: the robot has '+ans+' different path'+(ans===1?'':'s')+'.','返回 dp['+(m-1)+']['+(n-1)+'] = <b>'+ans+'</b>：机器人共有 '+ans+' 条不同的路径。')});
+  /* one sample path: alternate right and down while both remain */
+  let r=0,c=0,mv=[];const cells=[[0,0]];
+  while(r<m-1||c<n-1){
+    const goRight=c<n-1&&(r>=m-1||mv.length%2===0);
+    if(goRight){c++;mv.push('R')}else{r++;mv.push('D')}
+    cells.push([r,c]);
+  }
+  const word=mv.map(x=>x==='R'?T('right','右'):T('down','下')).join(' → ');
+  push({line:10,tag:T('One path','一条路径'),path:cells,msg:m===1&&n===1?T('The robot already stands on the finish, so the only path is the empty one: <b>1</b>.','机器人已经站在终点上，唯一的路径就是一步都不走：<b>1</b> 条。'):T('Every path is some order of '+(m-1)+' down move'+(m-1===1?'':'s')+' and '+(n-1)+' right move'+(n-1===1?'':'s')+'. Here is one of the '+ans+': '+word+'.','每条路径都是 '+(m-1)+' 次向下和 '+(n-1)+' 次向右的某种排列。这是 '+ans+' 条中的一条：'+word+'。')});
+  return out;
+}
+/* GEN-END */
+
+function mountPaths(root){
+  const C=66,GX=76,GY=58,NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=PATHS_TEMPLATE;
+  $q('code').innerHTML=PATHS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,m=0,n=0,cells=[],svg,arrUp,arrLeft,pathEl,fxEl,SW=0,SH=0;
+  const cx=c=>GX+c*C+C/2,cy=r=>GY+r*C+C/2;
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+  function setup(mm,nn){
+    stop();
+    m=mm;n=nn;steps=buildPathsSteps(m,n);cur=0;
+    SW=GX+n*C+20;SH=GY+m*C+44;
+    let h='<span class="upcorner" style="left:'+(GX-50)+'px;top:'+(GY-26)+'px">i \\ j</span>';
+    for(let j=0;j<n;j++)h+='<span class="aidx" style="left:'+(GX+j*C+(C-48)/2)+'px;top:'+(GY-24)+'px">'+j+'</span>';
+    for(let i=0;i<m;i++)h+='<span class="aidx" style="left:'+(GX-50)+'px;top:'+(GY+i*C+C/2-8)+'px">'+i+'</span>';
+    h+='<div class="upfx" id="upfx" style="left:'+GX+'px;top:'+(GY+m*C+12)+'px"></div>';
+    stage.innerHTML=h;
+    cells=[];
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+      const d=document.createElement('div');d.className='acell empty';
+      d.style.transform='translate('+(GX+j*C+(C-48)/2)+'px,'+(GY+i*C+(C-48)/2)+'px)';
+      stage.appendChild(d);cells[i*n+j]=d;
+    }
+    svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    svg.style.zIndex=2;
+    const defs=el('defs',{});const mk=el('marker',{id:'up-ah',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});
+    mk.appendChild(el('path',{d:'M0 0L10 5L0 10z',fill:'#d9825a'}));defs.appendChild(mk);svg.appendChild(defs);
+    pathEl=el('polyline',{class:'upath',points:'',pathLength:'1'});svg.appendChild(pathEl);
+    arrUp=el('line',{class:'uparr','marker-end':'url(#up-ah)'});arrLeft=el('line',{class:'uparr','marker-end':'url(#up-ah)'});
+    svg.appendChild(arrUp);svg.appendChild(arrLeft);
+    stage.appendChild(svg);
+    fxEl=$q('upfx');
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function badge(i,j){
+    let b='';
+    if(i===0&&j===0)b+='<span class="upb" aria-hidden="true">🤖</span>';
+    if(i===m-1&&j===n-1)b+='<span class="upb fin" aria-hidden="true">🏁</span>';
+    return b;
+  }
+  function render(k){
+    const s=steps[k];cur=k;
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+      const d=cells[i*n+j],kind=s.kind[i*n+j];
+      const isCur=s.cur&&s.cur[0]===i&&s.cur[1]===j;
+      const isDep=s.deps.some(p=>p[0]===i&&p[1]===j);
+      const isAns=s.done&&i===m-1&&j===n-1;
+      let cls='acell';
+      if(kind==='blank')cls+=' empty';else if(kind==='zero')cls+=' up0';else if(kind==='base')cls+=' alt';
+      if(isCur)cls+=' act';
+      if(isAns)cls+=' ok';
+      if(isDep||isAns)cls+=' ring';
+      d.className=cls;
+      d.innerHTML=(kind==='blank'?'':s.dp[i*n+j])+badge(i,j);
+    }
+    if(s.cur&&s.deps.length){
+      const [i,j]=s.cur,half=24;
+      arrUp.setAttribute('x1',cx(j));arrUp.setAttribute('y1',cy(i-1)+half+2);arrUp.setAttribute('x2',cx(j));arrUp.setAttribute('y2',cy(i)-half-3);
+      arrLeft.setAttribute('x1',cx(j-1)+half+2);arrLeft.setAttribute('y1',cy(i));arrLeft.setAttribute('x2',cx(j)-half-3);arrLeft.setAttribute('y2',cy(i));
+      arrUp.style.opacity=1;arrLeft.style.opacity=1;
+    }else{arrUp.style.opacity=0;arrLeft.style.opacity=0}
+    if(s.path&&s.path.length>1){
+      const pts=s.path.map(p=>cx(p[1])+','+cy(p[0])).join(' ');
+      if(pathEl.getAttribute('points')!==pts){pathEl.setAttribute('points',pts);pathEl.classList.remove('on');pathEl.getBoundingClientRect();pathEl.classList.add('on')}
+      pathEl.style.opacity='';
+    }else{pathEl.setAttribute('points','');pathEl.classList.remove('on');pathEl.style.opacity=0}
+    fxEl.textContent=s.fx||'';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vj').textContent=s.j===null?'–':s.j;
+    const vv=$q('vv');const prev=vv.textContent;vv.textContent=s.val===null?'–':s.val;
+    if(prev!==vv.textContent){vv.classList.add('pop');setTimeout(()=>vv.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic 3 × 7','经典 3 × 7'),3,7],
+    [T('Small 3 × 2','小网格 3 × 2'),3,2],
+    [T('Square 4 × 4','方形 4 × 4'),4,4],
+    [T('Single cell 1 × 1','单个格子 1 × 1'),1,1]
+  ];
+  const parse=t=>{t=String(t).trim();return /^\d+$/.test(t)?parseInt(t,10):null};
+  function runInputs(){
+    const mm=parse($q('min').value),nn=parse($q('nin').value);
+    if(mm===null||nn===null||mm<1||mm>7||nn<1||nn>7){$q('err').textContent=T('Enter whole numbers from 1 to 7 for both m and n.','m 和 n 都请输入 1 到 7 之间的整数。');return false}
+    $q('err').textContent='';setup(mm,nn);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['min','nin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('min').value=p[1];$q('nin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountPaths(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

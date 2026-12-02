@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climbing Stairs · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='70';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const STAIRS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> climbStairs(self, n):',
+'        <span class="kw">if</span> n <= <span class="nb">1</span>:',
+'            <span class="kw">return</span> n  <span class="cm"># '+T('one step: one way','只有 1 级：1 种方法')+'</span>',
+'        dp = [<span class="nb">0</span>] * (n + <span class="nb">1</span>)  <span class="cm"># '+T('n + 1 zeros, indexes 0..n; dp[i] = ways to reach step i','n + 1 个 0，下标 0..n；dp[i] = 到达第 i 级的方法数')+'</span>',
+'        dp[<span class="nb">1</span>] = <span class="nb">1</span>  <span class="cm"># '+T('a single 1-step','走一次 1 级')+'</span>',
+'        dp[<span class="nb">2</span>] = <span class="nb">2</span>  <span class="cm"># '+T('1+1, or a single 2-step','1+1，或直接走 2 级')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">3</span>, n + <span class="nb">1</span>):  <span class="cm"># '+T('i = 3, 4, …, n (the stop value is left out)','i = 3, 4, …, n（不包含终止值）')+'</span>',
+'            dp[i] = dp[i - <span class="nb">1</span>] + dp[i - <span class="nb">2</span>]  <span class="cm"># '+T('last move: +1 from i−1, or +2 from i−2','最后一步：从 i−1 走 1 级，或从 i−2 走 2 级')+'</span>',
+'        <span class="kw">return</span> dp[n]'
+];
+
+const STAIRS_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 70</div>'+
+'<h1>'+T('Climbing stairs','爬楼梯')+'</h1>'+
+UI.statement(T('You are climbing a staircase with <code>n</code> steps. Each move climbs either <b>1</b> or <b>2</b> steps. In how many distinct ways can you reach the top?','你正在爬一段有 <code>n</code> 级台阶的楼梯。每次可以爬 <b>1</b> 级或 <b>2</b> 级。有多少种不同的方法可以爬到楼顶？'),
+  {input:'n = 3',output:'3',explain:T('1+1+1, 1+2, and 2+1.','1+1+1、1+2 和 2+1。')})+
+UI.approach_(T('<b>Dynamic programming in five steps.</b> <b>1) Meaning:</b> dp[i] is the number of ways to reach step i. <b>2) Recurrence:</b> your last move onto step i was either a 1-step from step i−1 or a 2-step from step i−2. Every way falls into exactly one of those two groups, and the groups never overlap, so dp[i] = dp[i−1] + dp[i−2]. <b>3) Initialization:</b> dp[1] = 1 and dp[2] = 2. dp[0] is never read, because the loop starts at 3 and reaches back only to dp[1]. <b>4) Order:</b> left to right, since each value needs the two before it. <b>5) Example:</b> dp = [·, 1, 2, 3, 5, 8] for n = 5. These are the Fibonacci numbers. O(n) time, O(n) space (two variables would be enough for O(1)).','<b>动态规划五部曲。</b><b>1）含义：</b>dp[i] 是到达第 i 级的方法数。<b>2）递推公式：</b>最后一步踏上第 i 级，要么是从第 i−1 级走 1 级，要么是从第 i−2 级走 2 级。每种方法恰好属于其中一组，两组互不重叠，所以 dp[i] = dp[i−1] + dp[i−2]。<b>3）初始化：</b>dp[1] = 1，dp[2] = 2。dp[0] 从不被读取，因为循环从 3 开始，最远只回看到 dp[1]。<b>4）遍历顺序：</b>从左到右，因为每个值依赖前两个值。<b>5）举例：</b>n = 5 时 dp = [·, 1, 2, 3, 5, 8]，正是斐波那契数。时间 O(n)，空间 O(n)（只用两个变量即可做到 O(1)）。'))+
+'<div class="legend">'+T('<span><b>Stairs</b> = steps 0 (ground) to n</span><span><b>Orange</b> = step being computed</span><span><b>Blue arrow</b> = last move +1 from i−1</span><span><b>Purple arrow</b> = last move +2 from i−2</span><span><b>Dashed cell</b> = not filled yet</span><span><b>Green</b> = the answer</span>','<span><b>台阶</b> = 第 0 级（地面）到第 n 级</span><span><b>橙色</b> = 正在计算的台阶</span><span><b>蓝色箭头</b> = 最后一步从 i−1 走 1 级</span><span><b>紫色箭头</b> = 最后一步从 i−2 走 2 级</span><span><b>虚线格</b> = 尚未填写</span><span><b>绿色</b> = 答案</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>dp[i-1]</small><strong id="va">–</strong></div><div><small>dp[i-2]</small><strong id="vb">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" value="5"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* All the ways to climb n steps with moves of 1 or 2, grouped by the last move.
+   Only used for the summary panel (n ≤ 5). */
+function climbWays(n){
+  const all=[];
+  (function go(left,seq){
+    if(left===0){all.push(seq.slice());return}
+    for(const m of [1,2])if(m<=left){seq.push(m);go(left-m,seq);seq.pop()}
+  })(n,[]);
+  return {last1:all.filter(w=>w[w.length-1]===1),last2:all.filter(w=>w[w.length-1]===2)};
+}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   dp: values (null before the list exists); filled[k]: dp[k] has been set;
+   tgt: index being written; deps: indexes read for it; fx: the formula text. */
+function buildStairsSteps(n){
+  const out=[];
+  let st={n,dp:null,filled:[],i:null,tgt:null,deps:[],fx:'',ways:null,done:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const fill=k=>{const f=st.filled.slice();f[k]=true;return f};
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> step'+(n>1?'s':'')+'. Each move climbs 1 or 2 steps. Count the different ways to get from the ground (step 0) to step '+n+'.','一共 <b>'+n+'</b> 级台阶。每次爬 1 级或 2 级。数一数从地面（第 0 级）到第 '+n+' 级有多少种不同的方法。')});
+  if(n<=1){
+    push({line:2,tag:T('Check','检查'),msg:T('n = <b>'+n+'</b> ≤ 1, so there is nothing to build.','n = <b>'+n+'</b> ≤ 1，不需要建表。')});
+    push({line:3,tag:T('Done','完成'),done:true,ways:climbWays(n),msg:T('Return <b>'+n+'</b>. With one step there is exactly one way: a single 1-step. (Returning n also covers n = 0, which LeetCode never asks for.)','返回 <b>'+n+'</b>。只有 1 级时恰好 1 种方法：走一次 1 级。（返回 n 也顺带处理了 n = 0，不过力扣不会这样问。）')});
+    return out;
+  }
+  push({line:2,tag:T('Check','检查'),msg:T('n = <b>'+n+'</b> > 1, so build the table.','n = <b>'+n+'</b> > 1，开始建表。')});
+  const dp=Array(n+1).fill(0);
+  push({line:4,tag:T('Table','建表'),dp:dp.slice(),msg:T('<b>[0] * (n + 1)</b> repeats the list [0] n + 1 = '+(n+1)+' times: '+(n+1)+' zeros with indexes 0 to '+n+', so dp['+n+'] exists. dp[i] will hold the number of ways to reach step i. <b>dp[0] is never used</b>: the loop starts at 3 and reaches back only to dp[1].','<b>[0] * (n + 1)</b> 把列表 [0] 重复 n + 1 = '+(n+1)+' 次：得到 '+(n+1)+' 个 0，下标 0 到 '+n+'，这样 dp['+n+'] 才存在。dp[i] 将保存到达第 i 级的方法数。<b>dp[0] 用不到</b>：循环从 3 开始，最远只回看到 dp[1]。')});
+  dp[1]=1;
+  push({line:5,tag:T('Start','初始化'),dp:dp.slice(),filled:fill(1),tgt:1,fx:'dp[1] = 1',msg:T('dp[1] = <b>1</b>: the only way to reach step 1 is a single 1-step.','dp[1] = <b>1</b>：到达第 1 级只有一种方法，走一次 1 级。')});
+  dp[2]=2;
+  push({line:6,tag:T('Start','初始化'),dp:dp.slice(),filled:fill(2),tgt:2,fx:'dp[2] = 2',msg:T('dp[2] = <b>2</b>: reach step 2 with 1+1, or with a single 2-step.','dp[2] = <b>2</b>：到达第 2 级可以 1+1，也可以直接走 2 级。')});
+  if(n<3){
+    push({line:7,tag:T('Loop','循环'),tgt:null,fx:'',msg:T('<b>range(3, 3)</b> is empty (it would stop before reaching 3), so the loop body never runs.','<b>range(3, 3)</b> 是空的（还没到 3 就停止了），所以循环体一次也不执行。')});
+  }else{
+    push({line:7,tag:T('Loop','循环'),i:3,tgt:null,fx:'',msg:T('<b>range(3, n + 1)</b> gives i = 3, 4, …, '+n+'. The stop value '+(n+1)+' itself is left out, so the last i is n.','<b>range(3, n + 1)</b> 依次给出 i = 3, 4, …, '+n+'。终止值 '+(n+1)+' 本身不包含在内，所以最后一个 i 就是 n。')});
+    for(let i=3;i<=n;i++){
+      dp[i]=dp[i-1]+dp[i-2];
+      const fx='dp['+i+'] = dp['+(i-1)+'] + dp['+(i-2)+'] = '+dp[i-1]+' + '+dp[i-2]+' = '+dp[i];
+      const why=i===3?T(' Why add? To stand on step '+i+', your last move was either <b>+1 from step '+(i-1)+'</b> ('+dp[i-1]+' ways to get there) or <b>+2 from step '+(i-2)+'</b> ('+dp[i-2]+' ways). Each way belongs to exactly one group, so the counts add up.',' 为什么相加？踏上第 '+i+' 级时，最后一步要么是<b>从第 '+(i-1)+' 级走 1 级</b>（到那里有 '+dp[i-1]+' 种方法），要么是<b>从第 '+(i-2)+' 级走 2 级</b>（'+dp[i-2]+' 种方法）。每种方法恰好属于其中一组，所以两组数量相加。'):'';
+      push({line:8,tag:'i = '+i,i,dp:dp.slice(),filled:fill(i),tgt:i,deps:[i-1,i-2],fx,msg:T('dp['+i+'] = dp['+(i-1)+'] + dp['+(i-2)+'] = '+dp[i-1]+' + '+dp[i-2]+' = <b>'+dp[i]+'</b>.'+why,'dp['+i+'] = dp['+(i-1)+'] + dp['+(i-2)+'] = '+dp[i-1]+' + '+dp[i-2]+' = <b>'+dp[i]+'</b>。'+why)});
+    }
+  }
+  const w=n<=5?climbWays(n):null;
+  push({line:9,tag:T('Done','完成'),i:null,tgt:n,deps:[],fx:'dp['+n+'] = '+dp[n],done:true,ways:w,msg:T('Return dp['+n+'] = <b>'+dp[n]+'</b>.'+(w?' Below, all '+dp[n]+' ways are listed by their last move: '+w.last1.length+' end with +1 (that is dp['+(n-1)+']) and '+w.last2.length+' end with +2 (that is dp['+(n-2)+']'+(n===2?', the single 2-step from the ground':'')+').':''),'返回 dp['+n+'] = <b>'+dp[n]+'</b>。'+(w?'下面按最后一步列出全部 '+dp[n]+' 种方法：'+w.last1.length+' 种以 +1 结尾（即 dp['+(n-1)+']），'+w.last2.length+' 种以 +2 结尾（即 dp['+(n-2)+']'+(n===2?'，从地面直接走 2 级':'')+'）。':''))});
+  return out;
+}
+
+function mountStairs(root){
+  const LEFT=90,TOP=64,STH=150,NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=STAIRS_TEMPLATE;
+  $q('code').innerHTML=STAIRS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,n=0,W=64,CW=48,SH=0,SW=0,BASE=0,DPY=0,rise=10,
+      stairEls=[],cellEls=[],svg,arrStair=[],arrDp=[],dot,fxEl,waysEl,pI;
+  const cx=k=>LEFT+k*W+W/2;
+  const topY=k=>BASE-6-k*rise;
+  const el=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+  function setup(v){
+    stop();
+    n=v;steps=buildStairsSteps(n);cur=0;
+    W=n<=8?64:(n<=14?52:44);CW=Math.min(48,W-6);
+    rise=Math.min(30,(STH-10)/Math.max(n,1));
+    BASE=TOP+STH;DPY=BASE+64;
+    const waysH=n<=5?120:0;
+    SH=DPY+CW+(waysH?90+waysH:80);
+    SW=Math.max(LEFT+(n+1)*W+20,620);
+    let h='<div class="rowlabel" style="top:'+(BASE-60)+'px">'+T('<b>Stairs</b>steps 0..n','<b>台阶</b>第 0..n 级')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(DPY+CW/2-10)+'px"><b>dp</b></div>';
+    for(let k=0;k<=n;k++)h+='<span class="aidx" style="width:'+W+'px;left:'+(LEFT+k*W)+'px;top:'+(DPY+CW+6)+'px">['+k+']</span>';
+    stage.innerHTML=h;
+    svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    svg.innerHTML='<defs>'+
+      '<marker id="cl-h1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f8fb8"/></marker>'+
+      '<marker id="cl-h2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f76b8"/></marker></defs>';
+    stairEls=[];
+    for(let k=0;k<=n;k++){
+      const y=topY(k),r=el('rect',{class:'clstair',x:LEFT+k*W+1,y,width:W-2,height:BASE-y,rx:3});
+      svg.appendChild(r);stairEls[k]=r;
+    }
+    svg.appendChild(el('line',{class:'clground',x1:LEFT-6,x2:LEFT+(n+1)*W+6,y1:BASE,y2:BASE}));
+    arrStair=[1,2].map(m=>{const g=el('g',{class:'clarr a'+m});g.appendChild(el('path',{'marker-end':'url(#cl-h'+m+')'}));const t=el('text',{class:'cllab a'+m});t.textContent='+'+m;g.appendChild(t);svg.appendChild(g);return g});
+    arrDp=[1,2].map(m=>{const p=el('path',{class:'clarr a'+m,'marker-end':'url(#cl-h'+m+')'});svg.appendChild(p);return p});
+    dot=el('circle',{class:'cldot',r:6});svg.appendChild(dot);
+    stage.appendChild(svg);
+    cellEls=[];
+    for(let k=0;k<=n;k++){
+      const d=document.createElement('div');d.className='acell';
+      d.style.width=CW+'px';d.style.height=CW+'px';
+      d.style.transform='translate('+(LEFT+k*W+(W-CW)/2)+'px,'+DPY+'px)';
+      stage.appendChild(d);cellEls[k]=d;
+    }
+    pI=document.createElement('div');pI.className='ptr up';pI.innerHTML='<span></span>';pI.style.opacity=0;stage.appendChild(pI);
+    fxEl=document.createElement('div');fxEl.className='clfx';fxEl.style.left=LEFT+'px';fxEl.style.top=(DPY+CW+56)+'px';stage.appendChild(fxEl);
+    waysEl=document.createElement('div');waysEl.className='clways';waysEl.style.left=LEFT+'px';waysEl.style.top=(DPY+CW+90)+'px';waysEl.style.width=(SW-LEFT-10)+'px';stage.appendChild(waysEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    stairEls.forEach((r,j)=>{
+      let c='clstair';
+      if(s.tgt===j)c+=s.done?' win':' on';
+      else if(s.deps[0]===j)c+=' d1';
+      else if(s.deps[1]===j)c+=' d2';
+      r.setAttribute('class',c);
+    });
+    /* staircase arrows: +1 from i−1 and +2 from i−2 onto the target step */
+    [1,2].forEach((m,q)=>{
+      const g=arrStair[q],p=g.firstChild,t=g.lastChild,dp=arrDp[q];
+      if(s.deps.length===2){
+        const a=s.tgt-m,x1=cx(a),y1=topY(a)-4,x2=cx(s.tgt)-(m===1?6:2),y2=topY(s.tgt)-8;
+        const lift=m===1?26:46,mx=(x1+x2)/2,my=Math.min(y1,y2)-lift;
+        p.setAttribute('d','M'+x1+' '+y1+' Q'+mx+' '+my+' '+x2+' '+y2);
+        t.setAttribute('x',mx);t.setAttribute('y',my+(m===1?10:18));
+        g.style.opacity=1;
+        const dx1=cx(a),dx2=cx(s.tgt),dy=DPY-3,dl=m===1?18:30;
+        dp.setAttribute('d','M'+dx1+' '+dy+' Q'+((dx1+dx2)/2)+' '+(dy-dl)+' '+(dx2-4)+' '+(dy-1));
+        dp.style.opacity=1;
+      }else{g.style.opacity=0;dp.style.opacity=0}
+    });
+    if(s.tgt===null){dot.style.opacity=0}else{dot.style.opacity=1;dot.setAttribute('cx',cx(s.tgt));dot.setAttribute('cy',topY(s.tgt)-9)}
+    cellEls.forEach((d,j)=>{
+      let c='acell';
+      if(!s.dp){c+=' empty'}
+      else if(j===0)c+=' dim';
+      else if(!s.filled[j])c+=' clzero';
+      if(s.dp&&s.filled[j]){
+        if(s.done&&j===s.tgt)c+=' ok ring';
+        else if(j===s.tgt)c+=' act';
+        else if(s.deps[0]===j)c+=' alt ring';
+        else if(s.deps[1]===j)c+=' win ring';
+      }
+      const v=s.dp?s.dp[j]:'';
+      d.className=c+(String(v).length>3?' clsm':'');
+      d.textContent=s.dp?(j===0?'·':v):'';
+    });
+    if(s.i===null){pI.style.opacity=0}else{
+      pI.style.opacity=1;pI.firstChild.textContent='i = '+s.i;
+      pI.style.transform='translate('+(cx(s.i)-42)+'px,'+(DPY+CW+22)+'px)';
+    }
+    fxEl.textContent=s.fx;fxEl.style.opacity=s.fx?1:0;
+    if(s.ways){
+      const chip=w=>'<span class="hent ok"><span class="hk">'+w.join('+')+'</span></span>';
+      const grp=(lab,ws)=>ws.length?'<div class="clgrp"><span class="hhd">'+lab+'</span>'+ws.map(chip).join('')+'</div>':'';
+      waysEl.innerHTML=grp(T('last move +1','最后一步 +1')+' ('+s.ways.last1.length+')',s.ways.last1)+grp(T('last move +2','最后一步 +2')+' ('+s.ways.last2.length+')',s.ways.last2);
+      waysEl.style.opacity=1;
+    }else{waysEl.innerHTML='';waysEl.style.opacity=0}
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const show=(id,v)=>{const e=$q(id),prev=e.textContent;e.textContent=v;if(prev!==v&&v!=='–'){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),500)}};
+    show('vi',s.i===null?'–':''+s.i);
+    show('va',s.deps.length?''+s.dp[s.deps[0]]:'–');
+    show('vb',s.deps.length?''+s.dp[s.deps[1]]:'–');
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Five steps','5 级'),5],
+    [T('Two steps','2 级'),2],
+    [T('Three steps','3 级'),3],
+    [T('One step','1 级'),1],
+    [T('Twelve steps','12 级'),12]
+  ];
+  function parseN(t){
+    t=t.trim();
+    if(!/^\d+$/.test(t))return null;
+    const v=parseInt(t,10);
+    return v>=1&&v<=20?v:null;
+  }
+  function runInputs(){
+    const v=parseN($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number n from 1 to 20.','请输入 1 到 20 之间的整数 n。');return false}
+    $q('err').textContent='';setup(v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=String(p[1]);runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountStairs(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

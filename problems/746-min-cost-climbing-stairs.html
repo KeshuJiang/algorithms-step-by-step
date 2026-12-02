@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min Cost Climbing Stairs · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='746';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const MINCOST_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> minCostClimbingStairs(self, cost):',
+'        dp = [<span class="nb">0</span>] * (<span class="nb">len</span>(cost) + <span class="nb">1</span>)  <span class="cm"># '+T('dp[i]: cheapest cost to stand on step i; index len(cost) is the top','dp[i]：站到第 i 阶的最小花费；下标 len(cost) 是楼顶')+'</span>',
+'        dp[<span class="nb">0</span>] = <span class="nb">0</span>  <span class="cm"># '+T('you may start on step 0 for free','可以免费从第 0 阶出发')+'</span>',
+'        dp[<span class="nb">1</span>] = <span class="nb">0</span>  <span class="cm"># '+T('or on step 1, also for free','也可以免费从第 1 阶出发')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">2</span>, <span class="nb">len</span>(cost) + <span class="nb">1</span>):  <span class="cm"># '+T('i = 2, 3, …, len(cost)','i = 2, 3, …, len(cost)')+'</span>',
+'            dp[i] = <span class="nb">min</span>(dp[i - <span class="nb">1</span>] + cost[i - <span class="nb">1</span>], dp[i - <span class="nb">2</span>] + cost[i - <span class="nb">2</span>])  <span class="cm"># '+T('arrive from one or two steps below','从下面一阶或两阶上来')+'</span>',
+'        <span class="kw">return</span> dp[<span class="nb">len</span>(cost)]  <span class="cm"># '+T('cheapest cost to reach the top','到达楼顶的最小花费')+'</span>'
+];
+
+const MINCOST_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 746</div>'+
+'<h1>'+T('Min cost climbing stairs','使用最小花费爬楼梯')+'</h1>'+
+UI.statement(T('You are given an integer array <code>cost</code>, where <code>cost[i]</code> is the price of step <code>i</code>. Once you pay it, you may climb one or two steps up. You can start on step 0 or on step 1. Return the minimum cost to reach the <b>top</b>, which is just past the last step.','给你一个整数数组 <code>cost</code>，其中 <code>cost[i]</code> 是第 <code>i</code> 阶的费用。付了这笔钱，就可以向上爬一阶或两阶。你可以从第 0 阶或第 1 阶开始。返回到达<b>楼顶</b>（最后一阶的上面）的最小花费。'),
+  {input:'cost = [10,15,20]',output:'15',explain:T('Start on step 1, pay 15, and climb two steps to the top.','从第 1 阶开始，付 15，爬两阶到楼顶。')})+
+UI.approach_(T('<b>Dynamic programming, in five steps.</b> <b>1) Meaning:</b> dp[i] is the cheapest total cost to <i>stand</i> on step i. The top is index len(cost), one past the last step. <b>2) Recurrence:</b> you reach step i either from step i − 1 (paying cost[i − 1]) or from step i − 2 (paying cost[i − 2]), so dp[i] = min(dp[i − 1] + cost[i − 1], dp[i − 2] + cost[i − 2]). <b>3) Initialization:</b> dp[0] = dp[1] = 0, because you may start on either step without paying anything; you only pay when you climb away from a step. <b>4) Order:</b> each dp[i] needs the two cells below it, so fill i from 2 up to len(cost). <b>5) Example:</b> for [10,15,20], dp = [0, 0, 10, 15], so the answer is 15. O(n) time and O(n) space.','<b>动态规划五部曲。</b><b>1）含义：</b>dp[i] 是<i>站到</i>第 i 阶的最小总花费。楼顶是下标 len(cost)，在最后一阶的上面。<b>2）递推公式：</b>到达第 i 阶，要么从第 i − 1 阶上来（付 cost[i − 1]），要么从第 i − 2 阶上来（付 cost[i − 2]），所以 dp[i] = min(dp[i − 1] + cost[i − 1], dp[i − 2] + cost[i − 2])。<b>3）初始化：</b>dp[0] = dp[1] = 0，因为可以免费站在这两阶中的任意一阶出发；只有从某一阶往上爬时才要付钱。<b>4）遍历顺序：</b>每个 dp[i] 需要下面两格的值，所以 i 从 2 递增到 len(cost)。<b>5）举例：</b>对于 [10,15,20]，dp = [0, 0, 10, 15]，答案是 15。时间 O(n)，空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Stairs</b> = cost of each step; the dashed one is the top</span><span><b>Ringed</b> = the two cells dp[i] is built from</span><span><b>Orange</b> = dp[i] being filled</span><span><b>Green arc</b> = the cheaper way up</span><span><b>Dashed cell</b> = not computed yet</span><span><b>Green steps</b> = cheapest path at the end</span>','<span><b>台阶</b> = 每一阶的费用；虚线那阶是楼顶</span><span><b>带圈</b> = 计算 dp[i] 用到的两格</span><span><b>橙色</b> = 正在填的 dp[i]</span><span><b>绿色弧线</b> = 更便宜的走法</span><span><b>虚线格</b> = 还没计算</span><span><b>绿色台阶</b> = 最后找到的最便宜路线</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>'+T('option 1','选项 1')+'</small><strong id="vo1">–</strong></div><div><small>'+T('option 2','选项 2')+'</small><strong id="vo2">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="cin">cost</label><input id="cin" style="width:380px" value="1, 100, 1, 1, 1, 100, 1, 1, 100, 1"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure step generator (no DOM), so it is easy to test.
+   Each step: dp = current dp values, done = indices already computed,
+   i = loop variable (or null), o1/o2 = the two options for dp[i],
+   arcs = [{f, t, cls, lab}] jumps to draw (f → t), path = cheapest path at the end. */
+function buildMinCostSteps(cost){
+  const n=cost.length;
+  const out=[];
+  let st={line:1,tag:'',msg:'',dp:Array(n+1).fill(0),done:[],i:null,o1:null,o2:null,win:null,arcs:[],reads:[],path:null,ans:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const dp=Array(n+1).fill(0);
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> steps with costs ['+cost.join(', ')+']. Paying cost[i] lets you climb one or two steps up from step i. You may start on step 0 or 1, and the goal is the <b>top</b>, one past the last step.','共有 <b>'+n+'</b> 阶，费用为 ['+cost.join(', ')+']。付了 cost[i]，就能从第 i 阶向上爬一阶或两阶。可以从第 0 阶或第 1 阶开始，目标是最后一阶上面的<b>楼顶</b>。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>[0] * (len(cost) + 1)</b> makes a list of '+(n+1)+' zeros: ['+Array(n+1).fill(0).join(', ')+']. One cell per step, plus one more, dp['+n+'], for the top. dp[i] will hold the cheapest cost to <b>stand</b> on step i.','<b>[0] * (len(cost) + 1)</b> 生成 '+(n+1)+' 个 0 的列表：['+Array(n+1).fill(0).join(', ')+']。每阶一格，再多一格 dp['+n+'] 表示楼顶。dp[i] 将保存<b>站到</b>第 i 阶的最小花费。')});
+  push({line:3,tag:T('Start','起点'),done:[0],msg:T('<b>dp[0] = 0.</b> You may start on step 0 without paying anything. You only pay a step\'s cost when you climb away from it.','<b>dp[0] = 0。</b>可以免费站在第 0 阶出发。只有从某一阶往上爬时，才要付这一阶的费用。')});
+  push({line:4,tag:T('Start','起点'),done:[0,1],msg:T('<b>dp[1] = 0.</b> Starting on step 1 is free too.','<b>dp[1] = 0。</b>从第 1 阶出发也是免费的。')});
+  const win=[];
+  for(let i=2;i<=n;i++){
+    const where=i===n?T('the top','楼顶'):T('step '+i,'第 '+i+' 阶');
+    push({line:5,tag:T('Next step','下一阶'),i,o1:null,o2:null,win:null,arcs:[],reads:[],msg:(i===2?T('<b>range(2, len(cost) + 1)</b> = range(2, '+(n+1)+') gives i = '+(n>=3?'2, 3, …, '+n:'2')+'. The stop value '+(n+1)+' is not included, so the last i is '+n+', the top. ','<b>range(2, len(cost) + 1)</b> = range(2, '+(n+1)+') 依次给出 i = '+(n>=3?'2, 3, …, '+n:'2')+'。终点 '+(n+1)+' 不包含在内，所以最后一个 i 是 '+n+'，即楼顶。'):'')+T('Now i = <b>'+i+'</b>: what is the cheapest way to stand on '+where+'?','现在 i = <b>'+i+'</b>：站到'+where+'最便宜要花多少？')});
+    const o1=dp[i-1]+cost[i-1],o2=dp[i-2]+cost[i-2];
+    push({line:6,tag:T('Two ways up','两种走法'),o1,o2,reads:[i-1,i-2],
+      arcs:[{f:i-1,t:i,cls:'cand',lab:'+'+cost[i-1]},{f:i-2,t:i,cls:'cand',lab:'+'+cost[i-2]}],
+      msg:T('You reach '+where+' from step '+(i-1)+' (one step) or from step '+(i-2)+' (two steps). Option 1: dp['+(i-1)+'] + cost['+(i-1)+'] = '+dp[i-1]+' + '+cost[i-1]+' = <b>'+o1+'</b>. Option 2: dp['+(i-2)+'] + cost['+(i-2)+'] = '+dp[i-2]+' + '+cost[i-2]+' = <b>'+o2+'</b>.','可以从第 '+(i-1)+' 阶（爬一阶）或第 '+(i-2)+' 阶（爬两阶）到达'+where+'。选项 1：dp['+(i-1)+'] + cost['+(i-1)+'] = '+dp[i-1]+' + '+cost[i-1]+' = <b>'+o1+'</b>。选项 2：dp['+(i-2)+'] + cost['+(i-2)+'] = '+dp[i-2]+' + '+cost[i-2]+' = <b>'+o2+'</b>。')});
+    const v=Math.min(o1,o2),w=o1<=o2?1:2;win[i]=w;dp[i]=v;
+    const intro=i===2?T('<b>min(a, b)</b> returns the smaller of its two arguments. ','<b>min(a, b)</b> 返回两个参数中较小的那个。'):'';
+    const tie=o1===o2;
+    push({line:6,tag:T('Take the cheaper','取较小者'),dp:dp.slice(),done:st.done.concat([i]),win:w,
+      arcs:[{f:i-1,t:i,cls:w===1?'win':'lose',lab:'+'+cost[i-1]},{f:i-2,t:i,cls:w===2?'win':'lose',lab:'+'+cost[i-2]}],
+      msg:intro+T('min('+o1+', '+o2+') = <b>'+v+'</b>, so dp['+i+'] = '+v+'. '+(tie?'Both ways cost the same here.':'The cheaper way comes from step '+(w===1?i-1:i-2)+'.'),'min('+o1+', '+o2+') = <b>'+v+'</b>，所以 dp['+i+'] = '+v+'。'+(tie?'这里两种走法花费一样。':'更便宜的走法来自第 '+(w===1?i-1:i-2)+' 阶。'))});
+  }
+  push({line:7,tag:T('Return','返回'),i:null,o1:null,o2:null,win:null,arcs:[],reads:[],ans:true,msg:T('Return <b>dp['+n+'] = '+dp[n]+'</b>: the cheapest cost to stand on the top.','返回 <b>dp['+n+'] = '+dp[n]+'</b>：站到楼顶的最小花费。')});
+  /* Trace the winning choices back from the top to find one cheapest path. */
+  const path=[n];let cur=n;
+  while(cur>1){cur=win[cur]===1?cur-1:cur-2;path.unshift(cur)}
+  const paid=path.slice(0,-1);
+  const arcs=[];for(let k=0;k+1<path.length;k++)arcs.push({f:path[k],t:path[k+1],cls:'win',lab:'+'+cost[path[k]]});
+  const sum=paid.map(j=>cost[j]);
+  push({line:7,tag:T('Cheapest path','最便宜路线'),path,arcs,
+    msg:T('Following the cheaper choice back from the top: start on step '+path[0]+', then '+path.slice(1).map(j=>j===n?'the top':'step '+j).join(', then ')+'. Paid '+sum.join(' + ')+' = <b>'+dp[n]+'</b>, the same as dp['+n+'].','从楼顶沿着每次较便宜的选择往回找：从第 '+path[0]+' 阶出发，然后'+path.slice(1).map(j=>j===n?'到楼顶':'到第 '+j+' 阶').join('，再')+'。共付 '+sum.join(' + ')+' = <b>'+dp[n]+'</b>，正好等于 dp['+n+']。')});
+  return out;
+}
+/* GENERATOR-END */
+
+function mountMinCost(root){
+  const LEFT=96,W=72,BW=64,BASE=200,SH0=26,SHS=12,YDP=230,CS=48;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=MINCOST_TEMPLATE;
+  $q('code').innerHTML=MINCOST_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,cost=[],n=0,stepEls=[],cellEls=[],svg,form,ptr,SW=0;
+  const SH=YDP+CS+150;
+  const cx=j=>LEFT+j*W+W/2;
+  const sh=j=>SH0+j*SHS;
+
+  function setup(c){
+    stop();
+    cost=c;n=c.length;steps=buildMinCostSteps(c);cur=0;
+    SW=LEFT+(n+1)*W+16;
+    let h='<div class="rowlabel" style="top:'+(BASE-70)+'px">'+T('<b>Stairs</b>cost[i]','<b>台阶</b>cost[i]')+'</div>'+
+          '<div class="rowlabel" style="top:'+(YDP+6)+'px">'+T('<b>dp</b>cheapest to stand here','<b>dp</b>站到这里的最小花费')+'</div>';
+    for(let j=0;j<=n;j++)h+='<span class="aidx" style="left:'+(cx(j)-24)+'px;top:'+(YDP+CS+6)+'px">'+(j===n?T('top','楼顶'):'['+j+']')+'</span>';
+    stage.innerHTML=h;
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    stepEls=[];cellEls=[];
+    for(let j=0;j<=n;j++){
+      const s=document.createElement('div');
+      s.className='mcstep'+(j===n?' mctop':'');
+      s.style.left=(cx(j)-BW/2)+'px';s.style.top=(BASE-sh(j))+'px';s.style.height=sh(j)+'px';
+      s.textContent=j===n?T('top','楼顶'):c[j];
+      stage.appendChild(s);stepEls[j]=s;
+      const d=document.createElement('div');d.className='acell mcpend';
+      d.style.transform='translate('+(cx(j)-CS/2)+'px,'+YDP+'px)';
+      stage.appendChild(d);cellEls[j]=d;
+    }
+    form=document.createElement('div');form.className='mcform';form.style.left=LEFT+'px';form.style.top=(YDP+CS+112)+'px';stage.appendChild(form);
+    ptr=document.createElement('div');ptr.className='ptr down';ptr.innerHTML='<span></span>';ptr.style.opacity=0;stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function arcSVG(a){
+    const x1=cx(a.f),x2=cx(a.t),y=YDP+CS+22,depth=(a.t-a.f)===1?28:52;
+    const mx=(x1+x2)/2;
+    return '<path class="mcarc '+a.cls+'" d="M'+x1+' '+y+' Q'+mx+' '+(y+depth*2)+' '+(x2-2)+' '+(y+2)+'" marker-end="url(#mc-h-'+a.cls+')"/>'+
+           '<text class="mcarct '+a.cls+'" x="'+mx+'" y="'+(y+depth+4)+'">'+a.lab+'</text>';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const onPath=j=>!!(s.path&&s.path.includes(j));
+    for(let j=0;j<=n;j++){
+      const e=stepEls[j];
+      e.className='mcstep'+(j===n?' mctop':'')+(s.reads.includes(j)?' on':'')+(s.i===j?' tgt':'')+(onPath(j)?' path':'');
+      const d=cellEls[j],done=s.done.includes(j);
+      d.textContent=s.dp[j];
+      let cls='acell';
+      if(!done)cls+=' mcpend';
+      else if(onPath(j)||(s.ans&&j===n))cls+=' ok';
+      if(s.i===j)cls+=' act';
+      if(s.reads.includes(j)||(s.ans&&j===n)||(s.path&&j===n))cls+=' ring';
+      d.className=cls;
+    }
+    svg.innerHTML='<defs>'+['cand','win','lose'].map(c=>'<marker id="mc-h-'+c+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mchead '+c+'" d="M0 0L10 5L0 10z"/></marker>').join('')+'</defs>'+s.arcs.map(arcSVG).join('');
+    if(s.o1!==null){
+      const w=s.win;
+      form.innerHTML='<span class="'+(w===1?'w':(w===2?'l':''))+'">'+T('option 1','选项 1')+' = '+s.o1+'</span>   <span class="'+(w===2?'w':(w===1?'l':''))+'">'+T('option 2','选项 2')+' = '+s.o2+'</span>'+(w?'   → dp['+s.i+'] = '+Math.min(s.o1,s.o2):'');
+    }else if(s.path){
+      form.innerHTML='<span class="w">'+T('cheapest path','最便宜路线')+': '+s.path.map(j=>j===n?T('top','楼顶'):j).join(' → ')+'</span>';
+    }else form.innerHTML='';
+    if(s.i===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(cx(s.i)-42)+'px,'+(BASE-sh(s.i)-34)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vo1').textContent=s.o1===null?'–':s.o1;
+    $q('vo2').textContent=s.o2===null?'–':s.o2;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Skip the 100s','避开 100'),[1,100,1,1,1,100,1,1,100,1]],
+    [T('Classic','经典'),[10,15,20]],
+    [T('All free','全部免费'),[0,0]],
+    [T('Equal costs','费用相同'),[5,5,5,5]]
+  ];
+  function parseCost(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=2&&a.length<=10&&a.every(x=>x>=0&&x<=999)?a:null;
+  }
+  function runInputs(){
+    const a=parseCost($q('cin').value);
+    if(!a){$q('err').textContent=T('Enter 2 to 10 whole numbers from 0 to 999, separated by commas.','请输入 2 到 10 个 0 到 999 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('cin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('cin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountMinCost(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

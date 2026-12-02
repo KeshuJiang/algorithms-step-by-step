@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partition Equal Subset Sum · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='416';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const PART_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> canPartition(self, nums):',
+'        _sum = <span class="nb">sum</span>(nums)  <span class="cm"># '+T('add up every number','把所有数加起来')+'</span>',
+'        <span class="kw">if</span> _sum % <span class="nb">2</span> == <span class="nb">1</span>:  <span class="cm"># '+T('odd total: it cannot split into two equal halves','总和是奇数：不可能分成相等的两半')+'</span>',
+'            <span class="kw">return</span> <span class="kw">False</span>',
+'        target = _sum // <span class="nb">2</span>  <span class="cm"># '+T('each half must add up to this','每一半都必须等于这个数')+'</span>',
+'        dp = [<span class="nb">0</span>] * (target + <span class="nb">1</span>)  <span class="cm"># '+T('dp[j]: largest subset sum that is ≤ j','dp[j]：不超过 j 的最大子集和')+'</span>',
+'        <span class="kw">for</span> num <span class="kw">in</span> nums:  <span class="cm"># '+T('each number can be used at most once','每个数最多用一次')+'</span>',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(target, num - <span class="nb">1</span>, -<span class="nb">1</span>):  <span class="cm"># '+T('j goes BACKWARDS','j 从大到小倒着走')+'</span>',
+'                dp[j] = <span class="nb">max</span>(dp[j], dp[j - num] + num)  <span class="cm"># '+T('skip num, or take it','不选 num，或者选它')+'</span>',
+'        <span class="kw">return</span> dp[target] == target'
+];
+
+const PART_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 416</div>'+
+'<h1>'+T('Partition equal subset sum','分割等和子集')+'</h1>'+
+UI.statement(T('Given an array <code>nums</code> of positive integers, return <code>true</code> if you can split it into two groups whose sums are equal, and <code>false</code> otherwise. Every number goes into exactly one of the two groups.','给你一个只包含正整数的数组 <code>nums</code>。如果可以把它分成两组，使两组元素的和相等，就返回 <code>true</code>，否则返回 <code>false</code>。每个数恰好放进其中一组。'),
+  {input:'nums = [1,5,11,5]',output:'true',explain:T('[1, 5, 5] and [11] both add up to 11.','[1, 5, 5] 和 [11] 的和都是 11。')})+
+UI.approach_(T('<b>0/1 knapsack.</b> If the total is odd, the answer is no. Otherwise both groups must add up to <b>target = total ÷ 2</b>, so the question becomes: <i>can we pick some of the numbers that add up to exactly target?</i> That is a knapsack of capacity target where each number is an item whose weight and value are both num, and each item can be used at most once. '+
+  '<b>1. Meaning:</b> dp[j] is the largest sum we can reach with the numbers seen so far without going over j. '+
+  '<b>2. Recurrence:</b> for each number, either skip it (dp[j] stays) or take it (dp[j − num] + num): dp[j] = max(dp[j], dp[j − num] + num). '+
+  '<b>3. Initialization:</b> with no numbers, every dp[j] is 0. '+
+  '<b>4. Order:</b> numbers in the outer loop, and j from target down to num in the inner loop. Going <b>backwards</b> matters: dp[j − num] sits to the left of j, so it is still the value from before this number, and the number is used at most once. Going forwards would read a dp[j − num] that already used the number, and count it twice. '+
+  '<b>5. Answer:</b> the split exists exactly when dp[target] == target. O(n · target) time, O(target) space.',
+  '<b>0/1 背包。</b>如果总和是奇数，答案就是不行。否则两组的和都必须是 <b>target = 总和 ÷ 2</b>，问题就变成：<i>能不能选出一些数，让它们的和正好是 target？</i>这就是容量为 target 的背包：每个数是一件物品，重量和价值都是 num，每件物品最多用一次。'+
+  '<b>1. 含义：</b>dp[j] 表示用目前见过的数，在不超过 j 的前提下能凑出的最大和。'+
+  '<b>2. 递推：</b>对每个数，要么不选（dp[j] 不变），要么选它（dp[j − num] + num）：dp[j] = max(dp[j], dp[j − num] + num)。'+
+  '<b>3. 初始化：</b>一个数都不用时，所有 dp[j] 都是 0。'+
+  '<b>4. 遍历顺序：</b>外层遍历数字，内层 j 从 target 倒着走到 num。<b>倒序</b>很关键：dp[j − num] 在 j 的左边，所以它还是用这个数之前的值，这个数最多只用一次。如果正序，读到的 dp[j − num] 已经用过这个数，就会把它算两次。'+
+  '<b>5. 答案：</b>当且仅当 dp[target] == target 时可以分割。时间 O(n · target)，空间 O(target)。'))+
+'<div class="legend">'+T('<span><b>Bottom row</b> = the dp list right now</span><span><b>Faded rows</b> = dp saved before each number</span><span><b>Orange</b> = dp[j] being updated</span><span><b>Ring</b> = dp[j − num] it reads</span><span><b>Green</b> = got bigger in this pass</span><span><b>Purple band</b> = j values this number can reach</span>','<span><b>最下面一行</b> = 当前的 dp 列表</span><span><b>淡色行</b> = 处理每个数之前保存的 dp</span><span><b>橙色</b> = 正在更新的 dp[j]</span><span><b>圆环</b> = 它读取的 dp[j − num]</span><span><b>绿色</b> = 这一轮变大了</span><span><b>紫色带</b> = 这个数能影响的 j</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>num</small><strong id="vnum">–</strong></div><div><small>j</small><strong id="vj">–</strong></div><div><small>dp[j]</small><strong id="vdp">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:380px" value="1, 5, 11, 5"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure step generator (no DOM), so it is easy to test.
+   rows[k] = the dp list saved just before nums[k] was processed (rows[0] is all zeros);
+   dp = the 1D list right now; j / dep = the cell being written / the cell it reads;
+   seen = j values already handled in this pass; changed = those that got bigger. */
+function buildPartitionSteps(nums){
+  const n=nums.length,sum=nums.reduce((a,b)=>a+b,0);
+  const out=[];
+  let st={line:1,tag:'',msg:'',k:null,num:null,j:null,dep:null,dp:null,rows:[],target:null,seen:[],changed:[],fx:'',result:null,recon:null,done:false,mode:'cell'};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Can these <b>'+n+'</b> number'+(n>1?'s':'')+' be split into two groups with the same sum? Each number goes into exactly one group.','这 <b>'+n+'</b> 个数能不能分成和相等的两组？每个数恰好放进其中一组。')});
+  push({line:2,tag:T('Total','总和'),msg:T('<b>sum(nums)</b> adds every number in the list: '+nums.join(' + ')+' = <b>'+sum+'</b>.','<b>sum(nums)</b> 把列表里的数全部加起来：'+nums.join(' + ')+' = <b>'+sum+'</b>。')});
+  if(sum%2===1){
+    push({line:3,tag:T('Odd total','总和为奇数'),msg:T('<b>%</b> gives the remainder of a division: '+sum+' % 2 = <b>1</b>, so the total is odd. Two equal groups would each need '+sum+' ÷ 2 = '+(sum/2)+', which is not a whole number, and a sum of whole numbers is always whole.','<b>%</b> 求除法的余数：'+sum+' % 2 = <b>1</b>，总和是奇数。两组相等的话每组要等于 '+sum+' ÷ 2 = '+(sum/2)+'，这不是整数，而整数相加只能得到整数。')});
+    push({line:4,tag:T('Done','完成'),result:false,done:true,msg:T('Return <b>False</b> right away. No table is needed.','直接返回 <b>False</b>，不需要填表。')});
+    return out;
+  }
+  const target=sum/2;
+  push({line:3,tag:T('Even total','总和为偶数'),msg:T('<b>%</b> gives the remainder of a division: '+sum+' % 2 = <b>0</b>, so the total is even and a split might exist.','<b>%</b> 求除法的余数：'+sum+' % 2 = <b>0</b>，总和是偶数，有可能分得开。')});
+  push({line:5,tag:T('Target','目标'),target,msg:T('<b>//</b> divides and drops any remainder: '+sum+' // 2 = <b>'+target+'</b>. If one group adds up to '+target+', the other group (all the remaining numbers) adds up to '+sum+' − '+target+' = '+target+' too. So we only need to find <b>one group with sum '+target+'</b>.','<b>//</b> 是去掉余数的除法：'+sum+' // 2 = <b>'+target+'</b>。只要一组的和是 '+target+'，另一组（剩下的数）的和就是 '+sum+' − '+target+' = '+target+'。所以只需找到<b>一组和为 '+target+' 的数</b>。')});
+  let dp=new Array(target+1).fill(0);
+  push({line:6,tag:T('Setup','初始化'),dp:dp.slice(),msg:T('<b>[0] * (target + 1)</b> repeats 0 to make a list of '+(target+1)+' zeros, dp[0] … dp['+target+']. <b>dp[j]</b> = the largest sum we can make from the numbers seen so far without going over j. With no numbers yet, every dp[j] is 0.','<b>[0] * (target + 1)</b> 把 0 重复 '+(target+1)+' 次，得到 dp[0] … dp['+target+']。<b>dp[j]</b> = 用目前见过的数，在不超过 j 的前提下能凑出的最大和。还没有数时，每个 dp[j] 都是 0。')});
+  const updates=nums.reduce((a,x)=>a+Math.max(0,target-x+1),0);
+  const mode=updates<=100?'cell':'row';
+  let firstPass=true;
+  for(let k=0;k<n;k++){
+    const num=nums[k];
+    const rows=st.rows.concat([dp.slice()]);
+    push({line:7,tag:T('Next number','下一个数'),k,num,j:null,dep:null,rows,seen:[],changed:[],fx:'',mode,
+      msg:k===0?T('Process the numbers one at a time, so each can be used <b>at most once</b> (that is what makes this a 0/1 knapsack). Take num = <b>'+num+'</b>. The faded row keeps a copy of dp from before this number.','逐个处理这些数，这样每个数<b>最多用一次</b>（这就是 0/1 背包）。取 num = <b>'+num+'</b>。淡色行保存了用这个数之前的 dp。')
+              :T('Next number: num = <b>'+num+'</b>. A new faded row saves dp as it is before this number.','下一个数：num = <b>'+num+'</b>。新的淡色行保存了用这个数之前的 dp。')});
+    if(num>target){
+      push({line:8,tag:T('Too big','太大'),msg:T('<b>range(target, num − 1, −1)</b> = range('+target+', '+(num-1)+', −1) is empty, because num = '+num+' is bigger than target = '+target+'. A number bigger than half can never be inside the half, so dp does not change.','<b>range(target, num − 1, −1)</b> = range('+target+', '+(num-1)+', −1) 是空的，因为 num = '+num+' 比 target = '+target+' 大。比一半还大的数不可能放进这一半，dp 不变。')});
+      continue;
+    }
+    const js=[];for(let j=target;j>=num;j--)js.push(j);
+    const listed=js.length<=4?js.join(', '):js.slice(0,3).join(', ')+', …, '+num;
+    let rangeMsg=T('<b>range(target, num − 1, −1)</b> = range('+target+', '+(num-1)+', −1) counts <b>down</b> by 1: j = '+listed+'. It stops before num − 1 because dp[j − num] needs j ≥ num.','<b>range(target, num − 1, −1)</b> = range('+target+', '+(num-1)+', −1) 每次<b>减</b> 1：j = '+listed+'。它在 num − 1 之前停下，因为 dp[j − num] 要求 j ≥ num。');
+    if(firstPass)rangeMsg+=T(' <b>Why backwards?</b> Suppose nums = [1] and target = 2. Forwards, j = 1 gives dp[1] = dp[0] + 1 = 1, then j = 2 reads that new dp[1] and gives dp[2] = 1 + 1 = 2, as if the single 1 were used twice. Backwards, j = 2 reads dp[1] while it is still 0 (dp[2] = 1), and only then j = 1 is updated.',' <b>为什么倒着走？</b>假设 nums = [1]、target = 2。正序时 j = 1 得到 dp[1] = dp[0] + 1 = 1，接着 j = 2 读到这个新的 dp[1]，得到 dp[2] = 1 + 1 = 2，好像那一个 1 被用了两次。倒序时 j = 2 读到的 dp[1] 还是 0（dp[2] = 1），之后才更新 j = 1。');
+    push({line:8,tag:T('Backwards','倒序'),msg:rangeMsg});
+    if(mode==='cell'){
+      let seen=[],changed=[],firstCell=true;
+      for(const j of js){
+        const old=dp[j],read=dp[j-num],cand=read+num,nv=Math.max(old,cand);
+        dp=dp.slice();dp[j]=nv;seen=seen.concat([j]);if(nv>old)changed=changed.concat([j]);
+        const fx='dp['+j+'] = max(dp['+j+'], dp['+(j-num)+'] + '+num+') = max('+old+', '+read+' + '+num+') = '+nv;
+        let msg=nv>old?T('Taking num = '+num+' on top of dp['+(j-num)+'] = '+read+' makes '+cand+', which is more than '+old+' and still ≤ '+j+'. dp['+j+'] becomes <b>'+nv+'</b>.','在 dp['+(j-num)+'] = '+read+' 的基础上再选 num = '+num+'，得到 '+cand+'，比 '+old+' 大，而且仍然 ≤ '+j+'。dp['+j+'] 变为 <b>'+nv+'</b>。')
+                       :T('Taking num = '+num+' gives '+read+' + '+num+' = '+cand+', which is not more than '+old+'. Skipping num is at least as good, so dp['+j+'] stays <b>'+old+'</b>.','选 num = '+num+' 得到 '+read+' + '+num+' = '+cand+'，没有超过 '+old+'。不选 num 至少一样好，dp['+j+'] 保持 <b>'+old+'</b>。');
+        if(firstCell&&firstPass)msg=T('<b>max(a, b)</b> returns the larger of the two. ','<b>max(a, b)</b> 返回两者中较大的那个。')+msg+T(' dp['+(j-num)+'] is to the left of j, so this pass has not changed it yet: it still means "without num".',' dp['+(j-num)+'] 在 j 的左边，这一轮还没改过它：它仍然表示"不用 num"。');
+        firstCell=false;
+        push({line:9,tag:T('Update','更新'),j,dep:j-num,dp:dp.slice(),seen,changed,fx,msg});
+      }
+    }else{
+      const before=dp.slice(),ch=[];
+      dp=dp.slice();
+      for(const j of js){const nv=Math.max(dp[j],dp[j-num]+num);if(nv>dp[j])ch.push(j);dp[j]=nv}
+      const list=ch.slice(0,6).map(j=>'dp['+j+']: '+before[j]+' → '+dp[j]).join(', ')+(ch.length>6?T(', and '+(ch.length-6)+' more','，另有 '+(ch.length-6)+' 个'):'');
+      push({line:9,tag:T('Whole pass','整轮'),j:null,dep:null,dp:dp.slice(),seen:js.slice(),changed:ch,fx:'dp[j] = max(dp[j], dp[j − '+num+'] + '+num+')  ·  j = '+target+' … '+num,
+        msg:(ch.length?T('This input is large, so the whole pass for num = '+num+' is one step. Using '+num+' made '+ch.length+' value'+(ch.length>1?'s':'')+' bigger: ','这个输入比较大，所以 num = '+num+' 的整轮更新合成一步。用上 '+num+' 后有 '+ch.length+' 个值变大：')+list+T('.','。')
+                       :T('This input is large, so the whole pass for num = '+num+' is one step. Using '+num+' did not make any dp[j] bigger.','这个输入比较大，所以 num = '+num+' 的整轮更新合成一步。用上 '+num+' 后没有 dp[j] 变大。'))});
+    }
+    firstPass=false;
+  }
+  const ok=dp[target]===target;
+  push({line:10,tag:T('Answer','答案'),k:null,num:null,j:target,dep:null,seen:[],changed:[],fx:'',result:ok,done:!ok,
+    msg:ok?T('dp['+target+'] = '+dp[target]+' == target, so <b>True</b>: some numbers add up to exactly '+target+'.','dp['+target+'] = '+dp[target]+' == target，所以返回 <b>True</b>：有一些数的和正好是 '+target+'。')
+          :T('dp['+target+'] = '+dp[target]+' ≠ '+target+', so <b>False</b>: the closest we can get to '+target+' without going over is '+dp[target]+'.','dp['+target+'] = '+dp[target]+' ≠ '+target+'，所以返回 <b>False</b>：不超过 '+target+' 时最多只能凑到 '+dp[target]+'。')});
+  if(ok){
+    const full=st.rows.concat([dp.slice()]);
+    let j=target;const chosen=[],path=[];
+    for(let k=n;k>=1;k--){
+      path.push([k,j]);
+      if(full[k][j]!==full[k-1][j]){chosen.push(k-1);j-=nums[k-1]}
+    }
+    path.push([0,j]);
+    chosen.sort((a,b)=>a-b);
+    const a=chosen.map(i=>nums[i]),b=nums.filter((_,i)=>!chosen.includes(i));
+    push({line:10,tag:T('One split','一种分法'),recon:{chosen,path},done:true,
+      msg:T('To find the numbers, walk back up the table from dp['+target+']. When a row differs from the row above it, that number was taken, so move left by it; otherwise skip it. One group is <b>['+a.join(', ')+']</b>, and the rest <b>['+b.join(', ')+']</b> also adds up to '+target+'.','要找出具体的数，从 dp['+target+'] 沿着表往上走。如果某一行和上一行不同，说明用了那个数，就向左移动它的大小；否则跳过。一组是 <b>['+a.join(', ')+']</b>，剩下的 <b>['+b.join(', ')+']</b> 的和也是 '+target+'。')});
+  }
+  return out;
+}
+/* GENERATOR-END */
+
+function mountPartition(root){
+  const LEFT=118,CW=42,NP=56,TOP=70,ROWH=40;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=PART_TEMPLATE;
+  $q('code').innerHTML=PART_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],target=0,SW=0,SH=0;
+  let numEls=[],hdEls=[],liveEls=[],histEls=[],histLabs=[],liveLab,band,blab,fxEl,svg,arr,sub,nolab;
+  const NS='http://www.w3.org/2000/svg';
+  const cx=j=>LEFT+j*CW;
+  const rowY=r=>TOP+24+r*ROWH;
+
+  function setup(a){
+    stop();
+    nums=a;steps=buildPartitionSteps(a);cur=0;
+    const sum=a.reduce((x,y)=>x+y,0);
+    target=sum%2===0?sum/2:0;
+    const cols=sum%2===0?target+1:0;
+    SW=Math.max(LEFT+cols*CW+150,LEFT+a.length*NP+20,560);
+    SH=sum%2===0?rowY(a.length+1)+110:120;
+    stage.innerHTML='<div class="rowlabel" style="top:14px">nums</div>';
+    numEls=a.map((v,i)=>{const d=document.createElement('div');d.className='acell';d.textContent=v;d.style.transform='translate('+(LEFT+i*NP)+'px,6px)';stage.appendChild(d);return d});
+    hdEls=[];liveEls=[];histEls=[];histLabs=[];
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','pesvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs><marker id="pe-hd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9825a"/></marker></defs>';
+    arr=document.createElementNS(NS,'path');arr.setAttribute('class','pearr');arr.setAttribute('marker-end','url(#pe-hd)');svg.appendChild(arr);
+    stage.appendChild(svg);
+    nolab=document.createElement('div');nolab.className='pefx penote';nolab.style.cssText='left:'+LEFT+'px;top:76px';stage.appendChild(nolab);
+    if(cols){
+      const hl=document.createElement('div');hl.className='pelab';hl.style.cssText='left:0;top:'+(TOP+2)+'px';hl.textContent='j';stage.appendChild(hl);
+      for(let j=0;j<cols;j++){const h=document.createElement('div');h.className='pehd';h.textContent=j;h.style.left=cx(j)+'px';h.style.top=TOP+'px';stage.appendChild(h);hdEls.push(h)}
+      band=document.createElement('div');band.className='peband';stage.appendChild(band);
+      blab=document.createElement('div');blab.className='peblab';stage.appendChild(blab);
+      for(let r=0;r<a.length;r++){
+        const lab=document.createElement('div');lab.className='pelab';lab.style.cssText='left:0;top:'+(rowY(r)+9)+'px;opacity:0';
+        lab.textContent=r===0?T('start','初始'):T('after '+a[r-1],'用 '+a[r-1]+' 后');
+        stage.appendChild(lab);histLabs.push(lab);
+        const row=[];
+        for(let j=0;j<cols;j++){const d=document.createElement('div');d.className='acell pec peh';d.style.transform='translate('+cx(j)+'px,'+rowY(r)+'px)';d.style.opacity=0;stage.appendChild(d);row.push(d)}
+        histEls.push(row);
+      }
+      liveLab=document.createElement('div');liveLab.className='pelab live';liveLab.textContent=T('dp now','当前 dp');stage.appendChild(liveLab);
+      for(let j=0;j<cols;j++){const d=document.createElement('div');d.className='acell pec empty';stage.appendChild(d);liveEls.push(d)}
+      fxEl=document.createElement('div');fxEl.className='pefx';stage.appendChild(fxEl);
+      sub=document.createElement('div');sub.className='pesub';stage.appendChild(sub);
+    }
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const chosen=s.recon?s.recon.chosen:null;
+    numEls.forEach((e,i)=>{
+      let c='acell';
+      if(chosen)c+=chosen.includes(i)?' ok':' alt';
+      else if(s.k===i)c+=' act';
+      else if(s.k!==null&&i<s.k)c+=' dim';
+      e.className=c;
+    });
+    nolab.textContent='';
+    if(!liveEls.length){
+      nolab.textContent=s.line>=3?T('total is odd, so no table is needed','总和是奇数，不需要填表'):'';
+    }else{
+      const nh=s.rows.length,ly=rowY(nh);
+      const path=s.recon?s.recon.path:[];
+      const onPath=(r,j)=>path.some(p=>p[0]===r&&p[1]===j);
+      histEls.forEach((row,r)=>{
+        const vis=r<nh;
+        histLabs[r].style.opacity=vis?1:0;
+        row.forEach((d,j)=>{
+          d.style.opacity=vis?'':0;
+          if(vis)d.textContent=s.rows[r][j];
+          d.className='acell pec peh'+(vis&&onPath(r,j)?' pepath':'');
+        });
+      });
+      liveLab.style.top=(ly+9)+'px';
+      const n=nums.length;
+      liveEls.forEach((d,j)=>{
+        d.style.transform='translate('+cx(j)+'px,'+ly+'px)';
+        if(!s.dp){d.className='acell pec empty';d.textContent='';return}
+        d.textContent=s.dp[j];
+        let c='acell pec';
+        if(s.j===j&&s.line===9)c+=' act';
+        else if(s.changed.includes(j))c+=' ok';
+        if(s.dep===j)c+=' ring';
+        if(s.num!==null&&j<s.num&&s.dep!==j&&s.line>=7&&s.line<=9)c+=' peout';
+        if(s.line===10&&j===target)c+=s.result?' ok ring':' ring';
+        if(s.recon&&onPath(n,j))c+=' pepath';
+        d.className=c;
+      });
+      if(s.num!==null&&s.num<=target){
+        band.style.opacity=1;band.style.left=(cx(s.num)-5)+'px';band.style.top=(ly-5)+'px';band.style.width=((target-s.num+1)*CW+2)+'px';band.style.height='44px';
+        blab.style.opacity=1;blab.style.left=(cx(target+1)+4)+'px';blab.style.top=(ly+9)+'px';blab.textContent=T('using num = ','使用 num = ')+s.num;
+      }else{
+        band.style.opacity=0;blab.style.opacity=s.num!==null?1:0;
+        if(s.num!==null){blab.style.left=(cx(target+1)+4)+'px';blab.style.top=(ly+9)+'px';blab.textContent=T('num = '+s.num+' > target','num = '+s.num+' > target')}
+      }
+      if(s.dep!==null&&s.j!==null){
+        const x1=cx(s.dep)+18,x2=cx(s.j)+18,y=ly+36;
+        arr.setAttribute('d','M'+x1+' '+y+' C'+x1+' '+(y+26)+' '+x2+' '+(y+26)+' '+x2+' '+(y+3));
+        arr.style.opacity=1;
+      }else{arr.setAttribute('d','M0 0');arr.style.opacity=0}
+      fxEl.style.left=LEFT+'px';fxEl.style.top=(ly+66)+'px';
+      fxEl.innerHTML=s.fx?(s.j!==null?s.fx.replace(/= (\d+)$/,'= <b>$1</b>'):s.fx):'';
+      sub.style.left=LEFT+'px';sub.style.top=(ly+66)+'px';
+      if(s.recon){
+        const a=s.recon.chosen.map(i=>nums[i]),b=nums.filter((_,i)=>!s.recon.chosen.includes(i));
+        sub.innerHTML='<span class="ok">['+a.join(', ')+']</span> = '+target+'   ·   <span class="alt">['+b.join(', ')+']</span> = '+target;
+        sub.style.opacity=1;
+      }else{sub.innerHTML='';sub.style.opacity=0}
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vnum').textContent=s.num===null?'–':s.num;
+    $q('vj').textContent=s.j===null?'–':s.j;
+    const vd=$q('vdp');const prev=vd.textContent;vd.textContent=(s.j===null||!s.dp)?'–':s.dp[s.j];
+    if(prev!==vd.textContent){vd.classList.add('pop');setTimeout(()=>vd.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,5,11,5]],
+    [T('No split','分不开'),[2,2,3,5]],
+    [T('Several numbers','多个数'),[3,1,1,2,2,1]],
+    [T('Odd total','总和为奇数'),[1,2,3,5]],
+    [T('Odd total, small','总和为奇数（小）'),[1,2,4]],
+    [T('Bigger (one step per number)','较大（每个数一步）'),[10,10,9,7,6,4,3,1]]
+  ];
+  function parseNums(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return {err:T('Enter 1 to 8 whole numbers from 1 to 20, separated by commas.','请输入 1 到 8 个 1 到 20 之间的整数，用逗号分隔。')};
+    const a=t.split(',').map(x=>parseInt(x,10));
+    if(a.length<1||a.length>8||!a.every(x=>x>=1&&x<=20))return {err:T('Enter 1 to 8 whole numbers from 1 to 20, separated by commas.','请输入 1 到 8 个 1 到 20 之间的整数，用逗号分隔。')};
+    const sum=a.reduce((x,y)=>x+y,0);
+    if(sum>81)return {err:T('The total is '+sum+'. Keep it at most 81, so that half of it is at most 40 and the table fits.','总和是 '+sum+'。请让总和不超过 81，这样一半不超过 40，表格才放得下。')};
+    return {a};
+  }
+  function runInputs(){
+    const r=parseNums($q('nin').value);
+    if(r.err){$q('err').textContent=r.err;return false}
+    $q('err').textContent='';setup(r.a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountPartition(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

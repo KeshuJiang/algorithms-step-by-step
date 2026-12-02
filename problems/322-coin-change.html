@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Change · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='322';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const COIN_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> coinChange(self, coins, amount):',
+'        dp = [<span class="nb">float</span>(<span class="nb">\'inf\'</span>)] * (amount + <span class="nb">1</span>)  <span class="cm"># '+T('dp[i] = fewest coins that make i; ∞ = impossible so far','dp[i] = 凑成 i 的最少硬币数；∞ = 目前凑不出')+'</span>',
+'        dp[<span class="nb">0</span>] = <span class="nb">0</span>  <span class="cm"># '+T('zero coins make 0','0 枚硬币凑成 0')+'</span>',
+'        <span class="kw">for</span> coin <span class="kw">in</span> coins:  <span class="cm"># '+T('one pass per coin','每种硬币扫一遍')+'</span>',
+'            <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(coin, amount + <span class="nb">1</span>):  <span class="cm"># '+T('forwards: the coin may be reused','正序：硬币可以重复使用')+'</span>',
+'                dp[i] = <span class="nb">min</span>(dp[i], dp[i - coin] + <span class="nb">1</span>)',
+'        <span class="kw">return</span> dp[amount] <span class="kw">if</span> dp[amount] != <span class="nb">float</span>(<span class="nb">\'inf\'</span>) <span class="kw">else</span> -<span class="nb">1</span>'
+];
+
+const COIN_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 322</div>'+
+'<h1>'+T('Coin change','零钱兑换')+'</h1>'+
+UI.statement(T('You are given coin values <code>coins</code> and a total <code>amount</code>. You have an unlimited number of each coin. Return the fewest coins that add up to <code>amount</code>, or <code>-1</code> if no combination of the coins can make it.','给你硬币面额数组 <code>coins</code> 和总金额 <code>amount</code>，每种硬币的数量无限。返回凑成 <code>amount</code> 所需的最少硬币个数；如果任何组合都凑不出，返回 <code>-1</code>。'),
+  {input:'coins = [1,2,5], amount = 11',output:'3',explain:T('11 = 5 + 5 + 1.','11 = 5 + 5 + 1。')})+
+UI.approach_(T('<b>Dynamic programming (complete knapsack).</b> '+
+  '<b>1 · Meaning:</b> dp[i] is the fewest coins that make the amount i. '+
+  '<b>2 · Recurrence:</b> if the last coin is <i>coin</i>, the rest makes i − coin, so dp[i] = min(dp[i], dp[i − coin] + 1). '+
+  '<b>3 · Initialization:</b> dp[0] = 0 (no coins make 0); every other entry starts at ∞, meaning "no way found yet", so any real count beats it. '+
+  '<b>4 · Order:</b> coins in the outer loop, amounts going <i>forwards</i> in the inner loop. Going forwards lets dp[i − coin] already include this coin, so a coin can be used again and again. (In 416 Partition Equal Subset Sum each item may be used once, so that loop runs backwards.) '+
+  '<b>5 · Example:</b> with coins [1,2,5], dp[11] = dp[6] + 1 = 3. Greedy "take the biggest coin" fails for coins like [1,3,4] and amount 6 (4+1+1 is 3 coins, but 3+3 is 2), which is why we need DP. O(len(coins) × amount) time, O(amount) space.',
+  '<b>动态规划（完全背包）。</b>'+
+  '<b>1 · 含义：</b>dp[i] 表示凑成金额 i 的最少硬币数。'+
+  '<b>2 · 递推：</b>如果最后一枚是 <i>coin</i>，剩下的部分要凑成 i − coin，所以 dp[i] = min(dp[i], dp[i − coin] + 1)。'+
+  '<b>3 · 初始化：</b>dp[0] = 0（0 枚硬币凑成 0）；其余都初始化为 ∞，表示“还没找到凑法”，任何真实的个数都比它小。'+
+  '<b>4 · 遍历顺序：</b>外层遍历硬币，内层金额<i>正序</i>遍历。正序时 dp[i − coin] 可能已经用过这枚硬币，所以同一种硬币可以反复使用。（416 分割等和子集里每个物品只能用一次，所以那里倒序遍历。）'+
+  '<b>5 · 举例：</b>硬币 [1,2,5] 时，dp[11] = dp[6] + 1 = 3。“总拿最大的硬币”的贪心在 [1,3,4]、金额 6 时会失败（4+1+1 要 3 枚，3+3 只要 2 枚），所以需要动态规划。时间 O(len(coins) × amount)，空间 O(amount)。'))+
+'<div class="legend">'+T('<span><b>Each cell</b> = dp[i], the fewest coins for amount i</span><span><b>∞</b> = no way found yet (faded)</span><span><b>Orange</b> = dp[i] just improved</span><span><b>Blue ring</b> = dp[i − coin], the cell it reads</span><span><b>Green</b> = coins of one best answer</span>','<span><b>每个格子</b> = dp[i]，凑成金额 i 的最少硬币数</span><span><b>∞</b> = 还没找到凑法（变淡）</span><span><b>橙色</b> = dp[i] 刚变小</span><span><b>蓝圈</b> = dp[i − coin]，被读取的格子</span><span><b>绿色</b> = 一组最优答案用到的金额</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>coin</small><strong id="vcoin">–</strong></div><div><small>i</small><strong id="vi">–</strong></div><div><small>dp[i]</small><strong id="vdp">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="cin">coins</label><input id="cin" value="1, 2, 5"></div>'+
+ '<div><label for="ain">amount</label><input id="ain" style="width:110px" value="11"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   dp holds numbers or Infinity; src is the cell read (i − coin); picks is one optimal multiset of coins. */
+function buildCoinSteps(coins,amount){
+  const INF=Infinity,n=amount+1;
+  const f=v=>v===INF?'∞':String(v);
+  const out=[];
+  let st={dp:null,coin:null,ci:null,i:null,src:null,upd:false,formula:'',path:[],picks:[],result:null,done:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Coins <b>['+coins.join(', ')+']</b>, each available as many times as we like. What is the fewest coins that add up to <b>'+amount+'</b>?','硬币 <b>['+coins.join(', ')+']</b>，每种都可以用任意多次。凑成 <b>'+amount+'</b> 最少需要几枚硬币？')});
+  let dp=Array(n).fill(INF);
+  push({line:2,tag:T('Setup','初始化'),dp:dp.slice(),msg:T('<b>dp</b> has amount + 1 = <b>'+n+'</b> slots, one for each amount 0 … '+amount+'. <b>[x] * k</b> makes a list of k copies of x. <b>float(\'inf\')</b> is infinity, a number bigger than any other, so it means "no way found yet": any real count will beat it with min.','<b>dp</b> 有 amount + 1 = <b>'+n+'</b> 格，对应金额 0 … '+amount+'。<b>[x] * k</b> 生成 k 个 x 组成的列表。<b>float(\'inf\')</b> 是无穷大，比任何数都大，所以表示“还没找到凑法”：任何真实的个数用 min 一比都会赢过它。')});
+  dp[0]=0;
+  push({line:3,tag:T('Setup','初始化'),dp:dp.slice(),msg:T('<b>dp[0] = 0</b>: making 0 needs no coins at all. Every other amount is built on top of this.','<b>dp[0] = 0</b>：凑成 0 不需要任何硬币。其他金额都在它的基础上推出来。')});
+  let firstCell=true,explainedReuse=false;
+  coins.forEach((coin,ci)=>{
+    push({line:4,tag:T('Next coin','下一种硬币'),coin,ci,i:null,src:null,upd:false,formula:'',
+      msg:coin>amount
+        ?T('Coin <b>'+coin+'</b> is bigger than the amount '+amount+'. <b>range('+coin+', '+n+')</b> is empty, so this coin changes nothing.','硬币 <b>'+coin+'</b> 比金额 '+amount+' 还大。<b>range('+coin+', '+n+')</b> 是空的，这枚硬币什么也不改变。')
+        :T('Pass for coin <b>'+coin+'</b>. <b>range('+coin+', '+n+')</b> gives i = '+coin+', '+(coin+1)+', …, '+amount+' (the stop value '+n+' itself is left out). Amounts below '+coin+' cannot end with this coin.','处理硬币 <b>'+coin+'</b>。<b>range('+coin+', '+n+')</b> 依次给出 i = '+coin+'、'+(coin+1)+'、…、'+amount+'（终点 '+n+' 本身不包含）。小于 '+coin+' 的金额不可能以这枚硬币结尾。')});
+    const touched=new Set();
+    for(let i=coin;i<=amount;i++){
+      const old=dp[i],from=dp[i-coin],cand=from+1,nv=Math.min(old,cand);
+      dp[i]=nv;
+      const upd=nv<old;if(upd)touched.add(i);
+      const formula='dp['+i+'] = min(dp['+i+'], dp['+(i-coin)+'] + 1) = min('+f(old)+', '+f(from)+' + 1) = '+f(nv);
+      let msg;
+      if(cand===INF)msg=T('dp['+(i-coin)+'] is ∞: amount '+(i-coin)+' cannot be made yet, and ∞ + 1 is still ∞. dp['+i+'] stays <b>'+f(old)+'</b>.','dp['+(i-coin)+'] 是 ∞：金额 '+(i-coin)+' 还凑不出来，而 ∞ + 1 仍是 ∞。dp['+i+'] 保持 <b>'+f(old)+'</b>。');
+      else if(upd&&old===INF)msg=T('One coin '+coin+' on top of the best way to make '+(i-coin)+' ('+f(from)+' coin'+(from===1?'':'s')+') makes '+i+' with <b>'+cand+'</b>. It is the first way found for '+i+', so dp['+i+'] = <b>'+cand+'</b>.','在凑成 '+(i-coin)+' 的最优方案（'+f(from)+' 枚）上再加一枚 '+coin+'，用 <b>'+cand+'</b> 枚凑成 '+i+'。这是找到的第一种凑法，所以 dp['+i+'] = <b>'+cand+'</b>。');
+      else if(upd)msg=T('Ending with a '+coin+' needs '+f(from)+' + 1 = <b>'+cand+'</b> coins, fewer than the '+f(old)+' found before. dp['+i+'] drops to <b>'+cand+'</b>.','以 '+coin+' 结尾需要 '+f(from)+' + 1 = <b>'+cand+'</b> 枚，比之前的 '+f(old)+' 枚少。dp['+i+'] 降为 <b>'+cand+'</b>。');
+      else msg=T('Ending with a '+coin+' needs '+f(from)+' + 1 = '+cand+' coins, not fewer than the '+f(old)+' already found. dp['+i+'] stays <b>'+f(old)+'</b>.','以 '+coin+' 结尾需要 '+f(from)+' + 1 = '+cand+' 枚，不比已有的 '+f(old)+' 枚少。dp['+i+'] 保持 <b>'+f(old)+'</b>。');
+      if(firstCell){msg=T('<b>min(a, b)</b> returns the smaller one. ','<b>min(a, b)</b> 返回较小的那个。')+msg;firstCell=false}
+      if(!explainedReuse&&touched.has(i-coin)&&cand!==INF){
+        msg+=T(' Note that dp['+(i-coin)+'] was filled earlier in <i>this same pass</i>, so it may already use a '+coin+'. Going forwards is what lets a coin be reused. (416 loops backwards to forbid exactly that.)',' 注意 dp['+(i-coin)+'] 是在<i>本轮</i>前面刚算出的，可能已经用了一枚 '+coin+'。正序遍历正是让硬币能重复使用的原因。（416 倒序遍历，就是为了禁止这一点。）');
+        explainedReuse=true;
+      }
+      push({line:6,tag:'i = '+i,dp:dp.slice(),i,src:i-coin,upd,formula,msg});
+    }
+  });
+  const res=dp[amount]===INF?-1:dp[amount];
+  const picks=[],path=[];
+  if(res>0){
+    let i=amount;
+    while(i>0){const c=coins.find(c=>c<=i&&dp[i-c]+1===dp[i]);picks.push(c);path.push(i);i-=c}
+    path.push(0);
+  }else if(res===0)path.push(0);
+  picks.sort((a,b)=>b-a);
+  const why=T(' <b>x if cond else y</b> picks x when cond is true, otherwise y.',' <b>x if 条件 else y</b>：条件成立取 x，否则取 y。');
+  push({line:7,tag:T('Done','完成'),coin:null,ci:null,i:null,src:null,upd:false,formula:'',picks,path,result:res,done:true,
+    msg:res<0
+      ?T('dp['+amount+'] is still ∞: no combination of these coins makes '+amount+'. Return <b>−1</b>.','dp['+amount+'] 仍是 ∞：这些硬币怎么组合都凑不出 '+amount+'。返回 <b>−1</b>。')+why
+      :res===0
+        ?T('Amount 0 needs no coins. Return <b>0</b>.','金额 0 不需要硬币。返回 <b>0</b>。')+why
+        :T('Return <b>'+res+'</b>. Walking back from '+amount+' through cells where dp drops by exactly one gives one best answer: <b>'+picks.join(' + ')+'</b>.','返回 <b>'+res+'</b>。从 '+amount+' 往回走，每次走到 dp 恰好少 1 的格子，就得到一组最优答案：<b>'+picks.join(' + ')+'</b>。')+why});
+  return out;
+}
+
+function mountCoins(root){
+  const LEFT=90,SL=52,CW=48,PER=16,GY=64,ROWH=100,ARC=36;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=COIN_TEMPLATE;
+  $q('code').innerHTML=COIN_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,coins=[],amount=0,cells=[],coinEls=[],arc,fEl,pickBox,SW=0,SH=0,rows=1;
+  const f=v=>v===Infinity?'∞':String(v);
+  const cx=j=>LEFT+(j%PER)*SL+CW/2;
+  const cy=j=>GY+ARC+Math.floor(j/PER)*ROWH;
+
+  function setup(c,a){
+    stop();
+    coins=c;amount=a;steps=buildCoinSteps(c,a);cur=0;
+    const n=a+1;rows=Math.ceil(n/PER);
+    SW=LEFT+Math.min(n,PER)*SL+20;SW=Math.max(SW,LEFT+8*SL+20);
+    const fy=GY+ARC+(rows-1)*ROWH+CW+34;  /* below the last row's index labels */
+    SH=fy+86;
+    let h='<div class="rowlabel" style="top:8px">'+T('<b>coins</b>','<b>硬币</b>')+'</div>';
+    for(let r=0;r<rows;r++)h+='<div class="rowlabel" style="top:'+(GY+ARC+r*ROWH+6)+'px">'+(r===0?T('<b>dp</b>amount i','<b>dp</b>金额 i'):'')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(fy+44)+'px">'+T('<b>answer</b>','<b>答案</b>')+'</div>';
+    stage.innerHTML=h;
+    coinEls=c.map((v,k)=>{const e=document.createElement('div');e.className='hent';e.innerHTML='<span class="hk">'+v+'</span>';e.style.transform='translate('+(LEFT+k*76)+'px,6px)';stage.appendChild(e);return e});
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs><marker id="cc-hd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5d84a8"/></marker></defs>';
+    arc=document.createElementNS(NS,'path');arc.setAttribute('class','ccarc');arc.setAttribute('marker-end','url(#cc-hd)');svg.appendChild(arc);
+    stage.appendChild(svg);
+    cells=[];
+    for(let j=0;j<n;j++){
+      const d=document.createElement('div');d.className='acell';
+      d.style.transform='translate('+(cx(j)-CW/2)+'px,'+cy(j)+'px)';
+      stage.appendChild(d);cells[j]=d;
+      const ix=document.createElement('div');ix.className='aidx';ix.textContent=j;
+      ix.style.left=(cx(j)-CW/2)+'px';ix.style.top=(cy(j)+54)+'px';stage.appendChild(ix);
+    }
+    fEl=document.createElement('div');fEl.className='ccf';fEl.style.left=LEFT+'px';fEl.style.top=fy+'px';stage.appendChild(fEl);
+    pickBox=document.createElement('div');pickBox.className='ccpicks';pickBox.style.left=LEFT+'px';pickBox.style.top=(fy+40)+'px';stage.appendChild(pickBox);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    coinEls.forEach((e,q)=>{e.className='hent'+(s.ci===q?' act':(s.ci!==null&&q<s.ci)||s.done?' ok':'')});
+    cells.forEach((d,j)=>{
+      if(!s.dp){d.className='acell empty';d.textContent='';return}
+      const v=s.dp[j];
+      let c='acell';
+      if(s.done){if(s.path.includes(j))c+=' ok';else if(v===Infinity)c+=' dim'}
+      else if(j===s.i)c+=(s.upd?' act':'')+' ring';
+      else if(j===s.src)c+=' alt ring';
+      else if(v===Infinity)c+=' dim';
+      if(s.done&&j===amount)c+=' ring';
+      d.className=c;d.textContent=f(v);
+    });
+    if(s.src!==null&&s.i!==null){
+      const x1=cx(s.src),x2=cx(s.i),r1=Math.floor(s.src/PER),r2=Math.floor(s.i/PER);
+      let d;
+      if(r1===r2){const y=cy(s.i)-4,hgt=Math.min(30,10+Math.abs(x2-x1)*.25);d='M'+x1+' '+y+' C'+x1+' '+(y-hgt)+' '+x2+' '+(y-hgt)+' '+x2+' '+y}
+      else{const y1=cy(s.src)+CW+4,y2=cy(s.i)-4;d='M'+x1+' '+y1+' C'+x1+' '+(y1+30)+' '+x2+' '+(y2-30)+' '+x2+' '+y2}
+      arc.setAttribute('d',d);arc.style.opacity=1;
+    }else{arc.setAttribute('d','M0 0');arc.style.opacity=0}
+    fEl.innerHTML=s.formula?s.formula.replace(/= (\S+)$/,'= <b>$1</b>'):'';
+    pickBox.innerHTML=s.done
+      ?(s.result<0?'<span class="ccnone">'+T('no way: return −1','凑不出：返回 −1')+'</span>':s.result===0?'<span class="ccnone">'+T('no coins needed','不需要硬币')+'</span>':s.picks.map(c=>'<span class="hent ok cchip"><span class="hk">'+c+'</span></span>').join('<span class="ccplus">+</span>')+'<span class="ccplus">= '+amount+'</span>')
+      :'';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vcoin').textContent=s.coin===null?'–':s.coin;
+    $q('vi').textContent=s.i===null?'–':s.i;
+    const vd=$q('vdp');const prev=vd.textContent;
+    vd.textContent=s.done?(s.result<0?'−1':s.result):(s.i===null||!s.dp?'–':f(s.dp[s.i]));
+    if(prev!==vd.textContent){vd.classList.add('pop');setTimeout(()=>vd.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,2,5],11],
+    [T('Greedy fails','贪心失败'),[1,3,4],6],
+    [T('Impossible','凑不出'),[2],3],
+    [T('Amount 0','金额为 0'),[1],0],
+    [T('No coin 1','没有 1 元'),[3,7],20]
+  ];
+  function parseCoins(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    if(a.length<1||a.length>4||!a.every(x=>x>=1&&x<=10))return null;
+    return new Set(a).size===a.length?a:null;
+  }
+  function runInputs(){
+    const c=parseCoins($q('cin').value),at=$q('ain').value.trim();
+    if(!c){$q('err').textContent=T('Enter 1 to 4 different coin values from 1 to 10, separated by commas.','请输入 1 到 4 个互不相同的硬币面额（1 到 10），用逗号分隔。');return false}
+    if(!/^\d+$/.test(at)||+at>30){$q('err').textContent=T('Enter an amount from 0 to 30.','请输入 0 到 30 之间的金额。');return false}
+    $q('err').textContent='';setup(c,+at);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('cin').addEventListener('input',()=>$q('err').textContent='');
+  $q('ain').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('cin').value=p[1].join(', ');$q('ain').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountCoins(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

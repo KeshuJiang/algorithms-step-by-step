@@ -223,6 +223,14 @@ const FILES={
   '455':'problems/455-assign-cookies.html',
   '376':'problems/376-wiggle-subsequence.html',
   '56':'problems/56-merge-intervals.html',
+  '509':'problems/509-fibonacci-number.html',
+  '70':'problems/70-climbing-stairs.html',
+  '746':'problems/746-min-cost-climbing-stairs.html',
+  '62':'problems/62-unique-paths.html',
+  '416':'problems/416-partition-equal-subset-sum.html',
+  '322':'problems/322-coin-change.html',
+  '300':'problems/300-longest-increasing-subsequence.html',
+  '1143':'problems/1143-longest-common-subsequence.html',
   '200':'problems/200-number-of-islands.html'
 };
 

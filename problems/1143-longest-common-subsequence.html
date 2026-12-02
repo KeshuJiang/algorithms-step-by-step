@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Common Subsequence · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='1143';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const LCS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> longestCommonSubsequence(self, text1: <span class="nb">str</span>, text2: <span class="nb">str</span>) -> <span class="nb">int</span>:',
+'        dp = [[<span class="nb">0</span>] * (<span class="nb">len</span>(text2) + <span class="nb">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(text1) + <span class="nb">1</span>)]  <span class="cm"># '+T('(n+1) × (m+1) table of zeros','(n+1) × (m+1) 的全零表')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(text1) + <span class="nb">1</span>):  <span class="cm"># '+T('first i characters of text1','text1 的前 i 个字符')+'</span>',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(text2) + <span class="nb">1</span>):  <span class="cm"># '+T('first j characters of text2','text2 的前 j 个字符')+'</span>',
+'                <span class="kw">if</span> text1[i - <span class="nb">1</span>] == text2[j - <span class="nb">1</span>]:  <span class="cm"># '+T('the i-th and j-th characters','第 i 个和第 j 个字符')+'</span>',
+'                    dp[i][j] = dp[i - <span class="nb">1</span>][j - <span class="nb">1</span>] + <span class="nb">1</span>  <span class="cm"># '+T('match: extend the diagonal','相同：在左上角的基础上加一')+'</span>',
+'                <span class="kw">else</span>:',
+'                    dp[i][j] = <span class="nb">max</span>(dp[i - <span class="nb">1</span>][j], dp[i][j - <span class="nb">1</span>])  <span class="cm"># '+T('drop one character, keep the better','去掉一个字符，取较大者')+'</span>',
+'        <span class="kw">return</span> dp[<span class="nb">len</span>(text1)][<span class="nb">len</span>(text2)]'
+];
+
+const LCS_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 1143</div>'+
+'<h1>'+T('Longest common subsequence','最长公共子序列')+'</h1>'+
+UI.statement(T('Given two strings <code>text1</code> and <code>text2</code>, return the length of their longest <b>common subsequence</b>, or 0 if they have none. A subsequence keeps some characters of a string (possibly none are deleted) in their original order, so "ace" is a subsequence of "abcde". A common subsequence is a subsequence of both strings.','给定两个字符串 <code>text1</code> 和 <code>text2</code>，返回它们的最长<b>公共子序列</b>的长度；如果没有公共子序列，返回 0。子序列是在原字符串中删除若干字符（也可以不删）后、保持剩余字符相对顺序得到的新字符串，例如 "ace" 是 "abcde" 的子序列。公共子序列是两个字符串都有的子序列。'),
+  {input:'text1 = "abcde", text2 = "ace"',output:'3',explain:T('The longest common subsequence is "ace", of length 3.','最长公共子序列是 "ace"，长度为 3。')})+
+UI.approach_(T('<b>2D dynamic programming, in five steps.</b> 1) <b>dp[i][j]</b> is the length of the LCS of the first i characters of text1 and the first j characters of text2. 2) If text1[i − 1] == text2[j − 1], that shared character can end the subsequence: <b>dp[i][j] = dp[i − 1][j − 1] + 1</b>. Otherwise at least one of the two characters is unused, so drop one: <b>dp[i][j] = max(dp[i − 1][j], dp[i][j − 1])</b>. 3) Row 0 and column 0 stand for an empty prefix, which has no common subsequence, so they are 0. This extra row and column also mean i − 1 and j − 1 never go out of range. 4) Fill rows top to bottom and each row left to right, so the cell above, the cell to the left, and the diagonal are always ready. 5) For "abcde" and "ace" the bottom-right cell ends at 3. O(n·m) time and space.','<b>二维动态规划，按五步来。</b>1）<b>dp[i][j]</b> 表示 text1 的前 i 个字符与 text2 的前 j 个字符的最长公共子序列长度。2）如果 text1[i − 1] == text2[j − 1]，这个相同的字符可以作为子序列的结尾：<b>dp[i][j] = dp[i − 1][j − 1] + 1</b>；否则两个字符中至少有一个用不上，去掉其中一个：<b>dp[i][j] = max(dp[i − 1][j], dp[i][j − 1])</b>。3）第 0 行和第 0 列代表空前缀，空串没有公共子序列，所以都是 0；多出的这一行一列也保证 i − 1 和 j − 1 不会越界。4）从上到下逐行、每行从左到右填表，这样上方、左方和左上方的格子总是已经算好。5）对 "abcde" 和 "ace"，右下角最后是 3。时间和空间都是 O(n·m)。'))+
+'<div class="legend">'+T('<span><b>Dashed</b> = not computed yet</span><span><b>Orange</b> = cell being filled</span><span><b>Ringed</b> = cells it reads</span><span><b>↖</b> = characters matched, diagonal + 1</span><span><b>↑ ←</b> = copied the larger neighbour</span><span><b>Green</b> = one LCS, traced back</span>','<span><b>虚线</b> = 尚未计算</span><span><b>橙色</b> = 正在填的格子</span><span><b>圆环</b> = 它读取的格子</span><span><b>↖</b> = 字符相同，左上角 + 1</span><span><b>↑ ←</b> = 取较大的邻居</span><span><b>绿色</b> = 回溯出的一个最长公共子序列</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>j</small><strong id="vj">–</strong></div><div><small>dp[i][j]</small><strong id="vv">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="ain">text1</label><input id="ain" value="abcde"></div>'+
+ '<div><label for="bin">text2</label><input id="bin" value="ace"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure step generator (no DOM), so it is easy to test.
+   Each step carries the whole table: vals[i][j] is the value, or null if not computed yet;
+   dirs[i][j] is 'd' (diagonal, matched), 'u' (from above) or 'l' (from the left). */
+function buildLcsSteps(a,b){
+  const n=a.length,m=b.length;
+  const dp=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  const known=Array.from({length:n+1},(_,i)=>Array(m+1).fill(false));
+  const dir=Array.from({length:n+1},()=>Array(m+1).fill(null));
+  const q=c=>'\''+c+'\'';
+  const out=[];
+  const push=p=>out.push(Object.assign({line:1,tag:'',msg:'',i:null,j:null,deps:[],chosen:null,cmpI:null,cmpJ:null,formula:'',path:[],hitI:[],hitJ:[],answer:false,done:false,
+    vals:dp.map((r,i)=>r.map((v,j)=>known[i][j]?v:null)),dirs:dir.map(r=>r.slice())},p));
+  push({line:1,tag:T('The problem','题目'),msg:T('Find the longest sequence of characters that appears, in order, in both <b>"'+a+'"</b> and <b>"'+b+'"</b>. The characters do not have to be next to each other.','找出在 <b>"'+a+'"</b> 和 <b>"'+b+'"</b> 中都按顺序出现的最长字符序列。这些字符不必相邻。')});
+  for(let i=0;i<=n;i++)known[i][0]=true;
+  for(let j=0;j<=m;j++)known[0][j]=true;
+  push({line:2,tag:T('Table','建表'),msg:T('Make a table with <b>'+(n+1)+'</b> rows and <b>'+(m+1)+'</b> columns of zeros: one more than each length, because row 0 and column 0 stand for an <b>empty prefix</b>. An empty string has no common subsequence with anything, so those cells stay 0 and are already final. <code>[[0] * (m + 1) for _ in range(n + 1)]</code> builds a separate list for each row. Writing <code>[[0] * (m + 1)] * (n + 1)</code> instead would repeat the same row object, so changing dp[1][1] would change every row.','建一个 <b>'+(n+1)+'</b> 行 <b>'+(m+1)+'</b> 列的全零表：每一维都比长度多 1，因为第 0 行和第 0 列代表<b>空前缀</b>。空串和任何字符串都没有公共子序列，所以这些格子保持 0，已经是最终值。<code>[[0] * (m + 1) for _ in range(n + 1)]</code> 为每一行单独建一个列表；如果写成 <code>[[0] * (m + 1)] * (n + 1)</code>，就会重复同一个行对象，改 dp[1][1] 会把每一行都改掉。')});
+  let firstMax=true;
+  for(let i=1;i<=n;i++){
+    push({line:3,tag:T('Next row','下一行'),i,cmpI:i,msg:T('Row <b>i = '+i+'</b>: use the first '+i+' character'+(i>1?'s':'')+' of text1, "'+a.slice(0,i)+'".'+(i===1?' <code>range(1, '+(n+1)+')</code> gives i = 1 … '+n+'; the stop value '+(n+1)+' is not included, and row 0 is already done.':''),'第 <b>i = '+i+'</b> 行：使用 text1 的前 '+i+' 个字符 "'+a.slice(0,i)+'"。'+(i===1?'<code>range(1, '+(n+1)+')</code> 依次给出 i = 1 … '+n+'；终点 '+(n+1)+' 不包含在内，第 0 行已经填好。':''))});
+    for(let j=1;j<=m;j++){
+      const x=a[i-1],y=b[j-1];
+      const pre=(i===1&&j===1)?T('dp counts prefix lengths but strings count from 0, so the i-th character of text1 is text1[i − 1]. ','dp 按前缀长度计数，而字符串下标从 0 开始，所以 text1 的第 i 个字符是 text1[i − 1]。'):'';
+      if(x===y){
+        const d=dp[i-1][j-1];dp[i][j]=d+1;known[i][j]=true;dir[i][j]='d';
+        push({line:6,tag:T('Match','相同'),i,j,cmpI:i,cmpJ:j,deps:[[i-1,j-1]],chosen:[i-1,j-1],
+          formula:'dp['+i+']['+j+'] = dp['+(i-1)+']['+(j-1)+'] + 1 = '+d+' + 1 = '+(d+1),
+          msg:pre+T('text1['+(i-1)+'] = '+q(x)+' and text2['+(j-1)+'] = '+q(y)+' are equal. A common subsequence of the two prefixes can end with this shared '+q(x)+': take the best for the shorter prefixes and add 1. dp['+i+']['+j+'] = dp['+(i-1)+']['+(j-1)+'] + 1 = '+d+' + 1 = <b>'+(d+1)+'</b>.',
+            'text1['+(i-1)+'] = '+q(x)+' 和 text2['+(j-1)+'] = '+q(y)+' 相同。两个前缀的公共子序列可以以这个共同的 '+q(x)+' 结尾：取两个更短前缀的最优值再加 1。dp['+i+']['+j+'] = dp['+(i-1)+']['+(j-1)+'] + 1 = '+d+' + 1 = <b>'+(d+1)+'</b>。')});
+      }else{
+        const u=dp[i-1][j],l=dp[i][j-1],v=Math.max(u,l);dp[i][j]=v;known[i][j]=true;dir[i][j]=u>=l?'u':'l';
+        const fm=firstMax?T(' <code>max(a, b)</code> returns the larger of the two.',' <code>max(a, b)</code> 返回两者中较大的那个。'):'';firstMax=false;
+        const tie=u===l?T(' It is a tie, and max keeps the first argument, so the arrow points up.',' 两者相等，max 保留第一个参数，所以箭头指向上方。'):'';
+        push({line:8,tag:T('No match','不同'),i,j,cmpI:i,cmpJ:j,deps:[[i-1,j],[i,j-1]],chosen:u>=l?[i-1,j]:[i,j-1],
+          formula:'dp['+i+']['+j+'] = max(dp['+(i-1)+']['+j+'], dp['+i+']['+(j-1)+']) = max('+u+', '+l+') = '+v,
+          msg:pre+T('text1['+(i-1)+'] = '+q(x)+' ≠ text2['+(j-1)+'] = '+q(y)+'. They cannot both be the last character of a common subsequence, so drop one: without text1\'s '+q(x)+' gives dp['+(i-1)+']['+j+'] = '+u+'; without text2\'s '+q(y)+' gives dp['+i+']['+(j-1)+'] = '+l+'. dp['+i+']['+j+'] = max('+u+', '+l+') = <b>'+v+'</b>.'+fm+tie,
+            'text1['+(i-1)+'] = '+q(x)+' ≠ text2['+(j-1)+'] = '+q(y)+'。它们不可能同时作为公共子序列的最后一个字符，所以去掉一个：去掉 text1 的 '+q(x)+' 得到 dp['+(i-1)+']['+j+'] = '+u+'；去掉 text2 的 '+q(y)+' 得到 dp['+i+']['+(j-1)+'] = '+l+'。dp['+i+']['+j+'] = max('+u+', '+l+') = <b>'+v+'</b>。'+fm+tie)});
+      }
+    }
+  }
+  const ans=dp[n][m];
+  push({line:9,tag:T('Return','返回'),i:n,j:m,answer:true,formula:'dp['+n+']['+m+'] = '+ans,
+    msg:T('Return dp['+n+']['+m+'] = <b>'+ans+'</b>: the longest common subsequence of "'+a+'" and "'+b+'" has length '+ans+'.','返回 dp['+n+']['+m+'] = <b>'+ans+'</b>："'+a+'" 和 "'+b+'" 的最长公共子序列长度为 '+ans+'。')});
+  /* Trace back along the arrows (same tie rule as max: prefer up). */
+  const path=[],hitI=[],hitJ=[];let i=n,j=m,lcs='';
+  while(i>0&&j>0){
+    path.push([i,j]);
+    if(a[i-1]===b[j-1]){hitI.push(i-1);hitJ.push(j-1);lcs=a[i-1]+lcs;i--;j--}
+    else if(dp[i-1][j]>=dp[i][j-1])i--;else j--;
+  }
+  path.push([i,j]);
+  push({line:9,tag:T('Trace back','回溯'),i:n,j:m,answer:true,done:true,path,hitI,hitJ,lcs,
+    formula:ans?'LCS = "'+lcs+'"':'LCS = ""',
+    msg:ans?T('Which subsequence is it? Start at dp['+n+']['+m+'] and follow the arrows back: ↖ means the two characters matched and belong to the LCS, ↑ and ← mean one character was dropped. Reading the ↖ cells from top to bottom gives <b>"'+lcs+'"</b>.','具体是哪个子序列？从 dp['+n+']['+m+'] 出发沿箭头往回走：↖ 表示两个字符相同、属于最长公共子序列；↑ 和 ← 表示去掉了一个字符。把 ↖ 的格子从上到下读出来，就得到 <b>"'+lcs+'"</b>。')
+      :T('No character of "'+a+'" appears in "'+b+'", so every cell stays 0 and there is no subsequence to trace.','"'+a+'" 中没有任何字符出现在 "'+b+'" 中，所以每个格子都是 0，没有子序列可回溯。')});
+  return out;
+}
+/* GENERATOR-END */
+
+function mountLcs(root){
+  const C=46,X0=30+C+8,Y0=20+C+6,NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=LCS_TEMPLATE;
+  $q('code').innerHTML=LCS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,A='',B='',n=0,m=0,cells=[],hdrI=[],hdrJ=[],svg,fEl,SW=0,SH=0;
+  const cx=j=>X0+j*C+C/2,cy=i=>Y0+i*C+C/2;
+  const GL={d:'↖',u:'↑',l:'←'};
+
+  function setup(a,b){
+    stop();
+    A=a;B=b;n=a.length;m=b.length;steps=buildLcsSteps(a,b);cur=0;
+    SW=X0+(m+1)*C+24;SH=Y0+(n+1)*C+40;
+    stage.innerHTML='';cells=[];hdrI=[];hdrJ=[];
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.style.zIndex='2';
+    svg.innerHTML='<defs>'+
+      '<marker id="lcsA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9825a"/></marker>'+
+      '<marker id="lcsG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f9a5a"/></marker>'+
+      '<marker id="lcsO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b9a58f"/></marker></defs><g id="lcsg"></g>';
+    let h='';
+    for(let j=0;j<=m;j++){
+      h+='<div class="lcsix" style="left:'+(X0+j*C+3)+'px;top:2px">'+(j===0?'':'j='+j)+'</div>';
+      h+='<div class="lcsh'+(j===0?' e':'')+'" data-j="'+j+'" style="left:'+(X0+j*C+3)+'px;top:20px">'+(j===0?'""':B[j-1])+'</div>';
+    }
+    for(let i=0;i<=n;i++){
+      h+='<div class="lcsix" style="left:0;width:26px;top:'+(Y0+i*C+16)+'px">'+(i===0?'':'i='+i)+'</div>';
+      h+='<div class="lcsh'+(i===0?' e':'')+'" data-i="'+i+'" style="left:30px;top:'+(Y0+i*C+5)+'px">'+(i===0?'""':A[i-1])+'</div>';
+    }
+    stage.insertAdjacentHTML('beforeend',h);
+    stage.querySelectorAll('.lcsh').forEach(e=>{if(e.dataset.j!==undefined)hdrJ[+e.dataset.j]=e;else hdrI[+e.dataset.i]=e});
+    for(let i=0;i<=n;i++){cells[i]=[];for(let j=0;j<=m;j++){
+      const d=document.createElement('div');d.className='acell lcscell empty';
+      d.style.transform='translate('+(X0+j*C+3)+'px,'+(Y0+i*C+3)+'px)';
+      stage.appendChild(d);cells[i][j]=d;
+    }}
+    stage.appendChild(svg);
+    fEl=document.createElement('div');fEl.className='lcsf';fEl.style.left=X0+'px';fEl.style.top=(Y0+(n+1)*C+12)+'px';stage.appendChild(fEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth||SW,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function arrow(r1,c1,r2,c2,cls,mk){
+    const x1=cx(c1),y1=cy(r1),x2=cx(c2),y2=cy(r2);
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,s=15,e=17;
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('d','M'+(x1+dx/L*s).toFixed(1)+' '+(y1+dy/L*s).toFixed(1)+' L'+(x2-dx/L*e).toFixed(1)+' '+(y2-dy/L*e).toFixed(1));
+    p.setAttribute('class','lcsarr'+(cls?' '+cls:''));p.setAttribute('marker-end','url(#'+mk+')');
+    return p;
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const onPath=new Set(s.path.map(p=>p[0]+','+p[1]));
+    const isDep=(i,j)=>s.deps.some(d=>d[0]===i&&d[1]===j);
+    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+      const v=s.vals[i][j],e=cells[i][j];
+      let c='acell lcscell';
+      if(v===null)c+=' empty';
+      else if(i===0||j===0)c+=' lcsbase';
+      if(s.i===i&&s.j===j&&!s.answer)c+=' act';
+      if(isDep(i,j))c+=' ring';
+      if(onPath.has(i+','+j)&&s.vals[i][j]!==null&&(s.dirs[i][j]==='d'))c+=' ok';
+      if(s.answer&&i===n&&j===m)c+=' ok ring';
+      e.className=c;
+      e.innerHTML=(v===null?'':v)+(s.dirs[i][j]?'<span class="lcsdir">'+GL[s.dirs[i][j]]+'</span>':'');
+    }
+    hdrI.forEach((e,i)=>{e.classList.toggle('on',s.cmpI===i&&!s.done);e.classList.toggle('hit',s.hitI.includes(i-1)&&i>0)});
+    hdrJ.forEach((e,j)=>{e.classList.toggle('on',s.cmpJ===j&&!s.done);e.classList.toggle('hit',s.hitJ.includes(j-1)&&j>0)});
+    const g=svg.querySelector('#lcsg');g.innerHTML='';
+    if(s.i!==null&&s.j!==null&&s.deps.length){
+      s.deps.forEach(d=>{const ch=s.chosen&&d[0]===s.chosen[0]&&d[1]===s.chosen[1];g.appendChild(arrow(d[0],d[1],s.i,s.j,ch?'':'off',ch?'lcsA':'lcsO'))});
+    }
+    if(s.path.length>1){
+      for(let t=0;t+1<s.path.length;t++){const [r1,c1]=s.path[t],[r2,c2]=s.path[t+1];g.appendChild(arrow(r1,c1,r2,c2,'tb','lcsG'))}
+    }
+    fEl.textContent=s.formula;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vj').textContent=s.j===null?'–':s.j;
+    const vv=$q('vv'),prev=vv.textContent;
+    vv.textContent=(s.i!==null&&s.j!==null&&s.vals[s.i][s.j]!==null)?s.vals[s.i][s.j]:'–';
+    if(prev!==vv.textContent){vv.classList.add('pop');setTimeout(()=>vv.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'abcde','ace'],
+    [T('Same string','相同字符串'),'abc','abc'],
+    [T('Nothing in common','没有公共字符'),'abc','def'],
+    [T('Order matters','顺序很重要'),'bsbininm','jmjkbkjk'],
+    [T('Longer','更长'),'abcbdab','bdcaba']
+  ];
+  const clean=t=>t.trim().replace(/^["'“”]+|["'“”]+$/g,'');
+  function parse(t){t=clean(t);return /^[a-z]{1,8}$/.test(t)?t:null}
+  function runInputs(){
+    const a=parse($q('ain').value),b=parse($q('bin').value);
+    if(!a||!b){$q('err').textContent=T('Enter 1 to 8 lowercase letters (a–z) in each box.','每个输入框请输入 1 到 8 个小写字母（a–z）。');return false}
+    $q('err').textContent='';setup(a,b);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['ain','bin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('ain').value=p[1];$q('bin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountLcs(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

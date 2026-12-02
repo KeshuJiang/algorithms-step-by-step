@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Increasing Subsequence · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='300';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const LIS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> lengthOfLIS(self, nums):',
+'        <span class="kw">if</span> <span class="nb">len</span>(nums) <= <span class="nb">1</span>:  <span class="cm"># '+T('0 or 1 numbers: nothing to compare','0 或 1 个数：没什么可比较的')+'</span>',
+'            <span class="kw">return</span> <span class="nb">len</span>(nums)',
+'        dp = [<span class="nb">1</span>] * <span class="nb">len</span>(nums)  <span class="cm"># '+T('dp[i]: longest increasing subsequence ENDING at nums[i]','dp[i]：以 nums[i] 结尾的最长递增子序列长度')+'</span>',
+'        result = <span class="nb">1</span>  <span class="cm"># '+T('best length over every ending position','所有结尾位置中的最大长度')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(nums)):  <span class="cm"># '+T('i = 1, 2, …, n − 1','i = 1, 2, …, n − 1')+'</span>',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">0</span>, i):  <span class="cm"># '+T('every number before i','i 前面的每个数')+'</span>',
+'                <span class="kw">if</span> nums[i] > nums[j]:  <span class="cm"># '+T('nums[i] can extend a subsequence ending at nums[j]','nums[i] 能接在以 nums[j] 结尾的子序列后面')+'</span>',
+'                    dp[i] = <span class="nb">max</span>(dp[i], dp[j] + <span class="nb">1</span>)',
+'            result = <span class="nb">max</span>(result, dp[i])  <span class="cm"># '+T('the answer can end anywhere','答案可以在任何位置结尾')+'</span>',
+'        <span class="kw">return</span> result'
+];
+
+const LIS_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 300</div>'+
+'<h1>'+T('Longest increasing subsequence','最长递增子序列')+'</h1>'+
+UI.statement(T('Given an integer array <code>nums</code>, return the length of the longest <b>strictly increasing subsequence</b>. A subsequence keeps the original order but may skip elements: [3,6,2,7] has the subsequence [3,6,7].','给你一个整数数组 <code>nums</code>，返回其中最长<b>严格递增子序列</b>的长度。子序列保持原来的顺序，但可以跳过一些元素：[3,6,2,7] 有子序列 [3,6,7]。'),
+  {input:'nums = [10,9,2,5,3,7,101,18]',output:'4',explain:T('One longest increasing subsequence is [2,3,7,101], so the length is 4.','其中一个最长递增子序列是 [2,3,7,101]，所以长度为 4。')})+
+UI.approach_(T('<b>Dynamic programming, in five steps.</b> <b>1 · Meaning:</b> dp[i] is the length of the longest increasing subsequence that <b>ends at nums[i]</b>. <b>2 · Recurrence:</b> for every j before i with nums[j] &lt; nums[i], nums[i] can be added to the end of the best subsequence ending at nums[j], so dp[i] = max(dp[i], dp[j] + 1). <b>3 · Initialization:</b> every dp[i] starts at 1, because nums[i] alone is an increasing subsequence of length 1. <b>4 · Order:</b> i goes left to right, so every dp[j] with j &lt; i is final before it is read; the inner loop tries every j from 0 to i − 1. <b>5 · Example:</b> for [0,1,0,3,2,3], dp = [1,2,1,3,3,4]. The answer is the <b>largest</b> dp[i], not dp[-1]: the longest subsequence does not have to end at the last number. Two nested loops: O(n²) time, O(n) space.','<b>动态规划，五步走。</b><b>1 · 含义：</b>dp[i] 是<b>以 nums[i] 结尾</b>的最长递增子序列的长度。<b>2 · 递推：</b>对 i 前面每个满足 nums[j] &lt; nums[i] 的 j，nums[i] 都可以接在以 nums[j] 结尾的最长子序列后面，所以 dp[i] = max(dp[i], dp[j] + 1)。<b>3 · 初始化：</b>每个 dp[i] 都从 1 开始，因为 nums[i] 自己就是长度为 1 的递增子序列。<b>4 · 遍历顺序：</b>i 从左到右，这样读取 dp[j]（j &lt; i）时它已经算好；内层循环尝试 0 到 i − 1 的每个 j。<b>5 · 举例：</b>[0,1,0,3,2,3] 得到 dp = [1,2,1,3,3,4]。答案是所有 dp[i] 中<b>最大</b>的那个，而不是 dp[-1]：最长子序列不一定以最后一个数结尾。两层循环：时间 O(n²)，空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = nums[i], the ending number</span><span><b>Ring</b> = nums[j] and dp[j] being read</span><span><b>Green arc</b> = nums[j] &lt; nums[i], a candidate</span><span><b>Gray arc</b> = cannot extend</span><span><b>Faded dp</b> = not computed yet</span><span><b>Green cells</b> = one longest subsequence</span>','<span><b>橙色</b> = nums[i]，结尾的数</span><span><b>圆环</b> = 正在读取的 nums[j] 和 dp[j]</span><span><b>绿色弧线</b> = nums[j] &lt; nums[i]，可以接上</span><span><b>灰色弧线</b> = 接不上</span><span><b>淡色 dp</b> = 还没算</span><span><b>绿色格子</b> = 一个最长子序列</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>j</small><strong id="vj">–</strong></div><div><small>dp[i]</small><strong id="vdp">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:380px" value="10, 9, 2, 5, 3, 7, 101, 18"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   dp = the dp list (null before line 4); arcs = comparisons made for the current i,
+   each {j, cand}; cmp = the pair being compared now; dep = {j, i} when dp[i] reads dp[j];
+   fx = the formula shown on the stage; trace = one longest subsequence (indices) at the end. */
+function buildLisSteps(nums){
+  const n=nums.length;
+  const f=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={i:null,j:null,dp:null,result:null,arcs:[],cmp:null,dep:null,fx:'',trace:null,best:null,done:false,line:1,tag:'',msg:''};
+  const push=x=>{st={...st,...x};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Find the longest subsequence of these <b>'+n+'</b> number'+(n>1?'s':'')+' that is <b>strictly increasing</b>. A subsequence keeps the order but may skip numbers, and equal numbers do not count as increasing.','在这 <b>'+n+'</b> 个数中找出最长的<b>严格递增</b>子序列。子序列保持顺序但可以跳过数字；相等的数不算递增。')});
+  if(n<=1){
+    push({line:2,tag:T('Check','检查'),msg:T('<b>len(nums)</b> = '+n+' ≤ 1. '+(n?'A single number is already an increasing subsequence.':'There are no numbers.'),'<b>len(nums)</b> = '+n+' ≤ 1。'+(n?'一个数本身就是递增子序列。':'没有任何数。'))});
+    push({line:3,tag:T('Done','完成'),result:n,trace:n?[0]:[],best:n?0:null,done:true,msg:T('Return <b>'+n+'</b>.','返回 <b>'+n+'</b>。')});
+    return out;
+  }
+  push({line:2,tag:T('Check','检查'),msg:T('<b>len(nums)</b> = '+n+' > 1, so fill in the dp list.','<b>len(nums)</b> = '+n+' > 1，开始填 dp 列表。')});
+  const dp=Array(n).fill(1);
+  push({line:4,tag:T('Initialize','初始化'),dp:dp.slice(),msg:T('<b>[1] * len(nums)</b> repeats the list [1] '+n+' times: dp = ['+dp.join(', ')+']. dp[i] means "the longest increasing subsequence that <b>ends at nums[i]</b>". It starts at 1 because nums[i] on its own is such a subsequence.','<b>[1] * len(nums)</b> 把列表 [1] 重复 '+n+' 次：dp = ['+dp.join(', ')+']。dp[i] 的含义是"以 <b>nums[i] 结尾</b>的最长递增子序列的长度"。它从 1 开始，因为 nums[i] 自己就是这样的子序列。')});
+  let result=1;
+  push({line:5,tag:T('Initialize','初始化'),result,msg:T('<b>result</b> = 1 is the best length found so far: any single number counts.','<b>result</b> = 1 是目前找到的最大长度：任何一个数单独都算。')});
+  let firstPair=true,firstMax=true;
+  for(let i=1;i<n;i++){
+    push({line:6,tag:T('Next i','下一个 i'),i,j:null,arcs:[],cmp:null,dep:null,fx:'',msg:T((i===1?'<b>range(1, len(nums))</b> gives i = 1, 2, …, '+(n-1)+'. dp[0] stays 1, because nothing comes before nums[0]. ':'')+'i = <b>'+i+'</b>: what is the longest increasing subsequence that ends at nums['+i+'] = <b>'+f(nums[i])+'</b>?',(i===1?'<b>range(1, len(nums))</b> 依次给出 i = 1, 2, …, '+(n-1)+'。dp[0] 保持 1，因为 nums[0] 前面没有数。':'')+'i = <b>'+i+'</b>：以 nums['+i+'] = <b>'+f(nums[i])+'</b> 结尾的最长递增子序列有多长？')});
+    const arcs=[];
+    for(let j=0;j<i;j++){
+      const cand=nums[i]>nums[j];
+      arcs.push({j,cand});
+      const pre=firstPair?T('<b>range(0, i)</b> gives j = 0, …, '+(i-1)+': every number before i. ','<b>range(0, i)</b> 依次给出 j = 0, …, '+(i-1)+'：i 前面的每个数。'):'';
+      firstPair=false;
+      const q=T('j = '+j+'. Is nums['+i+'] '+f(nums[i])+' > nums['+j+'] '+f(nums[j])+'? ','j = '+j+'。nums['+i+'] '+f(nums[i])+' > nums['+j+'] '+f(nums[j])+' 吗？');
+      push({line:8,tag:T('Compare','比较'),j,arcs:arcs.slice(),cmp:{j,i,cand},dep:null,
+        fx:'nums['+i+'] '+f(nums[i])+(cand?' > ':' ≤ ')+'nums['+j+'] '+f(nums[j]),
+        msg:pre+q+(cand?T('<b>Yes.</b> So nums['+i+'] can go at the end of any increasing subsequence that ends at nums['+j+'], which is dp['+j+'] = '+dp[j]+' long.','<b>是。</b>所以 nums['+i+'] 可以接在任何以 nums['+j+'] 结尾的递增子序列后面，那样的子序列最长是 dp['+j+'] = '+dp[j]+'。'):T('<b>No.</b> '+(nums[i]===nums[j]?'Equal numbers are not strictly increasing':'nums['+i+'] is smaller')+', so it cannot extend a subsequence that ends at nums['+j+']. Skip.','<b>否。</b>'+(nums[i]===nums[j]?'相等的数不算严格递增':'nums['+i+'] 更小')+'，不能接在以 nums['+j+'] 结尾的子序列后面。跳过。'))});
+      if(cand){
+        const old=dp[i],c=dp[j]+1;dp[i]=Math.max(old,c);
+        const fx='dp['+i+'] = max(dp['+i+'], dp['+j+'] + 1) = max('+old+', '+dp[j]+' + 1) = '+dp[i];
+        const pre2=firstMax?T('<b>max(a, b)</b> returns the larger of the two. ','<b>max(a, b)</b> 返回两者中较大的那个。'):'';
+        firstMax=false;
+        push({line:9,tag:T('Update','更新'),dp:dp.slice(),dep:{j,i},fx,msg:pre2+fx+'. '+(dp[i]>old?T('Longer: take the best subsequence ending at nums['+j+'] and add '+f(nums[i])+'.','更长：取以 nums['+j+'] 结尾的最长子序列，再接上 '+f(nums[i])+'。'):T('No improvement: dp['+i+'] is already '+old+'.','没有变长：dp['+i+'] 已经是 '+old+'。'))});
+      }
+    }
+    const oldR=result;result=Math.max(result,dp[i]);
+    push({line:10,tag:T('Best so far','目前最长'),j:null,cmp:null,dep:null,result,fx:'result = max(result, dp['+i+']) = max('+oldR+', '+dp[i]+') = '+result,
+      msg:T('dp['+i+'] = <b>'+dp[i]+'</b> is final. result = max('+oldR+', '+dp[i]+') = <b>'+result+'</b>.'+(i===1?' We compare after every i because the longest subsequence can end at any position, not only the last one.':''),'dp['+i+'] = <b>'+dp[i]+'</b> 已经确定。result = max('+oldR+', '+dp[i]+') = <b>'+result+'</b>。'+(i===1?'每算完一个 i 都要比较，因为最长子序列可以在任何位置结尾，不一定是最后一个。':''))});
+  }
+  /* walk back from the first position where dp reaches result */
+  let k=dp.indexOf(result);const trace=[k];
+  while(dp[k]>1){
+    let p=-1;for(let j=k-1;j>=0;j--)if(nums[j]<nums[k]&&dp[j]===dp[k]-1){p=j;break}
+    trace.unshift(p);k=p;
+  }
+  const best=trace[trace.length-1];
+  const sub='['+trace.map(t=>f(nums[t])).join(', ')+']';
+  const note=dp[n-1]<result?T(' Note that dp[-1] = '+dp[n-1]+' is smaller: the longest subsequence ends at nums['+best+'], which is why we return the max, not dp[-1].',' 注意 dp[-1] = '+dp[n-1]+' 更小：最长子序列在 nums['+best+'] 结尾，所以要返回最大值而不是 dp[-1]。'):'';
+  push({line:11,tag:T('Done','完成'),i:null,j:null,arcs:[],cmp:null,dep:null,fx:'',trace,best,done:true,
+    msg:T('Return <b>'+result+'</b>. One longest increasing subsequence is <b>'+sub+'</b> (walk back from dp['+best+'] = '+result+' through smaller numbers whose dp is one less).'+note,'返回 <b>'+result+'</b>。其中一个最长递增子序列是 <b>'+sub+'</b>（从 dp['+best+'] = '+result+' 往回找：数更小、dp 少 1 的位置）。'+note)});
+  return out;
+}
+
+function mountLis(root){
+  const LEFT=90,W=56,NY=112,DY=NY+80,PY=DY+88,FY=PY+58,SH=FY+34;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=LIS_TEMPLATE;
+  $q('code').innerHTML=LIS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],numEls=[],dpEls=[],svg,pI,pJ,fxEl,resEl,SW=0;
+  const cx=j=>LEFT+j*W+28;
+  const f=v=>v<0?'−'+(-v):''+v;
+
+  function setup(a){
+    stop();
+    nums=a;steps=buildLisSteps(a);cur=0;
+    const n=a.length;
+    SW=LEFT+(Math.max(n,5)+2)*W+20;
+    let h='<div class="rowlabel" style="top:'+(NY+6)+'px"><b>nums</b></div>';
+    h+='<div class="rowlabel" style="top:'+(DY+6)+'px"><b>dp</b>'+T('ends here','以此结尾')+'</div>';
+    a.forEach((v,j)=>{h+='<span class="aidx" style="left:'+(LEFT+j*W+4)+'px;top:'+(NY+56)+'px">['+j+']</span>'});
+    stage.innerHTML=h;
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lisvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs>'+[['cand','#86a672'],['no','#bfae9b'],['dep','#d9825a']].map(m=>'<marker id="li-m-'+m[0]+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+m[1]+'"/></marker>').join('')+'</defs><g class="liarcs"></g>';
+    stage.appendChild(svg);
+    numEls=a.map((v,j)=>{const d=document.createElement('div');d.className='acell';d.textContent=f(v);d.style.transform='translate('+(LEFT+j*W+4)+'px,'+NY+'px)';stage.appendChild(d);return d});
+    dpEls=a.map((v,j)=>{const d=document.createElement('div');d.className='acell empty';d.style.transform='translate('+(LEFT+j*W+4)+'px,'+DY+'px)';stage.appendChild(d);return d});
+    resEl=document.createElement('div');resEl.className='lires';resEl.style.left=(LEFT+n*W+16)+'px';resEl.style.top=(DY+12)+'px';stage.appendChild(resEl);
+    pI=document.createElement('div');pI.className='ptr up';pI.innerHTML='<span></span>';stage.appendChild(pI);
+    pJ=document.createElement('div');pJ.className='ptr up lij';pJ.innerHTML='<span></span>';stage.appendChild(pJ);
+    fxEl=document.createElement('div');fxEl.className='lifx';fxEl.style.left=LEFT+'px';fxEl.style.top=FY+'px';stage.appendChild(fxEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function arcPath(j,i){
+    const x1=cx(j),x2=cx(i),y=NY-4,hh=Math.min(96,22+12*(i-j));
+    return {d:'M'+x1+' '+y+' C'+x1+' '+(y-hh)+' '+x2+' '+(y-hh)+' '+(x2-2)+' '+(y-2),top:y-hh*0.75};
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    numEls.forEach((d,j)=>{
+      let c='acell';
+      if(s.trace&&s.trace.includes(j))c+=' ok';
+      else if(s.i===j)c+=' act';
+      if(s.cmp&&s.cmp.j===j)c+=' ring';
+      d.className=c;
+    });
+    dpEls.forEach((d,j)=>{
+      if(!s.dp){d.className='acell empty';d.textContent='';return}
+      d.textContent=s.dp[j];
+      let c='acell';
+      if(s.trace&&s.trace.includes(j))c+=' ok';
+      else if(s.i!==null&&j===s.i)c+=' win';
+      else if(s.i!==null&&j>s.i)c+=' dim';
+      if((s.cmp&&s.cmp.j===j)||(s.i===j&&s.i!==null)||(s.done&&s.best===j))c+=' ring';
+      d.className=c;
+    });
+    let g='';
+    s.arcs.forEach(a=>{
+      const p=arcPath(a.j,s.i),isCur=s.cmp&&s.cmp.j===a.j;
+      g+='<path class="liarc '+(a.cand?'cand':'no')+(isCur?' cur':'')+'" d="'+p.d+'" marker-end="url(#li-m-'+(a.cand?'cand':'no')+')"/>';
+      if(isCur&&a.cand&&s.dp)g+='<text class="liat" x="'+((cx(a.j)+cx(s.i))/2)+'" y="'+(p.top-4)+'">dp['+a.j+'] + 1 = '+(s.dp[a.j]+1)+'</text>';
+    });
+    if(s.dep){
+      const x1=cx(s.dep.j),x2=cx(s.dep.i),y=DY+52,dd=Math.min(30,14+4*(s.dep.i-s.dep.j));
+      g+='<path class="lidep" d="M'+x1+' '+y+' C'+x1+' '+(y+dd)+' '+x2+' '+(y+dd)+' '+(x2-2)+' '+(y+2)+'" marker-end="url(#li-m-dep)"/>';
+    }
+    svg.querySelector('.liarcs').innerHTML=g;
+    resEl.style.opacity=s.result===null?0:1;resEl.textContent='result = '+(s.result===null?'':s.result);
+    if(s.i===null){pI.style.opacity=0}else{pI.style.opacity=1;pI.firstChild.textContent='i = '+s.i;pI.style.transform='translate('+(cx(s.i)-42)+'px,'+PY+'px)'}
+    if(s.j===null){pJ.style.opacity=0}else{pJ.style.opacity=1;pJ.firstChild.textContent='j = '+s.j;pJ.style.transform='translate('+(cx(s.j)-42)+'px,'+(PY+28)+'px)'}
+    fxEl.textContent=s.fx;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vj').textContent=s.j===null?'–':s.j;
+    const vd=$q('vdp');const prev=vd.textContent;
+    vd.textContent=(s.i===null||!s.dp)?'–':s.dp[s.i];
+    if(prev!==vd.textContent){vd.classList.add('pop');setTimeout(()=>vd.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[10,9,2,5,3,7,101,18]],
+    [T('With dips','有起伏'),[0,1,0,3,2,3]],
+    [T('All equal','全部相等'),[7,7,7,7]],
+    [T('Ends early','提前结束'),[4,5,6,1,2]],
+    [T('Single number','只有一个数'),[5]]
+  ];
+  function parseNums(t){
+    t=t.trim().replace(/[−–]/g,'-').replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=10&&a.every(x=>x>=-99&&x<=199)?a:null;
+  }
+  function runInputs(){
+    const a=parseNums($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 10 whole numbers from −99 to 199, separated by commas.','请输入 1 到 10 个 −99 到 199 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountLis(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

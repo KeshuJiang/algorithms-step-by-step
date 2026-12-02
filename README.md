@@ -74,6 +74,14 @@ python3 -m http.server 8000
 | 55 | Jump Game | Greedy | `problems/55-jump-game.html` |
 | 45 | Jump Game II | Greedy | `problems/45-jump-game-ii.html` |
 | 435 | Non-overlapping Intervals | Greedy | `problems/435-non-overlapping-intervals.html` |
+| 509 | Fibonacci Number | Dynamic Programming | `problems/509-fibonacci-number.html` |
+| 70 | Climbing Stairs | Dynamic Programming | `problems/70-climbing-stairs.html` |
+| 746 | Min Cost Climbing Stairs | Dynamic Programming | `problems/746-min-cost-climbing-stairs.html` |
+| 62 | Unique Paths | Dynamic Programming | `problems/62-unique-paths.html` |
+| 416 | Partition Equal Subset Sum | Dynamic Programming | `problems/416-partition-equal-subset-sum.html` |
+| 322 | Coin Change | Dynamic Programming | `problems/322-coin-change.html` |
+| 300 | Longest Increasing Subsequence | Dynamic Programming | `problems/300-longest-increasing-subsequence.html` |
+| 1143 | Longest Common Subsequence | Dynamic Programming | `problems/1143-longest-common-subsequence.html` |
 | 200 | Number of Islands | Graph Theory | `problems/200-number-of-islands.html` |
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.

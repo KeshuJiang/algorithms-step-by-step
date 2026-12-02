@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fibonacci Number · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='509';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="nb">'+s+'</span>',C=s=>'  <span class="cm"># '+s+'</span>';
+/* Two code listings, one per mode. Line indexes are referenced by the step generator. */
+const FIB_CODE={
+ dp:[
+  K('class')+' Solution:',
+  '    '+K('def')+' fib(self, n):',
+  '        '+K('if')+' n == '+N('0')+':',
+  '            '+K('return')+' '+N('0')+C(T('without this, dp[1] below would not exist','没有这一句，下面的 dp[1] 就不存在')),
+  '        dp = ['+N('0')+'] * (n + '+N('1')+')'+C(T('dp[i] = the i-th Fibonacci number','dp[i] = 第 i 个斐波那契数')),
+  '        dp['+N('0')+'] = '+N('0'),
+  '        dp['+N('1')+'] = '+N('1'),
+  '        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('2')+', n + '+N('1')+'):'+C(T('i = 2, 3, …, n','i = 2, 3, …, n')),
+  '            dp[i] = dp[i - '+N('1')+'] + dp[i - '+N('2')+']'+C(T('the two numbers before it','它前面的两个数')),
+  '        '+K('return')+' dp[n]'
+ ],
+ vars:[
+  K('class')+' Solution:',
+  '    '+K('def')+' fib(self, n):',
+  '        '+K('if')+' n == '+N('0')+':',
+  '            '+K('return')+' '+N('0'),
+  '        a, b = '+N('0')+', '+N('1')+C(T('a = F(i − 2), b = F(i − 1)','a = F(i − 2)，b = F(i − 1)')),
+  '        '+K('for')+' _ '+K('in')+' '+N('range')+'('+N('2')+', n + '+N('1')+'):'+C(T('_ = a counter we never read','_ = 用不到的计数变量')),
+  '            a, b = b, a + b'+C(T('right side first, then both at once','先算右边，再同时赋值')),
+  '        '+K('return')+' b'
+ ]
+};
+
+const FIB_TEMPLATE=
+'<div class="eyebrow">'+T('Dynamic Programming','动态规划')+' · LeetCode 509</div>'+
+'<h1>'+T('Fibonacci number','斐波那契数')+'</h1>'+
+UI.statement(T('The Fibonacci numbers <code>F(n)</code> start with <code>F(0) = 0</code> and <code>F(1) = 1</code>, and every later number is the sum of the two before it: <code>F(n) = F(n − 1) + F(n − 2)</code> for <code>n &gt; 1</code>. Given <code>n</code>, return <code>F(n)</code>.','斐波那契数 <code>F(n)</code> 从 <code>F(0) = 0</code>、<code>F(1) = 1</code> 开始，之后的每个数都是它前面两个数之和：当 <code>n &gt; 1</code> 时，<code>F(n) = F(n − 1) + F(n − 2)</code>。给定 <code>n</code>，返回 <code>F(n)</code>。'),
+  {input:'n = 4',output:'3',explain:T('F(4) = F(3) + F(2) = 2 + 1 = 3.','F(4) = F(3) + F(2) = 2 + 1 = 3。')})+
+UI.approach_(T('<b>Dynamic programming.</b> Every number is built from the two before it, so compute them in order and keep the results. <b>1) Meaning:</b> dp[i] is the i-th Fibonacci number F(i). <b>2) Recurrence:</b> dp[i] = dp[i − 1] + dp[i − 2]. <b>3) Initialization:</b> dp[0] = 0 and dp[1] = 1. <b>4) Order:</b> i goes from 2 up to n, so both cells dp[i] reads are already filled. <b>5) Example:</b> for n = 5 the table is 0, 1, 1, 2, 3, 5. That is O(n) time and O(n) space. Each step only reads the last two values, so two variables are enough (switch to <b>Two variables</b> above): O(1) space. By contrast, the plain recursion fib(n − 1) + fib(n − 2) recomputes the same values again and again and takes about O(2ⁿ) time; <a href="b-recursion-complexity.html">Complexity of recursion</a> shows how to count the calls in such a recursion tree.','<b>动态规划。</b>每个数都由它前面的两个数得到，所以按顺序计算并把结果存下来。<b>1) 含义：</b>dp[i] 是第 i 个斐波那契数 F(i)。<b>2) 递推公式：</b>dp[i] = dp[i − 1] + dp[i − 2]。<b>3) 初始化：</b>dp[0] = 0，dp[1] = 1。<b>4) 遍历顺序：</b>i 从 2 增加到 n，这样 dp[i] 要读的两个格子都已经算好。<b>5) 举例：</b>n = 5 时表格是 0, 1, 1, 2, 3, 5。时间 O(n)，空间 O(n)。每一步只读最后两个值，所以两个变量就够了（在上方切换到<b>两个变量</b>）：空间 O(1)。相比之下，直接递归 fib(n − 1) + fib(n − 2) 会一遍遍重复计算同样的值，大约需要 O(2ⁿ) 时间；<a href="b-recursion-complexity.html">递归算法的复杂度</a>演示了如何数出这种递归树里的调用次数。'))+
+'<div class="legend">'+T('<span><b>Dashed</b> = not computed yet</span><span><b>Orange</b> = the number being written</span><span><b>Ring + arrows</b> = the two numbers it reads</span><span><b>Gray</b> = no longer stored (two-variable version)</span><span><b>Green</b> = the answer</span>','<span><b>虚线</b> = 还没算出</span><span><b>橙色</b> = 正在写入的数</span><span><b>圆环 + 箭头</b> = 它读取的两个数</span><span><b>灰色</b> = 不再保存（两个变量版本）</span><span><b>绿色</b> = 答案</span>')+'</div>'+
+'<div class="presets fbmodes" id="modes"></div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="l0">i</small><strong id="v0">–</strong></div><div><small id="l1">dp[i-1]</small><strong id="v1">–</strong></div><div><small id="l2">dp[i]</small><strong id="v2">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:120px" value="4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GEN-START — pure step generator (no DOM), so it is easy to test.
+   mode 'dp' follows the dp-array code, mode 'vars' the two-variable code.
+   val[j] / fill[j] describe slot j (F(j)); deps are the slots being read; act is the slot being written. */
+function buildFibSteps(n,mode){
+  const out=[],L=n+1;
+  const DP=mode==='dp';
+  const lab=DP?['i','dp[i-1]','dp[i]']:['i','a','b'];
+  let st={line:1,tag:'',msg:'',vis:false,val:Array(L).fill(null),fill:Array(L).fill(false),act:null,deps:null,ans:null,i:null,aIdx:null,bIdx:null,gone:-1,eq:'',sv:['–','–','–'],lab,done:false,result:null};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const F=[0,1];for(let k=2;k<=Math.max(n,1);k++)F[k]=F[k-1]+F[k-2];
+  push({line:1,tag:T('The problem','题目'),msg:T('Compute <b>F('+n+')</b>. Each Fibonacci number is the sum of the two before it, starting from F(0) = 0 and F(1) = 1. '+(DP?'This version stores every number in a list <b>dp</b>.':'This version keeps only the last two numbers, in <b>a</b> and <b>b</b>.'),'计算 <b>F('+n+')</b>。每个斐波那契数都是它前面两个数之和，从 F(0) = 0、F(1) = 1 开始。'+(DP?'这个版本把每个数都存进列表 <b>dp</b>。':'这个版本只保留最后两个数，放在 <b>a</b> 和 <b>b</b> 里。'))});
+  if(n===0){
+    push({line:2,tag:T('Check','检查'),msg:T('Is n == 0? <b>Yes.</b>'+(DP?' This case must be handled first: dp would be [0] * 1 = [0], a list with only one slot, so dp[1] = 1 would fail with an IndexError.':' F(0) is 0 by definition.'),'n == 0 吗？<b>是。</b>'+(DP?'这种情况必须先处理：dp 会是 [0] * 1 = [0]，只有一个格子，dp[1] = 1 会报 IndexError（下标越界）。':'按定义 F(0) 就是 0。'))});
+    const v=Array(1).fill(0),f=[true];
+    push({line:3,tag:T('Done','完成'),vis:true,val:v,fill:f,ans:0,done:true,result:0,sv:['–','–','–'],msg:T('Return <b>0</b>: F(0) = 0.','返回 <b>0</b>：F(0) = 0。')});
+    return out;
+  }
+  push({line:2,tag:T('Check','检查'),msg:T('Is n == 0? <b>No</b> (n = '+n+'), so go on.','n == 0 吗？<b>否</b>（n = '+n+'），继续。')});
+  if(DP){
+    const shown=L<=6?'['+Array(L).fill('0').join(', ')+']':'['+Array(5).fill('0').join(', ')+', …]';
+    push({line:4,tag:T('Table','建表'),vis:true,val:Array(L).fill(0),msg:T('<b>[0] * (n + 1)</b> repeats the one-item list [0] n + 1 = '+L+' times: '+shown+'. We need n + 1 slots so that index n exists, because indexes run 0 … n. dp[i] will hold F(i).','<b>[0] * (n + 1)</b> 把只有一项的列表 [0] 重复 n + 1 = '+L+' 次：'+shown+'。需要 n + 1 个格子，下标 n 才存在，因为下标从 0 到 n。dp[i] 将存放 F(i)。')});
+    let v=st.val.slice(),f=st.fill.slice();f[0]=true;
+    push({line:5,tag:T('Initialize','初始化'),val:v,fill:f,act:0,sv:['–','–','0'],msg:T('<b>dp[0] = 0</b>: F(0) = 0.','<b>dp[0] = 0</b>：F(0) = 0。')});
+    v=st.val.slice();f=st.fill.slice();v[1]=1;f[1]=true;
+    push({line:6,tag:T('Initialize','初始化'),val:v,fill:f,act:1,sv:['–','0','1'],msg:T('<b>dp[1] = 1</b>: F(1) = 1. These two starting values are all the recurrence needs.','<b>dp[1] = 1</b>：F(1) = 1。递推只需要这两个起始值。')});
+    if(n===1){
+      push({line:7,tag:T('Loop','循环'),act:null,msg:T('<b>range(2, n + 1)</b> = range(2, 2) is empty (it would stop before 2), so the loop body never runs.','<b>range(2, n + 1)</b> = range(2, 2) 是空的（它在 2 之前就停了），所以循环体一次都不执行。')});
+    }
+    for(let i=2;i<=n;i++){
+      push({line:7,tag:T('Loop','循环'),i,act:null,deps:null,eq:'',sv:[''+i,''+F[i-1],'0'],msg:i===2?T('<b>range(2, n + 1)</b> gives 2, 3, …, '+n+': it stops <i>before</i> n + 1 = '+L+', so n is the last value. We start at 2 because dp[0] and dp[1] are already set. Now i = <b>2</b>.','<b>range(2, n + 1)</b> 依次给出 2, 3, …, '+n+'：它在 n + 1 = '+L+' <i>之前</i>停止，所以最后一个值是 n。从 2 开始是因为 dp[0] 和 dp[1] 已经设好。现在 i = <b>2</b>。'):T('Next, i = <b>'+i+'</b>.','下一个，i = <b>'+i+'</b>。')});
+      const v2=st.val.slice(),f2=st.fill.slice();v2[i]=F[i];f2[i]=true;
+      const eq='dp['+i+'] = dp['+(i-1)+'] + dp['+(i-2)+'] = '+F[i-1]+' + '+F[i-2]+' = <b>'+F[i]+'</b>';
+      push({line:8,tag:T('Fill','填表'),val:v2,fill:f2,act:i,deps:[i-1,i-2],eq,sv:[''+i,''+F[i-1],''+F[i]],msg:T(eq+'. Both cells it reads were filled earlier, which is why i must go from small to large.',eq+'。它读取的两个格子都已经算好，这就是 i 必须从小到大遍历的原因。')});
+    }
+    push({line:9,tag:T('Done','完成'),i:null,act:null,deps:null,eq:'',ans:n,done:true,result:F[n],sv:['–',n>=1?''+F[n-1]:'–',''+F[n]],msg:T('Return <b>dp['+n+'] = '+F[n]+'</b>. The list held all '+L+' numbers: O(n) space.','返回 <b>dp['+n+'] = '+F[n]+'</b>。列表存下了全部 '+L+' 个数：空间 O(n)。')});
+    return out;
+  }
+  /* two variables */
+  let v=Array(L).fill(null),f=Array(L).fill(false);v[0]=0;v[1]=1;f[0]=f[1]=true;
+  push({line:4,tag:T('Setup','初始化'),vis:true,val:v,fill:f,aIdx:0,bIdx:1,sv:['–','0','1'],msg:T('<b>a, b = 0, 1</b> sets two variables in one line: a = 0 and b = 1. a holds F(i − 2) and b holds F(i − 1), the only two numbers the next one needs. The dashed slots are just for drawing: this version never stores them.','<b>a, b = 0, 1</b> 一行同时设置两个变量：a = 0，b = 1。a 存 F(i − 2)，b 存 F(i − 1)，算下一个数只需要这两个。虚线格子只是为了画图：这个版本并不会把它们存下来。')});
+  if(n===1){
+    push({line:5,tag:T('Loop','循环'),msg:T('<b>range(2, n + 1)</b> = range(2, 2) is empty, so the loop body never runs.','<b>range(2, n + 1)</b> = range(2, 2) 是空的，所以循环体一次都不执行。')});
+  }
+  let a=0,b=1;
+  for(let i=2;i<=n;i++){
+    push({line:5,tag:T('Loop','循环'),i,deps:null,act:null,eq:'',sv:[''+i,''+a,''+b],msg:i===2?T('<b>range(2, n + 1)</b> gives 2, 3, …, '+n+', so the body runs n − 1 = '+(n-1)+' time'+(n-1>1?'s':'')+'. The loop variable is named <b>_</b> because we never read it: it only counts. We still label the turns i = 2, 3, … here. Now i = <b>2</b>.','<b>range(2, n + 1)</b> 依次给出 2, 3, …, '+n+'，所以循环体执行 n − 1 = '+(n-1)+' 次。循环变量叫 <b>_</b>，因为我们从不读取它：它只用来计数。这里仍把每一轮标成 i = 2, 3, …。现在 i = <b>2</b>。'):T('Next turn, i = <b>'+i+'</b>.','下一轮，i = <b>'+i+'</b>。')});
+    const na=b,nb=a+b;
+    const v2=st.val.slice(),f2=st.fill.slice();v2[i]=nb;f2[i]=true;
+    const eq='(b, a + b) = ('+b+', '+a+' + '+b+') = ('+na+', '+nb+') → a = '+na+', b = <b>'+nb+'</b>';
+    const msg=i===2?T('<b>a, b = b, a + b</b>: Python first evaluates the whole right side, (b, a + b) = (1, 0 + 1) = (1, 1), and only then assigns a = 1 and b = 1 at the same time. Writing it as two lines, a = b and then b = a + b, would be wrong: by the second line a would already be 1, giving b = 2. Now b = F(2) = <b>1</b>.','<b>a, b = b, a + b</b>：Python 先把右边整体算出来，(b, a + b) = (1, 0 + 1) = (1, 1)，然后才同时赋值 a = 1、b = 1。如果拆成两行先写 a = b 再写 b = a + b 就错了：到第二行时 a 已经变成 1，会得到 b = 2。现在 b = F(2) = <b>1</b>。'):T(eq+'. Now a = F('+(i-1)+') and b = F('+i+'). F('+(i-2)+') = '+a+' is no longer stored anywhere.',eq+'。现在 a = F('+(i-1)+')，b = F('+i+')。F('+(i-2)+') = '+a+' 已经不再保存。');
+    a=na;b=nb;
+    push({line:6,tag:T('Shift','滑动'),val:v2,fill:f2,act:i,deps:[i-1,i-2],aIdx:i-1,bIdx:i,gone:i-2,eq,sv:[''+i,''+a,''+b],msg});
+  }
+  push({line:7,tag:T('Done','完成'),i:null,act:null,deps:null,eq:'',ans:n,done:true,result:b,sv:['–',''+a,''+b],msg:T('Return <b>b = '+b+'</b> = F('+n+'). Only two numbers were ever kept: O(1) space, same O(n) time.','返回 <b>b = '+b+'</b> = F('+n+')。始终只保存了两个数：空间 O(1)，时间仍是 O(n)。')});
+  return out;
+}
+/* GEN-END */
+
+function mountFib(root){
+  const LEFT=90,W=54,CY=100,SH=CY+176;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=FIB_TEMPLATE;
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,n=4,mode='dp',cells=[],svg,arcs=[],eqEl,pI,pA,pB,lab,SW=0;
+  const cx=j=>LEFT+j*W+W/2;
+
+  function setCode(){$q('code').innerHTML=FIB_CODE[mode].map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('')}
+
+  function setup(){
+    stop();
+    steps=buildFibSteps(n,mode);cur=0;setCode();
+    const L=n+1;
+    SW=LEFT+Math.max(L,5)*W+24;
+    stage.innerHTML='';
+    lab=document.createElement('div');lab.className='rowlabel';lab.style.top=(CY+4)+'px';
+    lab.innerHTML=mode==='dp'?T('<b>dp</b>dp[i] = F(i)','<b>dp</b>dp[i] = F(i)'):T('<b>F(i)</b>the sequence','<b>F(i)</b>数列');
+    stage.appendChild(lab);
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs><marker id="fbhd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fbhead" d="M0 0L10 5L0 10z"/></marker></defs>';
+    arcs=[0,1].map(()=>{const p=document.createElementNS(NS,'path');p.setAttribute('class','fbarc');p.setAttribute('marker-end','url(#fbhd)');p.style.opacity=0;svg.appendChild(p);return p});
+    stage.appendChild(svg);
+    cells=[];
+    for(let j=0;j<L;j++){
+      const d=document.createElement('div');d.className='acell';d.style.transform='translate('+(cx(j)-24)+'px,'+CY+'px)';stage.appendChild(d);
+      const ix=document.createElement('div');ix.className='aidx';ix.textContent=mode==='dp'?'['+j+']':'F('+j+')';ix.style.transform='translate('+(cx(j)-24)+'px,'+(CY+54)+'px)';stage.appendChild(ix);
+      cells.push({d,ix});
+    }
+    eqEl=document.createElement('div');eqEl.className='fbeq';eqEl.style.top=(mode==='dp'?CY+112:CY+140)+'px';eqEl.style.left=LEFT+'px';stage.appendChild(eqEl);
+    pI=document.createElement('div');pI.className='ptr up';pI.innerHTML='<span></span>';stage.appendChild(pI);
+    pA=document.createElement('div');pA.className='ptr up';pA.innerHTML='<span></span>';stage.appendChild(pA);
+    pB=document.createElement('div');pB.className='ptr up fbb';pB.innerHTML='<span></span>';stage.appendChild(pB);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    cells.forEach(({d,ix},j)=>{
+      const show=s.vis||j===s.ans;
+      d.style.opacity=show?1:0;ix.style.opacity=show?1:0;
+      const v=s.val[j];
+      d.textContent=v===null?'?':v;
+      let cls='acell';
+      if(!s.fill[j])cls+=' fbz';
+      else if(s.ans===j)cls+=' ok ring';
+      else if(s.act===j)cls+=' act';
+      if(s.deps&&s.deps.includes(j))cls+=' ring';
+      if(mode==='vars'&&s.fill[j]&&j<s.gone+1&&s.ans!==j&&!(s.deps&&s.deps.includes(j)))cls+=' fbgone';
+      if(String(v).length>=4)cls+=' fbsm';
+      d.className=cls;
+    });
+    arcs.forEach((p,q)=>{
+      if(!s.deps){p.style.opacity=0;return}
+      const from=s.deps[q],to=s.act,x1=cx(from),x2=cx(to)-(q===0?6:2),y=CY-3,h=to-from===1?20:40;
+      p.setAttribute('d','M'+x1+' '+y+' C'+x1+' '+(y-h)+' '+x2+' '+(y-h)+' '+x2+' '+(y-1));
+      p.style.opacity=1;
+    });
+    eqEl.innerHTML=s.eq;eqEl.style.opacity=s.eq?1:0;
+    if(mode==='dp'&&s.i!==null){pI.style.opacity=1;pI.firstChild.textContent='i = '+s.i;pI.style.transform='translate('+(cx(s.i)-42)+'px,'+(CY+76)+'px)'}else pI.style.opacity=0;
+    if(mode==='vars'&&s.aIdx!==null&&!s.done){
+      pA.style.opacity=1;pA.firstChild.textContent='a = '+s.val[s.aIdx];pA.style.transform='translate('+(cx(s.aIdx)-42)+'px,'+(CY+76)+'px)';
+      pB.style.opacity=1;pB.firstChild.textContent='b = '+s.val[s.bIdx];pB.style.transform='translate('+(cx(s.bIdx)-42)+'px,'+(CY+104)+'px)';
+    }else{pA.style.opacity=0;pB.style.opacity=0}
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    for(let q=0;q<3;q++){
+      $q('l'+q).textContent=s.lab[q];
+      const el=$q('v'+q),prev=el.textContent;el.textContent=s.sv[q];
+      if(q===2&&prev!==el.textContent){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),500)}
+    }
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  /* mode switch */
+  const modes=$q('modes');
+  modes.innerHTML='<span class="fblab">'+T('Version','版本')+'</span>';
+  [['dp',T('dp array · O(n) space','dp 数组 · 空间 O(n)')],['vars',T('Two variables · O(1) space','两个变量 · 空间 O(1)')]].forEach(([m,label])=>{
+    const b=document.createElement('button');b.textContent=label;b.dataset.mode=m;if(m===mode)b.classList.add('sel');
+    b.onclick=()=>{mode=m;modes.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));setup()};
+    modes.appendChild(b);
+  });
+
+  const PRESETS=[[T('n = 4','n = 4'),4],[T('n = 2','n = 2'),2],[T('n = 10','n = 10'),10],[T('n = 0','n = 0'),0]];
+  function parse(t){
+    t=t.trim().replace(/^n\s*=\s*/i,'');
+    if(!/^\d+$/.test(t))return null;
+    const v=parseInt(t,10);
+    return v>=0&&v<=20?v:null;
+  }
+  function runInputs(){
+    const v=parse($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number n from 0 to 20.','请输入 0 到 20 之间的整数 n。');return false}
+    $q('err').textContent='';n=v;setup();return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('#presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('#presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountFib(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
