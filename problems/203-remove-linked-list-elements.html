@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove Linked List Elements · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='203';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const RL_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> removeElements(self, head, val):',
+'        dummy = ListNode(next=head)  <span class="cm"># '+T('a fake node in front of the head','在头节点前放一个虚拟节点')+'</span>',
+'        cur = dummy',
+'        <span class="kw">while</span> cur.next:',
+'            <span class="kw">if</span> cur.next.val == val:',
+'                cur.next = cur.next.next  <span class="cm"># '+T('skip over the node','跳过这个节点')+'</span>',
+'            <span class="kw">else</span>:',
+'                cur = cur.next',
+'        <span class="kw">return</span> dummy.next  <span class="cm"># '+T('the real head','真正的头节点')+'</span>'
+];
+
+const RL_TEMPLATE=
+'<div class="eyebrow">'+T('Linked List','链表')+' · LeetCode 203</div>'+
+'<h1>'+T('Remove linked list elements','移除链表元素')+'</h1>'+
+UI.statement(T('Given the <code>head</code> of a linked list and an integer <code>val</code>, remove every node whose value equals <code>val</code>, and return the new head.','给你链表的头节点 <code>head</code> 和一个整数 <code>val</code>，删除链表中所有值等于 <code>val</code> 的节点，并返回新的头节点。'),
+  {input:'head = [1,2,6,3,4,5,6], val = 6',output:'[1,2,3,4,5]',explain:T('Both nodes with value 6 are unlinked.','两个值为 6 的节点都被移除了。')})+
+UI.approach_(T('<b>Dummy head.</b> To delete a node you change the <b>next</b> pointer of the node before it, but the head has no node before it. Put a <b>dummy</b> node in front of the head, so every real node has a predecessor and the head is removed by the same line as any other node. Walk <b>cur</b> along the list: if <b>cur.next</b> holds <b>val</b>, skip it with <b>cur.next = cur.next.next</b> and stay put (the new next may match too); otherwise step forward. Return <b>dummy.next</b>. O(n) time, O(1) space.','<b>虚拟头节点。</b>删除一个节点要修改它前一个节点的 <b>next</b>，可头节点前面没有节点。在头节点前放一个<b>虚拟节点 dummy</b>，这样每个真实节点都有前驱，删除头节点和删除其他节点用的是同一行代码。让 <b>cur</b> 沿链表前进：如果 <b>cur.next</b> 的值是 <b>val</b>，就用 <b>cur.next = cur.next.next</b> 跳过它，cur 原地不动（新的 next 也可能要删）；否则 cur 前进一步。最后返回 <b>dummy.next</b>。时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Dashed box</b> = dummy node</span><span><b>Orange</b> = cur.next being checked</span><span><b>Green</b> = kept (cur has passed it)</span><span><b>Ring</b> = cur</span><span><b>Dropped gray</b> = removed</span><span><b>Green arrow</b> = pointer just rewired</span>','<span><b>虚线框</b> = 虚拟节点 dummy</span><span><b>橙色</b> = 正在检查的 cur.next</span><span><b>绿色</b> = 保留（cur 已经经过）</span><span><b>圆环</b> = cur</span><span><b>下沉的灰色</b> = 已删除</span><span><b>绿色箭头</b> = 刚改过的指针</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>cur.val</small><strong id="vcur">–</strong></div><div><small>cur.next.val</small><strong id="vnxt">–</strong></div><div><small>val</small><strong id="vval">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="lin">head</label><input id="lin" style="width:300px" value="1, 2, 6, 3, 4, 5, 6"></div>'+
+ '<div><label for="vin">val</label><input id="vin" style="width:90px" value="6"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Node ids: 0 = dummy, 1..n = list nodes, -1 = None.
+   nxt[id] is the next pointer of each node; removed nodes keep their old next
+   (as in Python) but are no longer reachable from dummy. */
+function buildRemoveSteps(vals,val){
+  const n=vals.length;
+  const V=id=>id===0?'dummy':id<0?'None':''+vals[id-1];
+  const out=[];
+  const nxt0=[];for(let id=0;id<=n;id++)nxt0[id]=id<n?id+1:-1;
+  let st={dummy:false,cur:null,check:null,nxt:nxt0,removed:[],passed:[],fresh:null,ghost:null,showHead:true,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,fresh:null,ghost:null,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:n?T('A list of <b>'+n+'</b> node'+(n>1?'s':'')+'. Remove every node whose value is <b>'+val+'</b>.','一个有 <b>'+n+'</b> 个节点的链表。删除所有值为 <b>'+val+'</b> 的节点。'):T('The list is empty (head is None). Remove every node whose value is <b>'+val+'</b>.','链表为空（head 是 None）。删除所有值为 <b>'+val+'</b> 的节点。')});
+  push({line:2,tag:T('Dummy','虚拟节点'),dummy:true,msg:T('Create a <b>dummy</b> node whose next is the head. Now even the head has a node in front of it, so removing it needs no special case.','创建一个 <b>dummy</b> 节点，让它的 next 指向 head。现在连头节点前面也有节点了，删除头节点不需要特殊处理。')});
+  push({line:3,tag:T('Pointer','指针'),cur:0,showHead:false,msg:T('<b>cur</b> starts at dummy. We always look one node ahead, at <b>cur.next</b>, because to remove a node we must change the pointer that leads into it.','<b>cur</b> 从 dummy 开始。我们总是看前面一个节点 <b>cur.next</b>，因为要删除一个节点，必须修改指向它的那个指针。')});
+  const nxt=nxt0.slice();let cur=0;
+  while(true){
+    const nx=nxt[cur];
+    if(nx<0){
+      push({line:4,tag:T('Loop','循环'),check:null,msg:T('cur.next is <b>None</b>: there is nothing left to check, so the loop ends.','cur.next 是 <b>None</b>：没有要检查的节点了，循环结束。')});
+      break;
+    }
+    push({line:4,tag:T('Loop','循环'),check:null,msg:T('cur.next is the node <b>'+V(nx)+'</b>, so keep going.','cur.next 是节点 <b>'+V(nx)+'</b>，继续。')});
+    if(vals[nx-1]===val){
+      push({line:5,tag:T('Check','检查'),check:nx,msg:T('Is cur.next.val <b>'+V(nx)+'</b> == <b>'+val+'</b>? <b>Yes</b>, this node must go.','cur.next.val <b>'+V(nx)+'</b> == <b>'+val+'</b> 吗？<b>是</b>，这个节点要删除。')});
+      const after=nxt[nx];
+      nxt[cur]=after;
+      const headNote=cur===0?T(' cur is the dummy, so this removes the current head with the very same line.',' cur 是 dummy，所以同一行代码就删掉了当前的头节点。'):'';
+      push({line:6,tag:T('Unlink','断开'),check:null,nxt:nxt.slice(),removed:st.removed.concat([nx]),fresh:cur,ghost:[cur,nx],msg:T('Point <b>'+V(cur)+'</b>.next past it, straight to <b>'+V(after)+'</b>. Node '+V(nx)+' is no longer reachable.'+headNote+' cur stays put: the new cur.next may need removing too.','让 <b>'+V(cur)+'</b>.next 越过它，直接指向 <b>'+V(after)+'</b>。节点 '+V(nx)+' 再也访问不到了。'+headNote+' cur 不动：新的 cur.next 可能也要删除。')});
+    }else{
+      push({line:5,tag:T('Check','检查'),check:nx,msg:T('Is cur.next.val <b>'+V(nx)+'</b> == <b>'+val+'</b>? <b>No</b>, keep it.','cur.next.val <b>'+V(nx)+'</b> == <b>'+val+'</b> 吗？<b>否</b>，保留它。')});
+      cur=nx;
+      push({line:8,tag:T('Advance','前进'),cur,check:null,passed:st.passed.concat([nx]),msg:T('Move <b>cur</b> forward to node <b>'+V(nx)+'</b>.','把 <b>cur</b> 移到节点 <b>'+V(nx)+'</b>。')});
+    }
+  }
+  const res=[];for(let id=nxt[0];id>0;id=nxt[id])res.push(vals[id-1]);
+  push({line:9,tag:T('Done','完成'),cur:null,check:null,showHead:true,done:true,msg:T('Return <b>dummy.next</b>: '+(res.length?'<b>['+res.join(', ')+']</b>. '+(n-res.length)+' node'+(n-res.length===1?' was':'s were')+' removed.':(n?'<b>None</b>. Every node was removed, so the list is empty.':'<b>None</b>. The list was empty to begin with.')),'返回 <b>dummy.next</b>：'+(res.length?'<b>['+res.join(', ')+']</b>。共删除了 '+(n-res.length)+' 个节点。':(n?'<b>None</b>。所有节点都被删除了，链表为空。':'<b>None</b>。链表本来就是空的。')))});
+  return out;
+}
+
+function mountRemove(root){
+  const LEFT=90,S=84,Y=58,DROP=96,SH=Y+DROP+60;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=RL_TEMPLATE;
+  $q('code').innerHTML=RL_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,vals=[],n=0,val=0,nodeEls=[],nullEl,svg,arrG,ptrCur,ptrHead,SW=0;
+  const nx=id=>LEFT+(id<0?n+1:id)*S+14;   /* left edge of a node box */
+  const V=id=>id===0?'dummy':id<0?'None':''+vals[id-1];
+
+  function setup(v,x){
+    stop();
+    vals=v;n=v.length;val=x;steps=buildRemoveSteps(v,x);cur=0;
+    SW=LEFT+(n+2)*S+10;
+    stage.innerHTML='<div class="rowlabel" style="top:'+(Y+2)+'px">'+T('<b>list</b>val = ','<b>链表</b>val = ')+x+'</div>';
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    const mk=[['rl-m','#a08d79'],['rl-ma','#d9825a'],['rl-mn','#86a672']];
+    svg.innerHTML='<defs>'+mk.map(([id,c])=>'<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>').join('')+'</defs>';
+    arrG=document.createElementNS(NS,'g');svg.appendChild(arrG);
+    stage.appendChild(svg);
+    nodeEls=[];
+    for(let id=0;id<=n;id++){
+      const d=document.createElement('div');d.textContent=V(id);
+      d.style.transform='translate('+nx(id)+'px,'+Y+'px)';
+      stage.appendChild(d);nodeEls[id]=d;
+    }
+    nullEl=document.createElement('div');nullEl.className='lnull';nullEl.textContent='None';
+    nullEl.style.transform='translate('+nx(-1)+'px,'+Y+'px)';stage.appendChild(nullEl);
+    ptrCur=document.createElement('div');ptrCur.className='ptr down';ptrCur.innerHTML='<span>cur</span>';stage.appendChild(ptrCur);
+    ptrHead=document.createElement('div');ptrHead.className='ptr up';ptrHead.innerHTML='<span>head</span>';stage.appendChild(ptrHead);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function arrow(a,b,cls,s){
+    const ya=s.removed.includes(a)?Y+DROP:Y,yb=b>0&&s.removed.includes(b)?Y+DROP:Y;
+    const x1=nx(a)+56,y1=ya+20,x2=nx(b)-3,y2=yb+20;
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('d','M'+x1+' '+y1+' L'+x2+' '+y2);
+    p.setAttribute('class','larr'+(cls?' '+cls:''));
+    p.setAttribute('marker-end','url(#'+(cls==='act'?'rl-ma':cls==='new'?'rl-mn':'rl-m')+')');
+    arrG.appendChild(p);
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    for(let id=0;id<=n;id++){
+      const d=nodeEls[id],rm=s.removed.includes(id);
+      let c='lnode'+(id===0?' dummy':'');
+      if(rm)c+=' dim';
+      else if(id===s.check)c+=' act';
+      else if(s.done&&id>0||s.passed.includes(id))c+=' ok';
+      if(id===s.cur)c+=' ring';
+      d.className=c;
+      d.style.opacity=id===0&&!s.dummy?0:'';
+      d.style.transform='translate('+nx(id)+'px,'+(rm?Y+DROP:Y)+'px)';
+    }
+    arrG.innerHTML='';
+    for(let id=0;id<=n;id++){
+      if(id===0&&!s.dummy)continue;
+      if(s.removed.includes(id)){
+        /* a removed node keeps its old next, but only show it on the step it was cut out */
+        if(s.ghost&&s.ghost[1]===id)arrow(id,s.nxt[id],'cut',s);
+        continue;
+      }
+      const cls=s.fresh===id?'new':(s.check!==null&&id===s.cur?'act':'');
+      arrow(id,s.nxt[id],cls,s);
+    }
+    if(s.ghost)arrow(s.ghost[0],s.ghost[1],'cut',s);
+    if(s.cur===null){ptrCur.style.opacity=0}else{
+      ptrCur.style.opacity=1;ptrCur.style.transform='translate('+(nx(s.cur)-14)+'px,'+(Y-38)+'px)';
+    }
+    const h=s.done?s.nxt[0]:(n?1:-1);
+    if(!s.showHead){ptrHead.style.opacity=0}else{
+      ptrHead.style.opacity=1;ptrHead.firstChild.textContent=s.done?'dummy.next':'head';
+      ptrHead.style.transform='translate('+(nx(h)-14)+'px,'+(Y+50)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vcur').textContent=s.cur===null?'–':V(s.cur);
+    $q('vnxt').textContent=s.cur===null?'–':V(s.nxt[s.cur]);
+    $q('vval').textContent=val;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,2,6,3,4,5,6],6],
+    [T('Head and runs','头部与连续'),[2,2,1,2,2,3,2],2],
+    [T('All removed','全部删除'),[7,7,7,7],7],
+    [T('Empty list','空链表'),[],1]
+  ];
+  function parseList(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+    if(t==='')return [];
+    if(!/^\d+(\s*,\s*\d+)*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length<=8&&a.every(x=>x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parseList($q('lin').value),vt=$q('vin').value.trim();
+    const x=/^\d+$/.test(vt)?parseInt(vt,10):NaN;
+    if(!a||!(x>=0&&x<=99)){$q('err').textContent=T('Enter 0 to 8 whole numbers from 0 to 99 for the list, separated by commas, and one number from 0 to 99 for val.','链表请输入 0 到 8 个 0 到 99 之间的整数，用逗号分隔；val 请输入一个 0 到 99 之间的整数。');return false}
+    $q('err').textContent='';setup(a,x);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('lin').addEventListener('input',()=>$q('err').textContent='');
+  $q('vin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('lin').value=p[1].join(', ');$q('vin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountRemove(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

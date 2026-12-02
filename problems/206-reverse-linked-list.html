@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse Linked List · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='206';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const REV_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> reverseList(self, head):',
+'        cur = head',
+'        pre = <span class="kw">None</span>',
+'        <span class="kw">while</span> cur:',
+'            temp = cur.next  <span class="cm"># '+T('save the rest of the list','先保存剩下的链表')+'</span>',
+'            cur.next = pre  <span class="cm"># '+T('flip the arrow','反转指针')+'</span>',
+'            pre = cur  <span class="cm"># '+T('move pre forward','pre 前进一步')+'</span>',
+'            cur = temp  <span class="cm"># '+T('move cur forward','cur 前进一步')+'</span>',
+'        <span class="kw">return</span> pre'
+];
+
+const REV_TEMPLATE=
+'<div class="eyebrow">'+T('Linked List','链表')+' · LeetCode 206</div>'+
+'<h1>'+T('Reverse linked list','反转链表')+'</h1>'+
+UI.statement(T('Given the <code>head</code> of a singly linked list, reverse the list and return the head of the reversed list.','给你单链表的头节点 <code>head</code>，请你反转链表，并返回反转后链表的头节点。'),
+  {input:'head = [1,2,3,4,5]',output:'[5,4,3,2,1]'})+
+UI.approach_(T('<b>Two pointers.</b> Walk the list once with <b>cur</b>, keeping <b>pre</b> one node behind it. At each node, first save <code>cur.next</code> in <b>temp</b> (once the arrow is flipped, the rest of the list would be lost), then point <code>cur.next</code> back at <b>pre</b>, and move both pointers one step to the right. When cur falls off the end, pre is the new head. No new nodes are created: O(n) time, O(1) extra space.','<b>双指针。</b>用 <b>cur</b> 遍历链表一次，<b>pre</b> 始终在它前面一个节点。在每个节点上，先把 <code>cur.next</code> 存到 <b>temp</b>（指针一旦反转，后面的链表就找不到了），再让 <code>cur.next</code> 指回 <b>pre</b>，然后两个指针都向右走一步。当 cur 走出链表末尾时，pre 就是新的头节点。不创建新节点：时间 O(n)，额外空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = cur</span><span><b>Green</b> = already reversed</span><span><b>Ring</b> = temp, the saved next node</span><span><b>Dashed arrow</b> = arrow being cut</span><span><b>Green arrow</b> = new arrow</span>','<span><b>橙色</b> = cur</span><span><b>绿色</b> = 已反转</span><span><b>圆圈</b> = temp，保存的下一个节点</span><span><b>虚线箭头</b> = 正在断开的指针</span><span><b>绿色箭头</b> = 新的指针</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>pre</small><strong id="vpre">–</strong></div><div><small>cur</small><strong id="vcur">–</strong></div><div><small>temp</small><strong id="vtmp">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="lin">head</label><input id="lin" style="width:380px" value="1, 2, 3, 4, 5"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Nodes are indices 0..n-1. A pointer or next field is a node index, 'L'
+   (the None drawn on the left, where pre starts) or 'R' (the None on the
+   right, after the original tail). null means "not assigned yet". */
+function buildReverseSteps(vals){
+  const n=vals.length;
+  const nm=p=>p==='L'||p==='R'?'None':''+vals[p];
+  const out=[];
+  let st={next:vals.map((_,i)=>i<n-1?i+1:'R'),pre:null,cur:null,temp:null,hot:null,cut:null,fresh:null,done:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const chain=(p,next)=>{const a=[];while(p!=='L'&&p!=='R'){a.push(vals[p]);p=next[p]}return a.concat(['None']).join(' → ')};
+  push({line:1,tag:T('The problem','题目'),msg:n?T('The list is <b>'+chain(0,st.next)+'</b>. Instead of building new nodes, flip every next arrow in place so it points the other way.','链表是 <b>'+chain(0,st.next)+'</b>。不新建节点，而是原地把每个 next 指针反过来。'):T('The list is empty: head is <b>None</b>.','链表为空：head 是 <b>None</b>。')});
+  let cur=n?0:'R',pre='L';
+  push({line:2,tag:T('Setup','初始化'),cur,msg:n?T('<b>cur</b> starts at the head, node <b>'+vals[0]+'</b>.','<b>cur</b> 从头节点 <b>'+vals[0]+'</b> 开始。'):T('<b>cur</b> = head = <b>None</b>.','<b>cur</b> = head = <b>None</b>。')});
+  push({line:3,tag:T('Setup','初始化'),pre,msg:T('<b>pre</b> starts at <b>None</b>. The first node will point there, because it becomes the new tail.','<b>pre</b> 从 <b>None</b> 开始。第一个节点之后会指向这里，因为它将成为新的尾节点。')});
+  while(cur!=='L'&&cur!=='R'){
+    const v=vals[cur];
+    push({line:4,tag:T('Loop','循环'),msg:T('cur is node <b>'+v+'</b>, not None, so the loop runs.','cur 是节点 <b>'+v+'</b>，不是 None，进入循环。')});
+    const temp=st.next[cur];
+    push({line:5,tag:T('Save','保存'),temp,hot:cur,msg:T('<b>temp</b> = cur.next = <b>'+nm(temp)+'</b>. Save it now: the next line overwrites cur.next, and without temp the rest of the list would be lost.','<b>temp</b> = cur.next = <b>'+nm(temp)+'</b>。现在就要保存：下一行会覆盖 cur.next，没有 temp 后面的链表就丢了。')});
+    const next=st.next.slice();next[cur]=pre;
+    push({line:6,tag:T('Flip','反转'),next,hot:null,cut:{from:cur,to:temp},fresh:cur,msg:T('<b>cur.next = pre</b>: cut the arrow from '+v+' to '+nm(temp)+' and point '+v+' back at <b>'+nm(pre)+'</b>.'+(pre==='L'?' Node '+v+' is now the tail of the reversed list.':''),'<b>cur.next = pre</b>：断开 '+v+' 指向 '+nm(temp)+' 的箭头，让 '+v+' 指回 <b>'+nm(pre)+'</b>。'+(pre==='L'?'节点 '+v+' 现在是反转后链表的尾节点。':''))});
+    pre=cur;
+    push({line:7,tag:T('Move pre','移动 pre'),pre,cut:null,fresh:null,msg:T('<b>pre</b> = cur = <b>'+v+'</b>. The reversed part, read from pre, is '+chain(pre,next)+'.','<b>pre</b> = cur = <b>'+v+'</b>。从 pre 读起，已反转的部分是 '+chain(pre,next)+'。')});
+    cur=temp;
+    push({line:8,tag:T('Move cur','移动 cur'),cur,msg:T('<b>cur</b> = temp = <b>'+nm(cur)+'</b>.'+(cur==='R'?' cur has walked off the end.':' The part still to reverse is '+chain(cur,next)+'.'),'<b>cur</b> = temp = <b>'+nm(cur)+'</b>。'+(cur==='R'?'cur 已经走出链表末尾。':'还没反转的部分是 '+chain(cur,next)+'。'))});
+  }
+  push({line:4,tag:T('Loop','循环'),msg:T('cur is <b>None</b>, so the loop ends.','cur 是 <b>None</b>，循环结束。')});
+  push({line:9,tag:T('Done','完成'),done:true,msg:n?T('Return <b>pre</b>, node <b>'+vals[pre]+'</b>, the new head. The reversed list is <b>'+chain(pre,st.next)+'</b>.','返回 <b>pre</b>，即节点 <b>'+vals[pre]+'</b>，它是新的头节点。反转后的链表是 <b>'+chain(pre,st.next)+'</b>。'):T('The loop never ran. Return pre = <b>None</b>: an empty list reversed is still empty.','循环一次都没有执行。返回 pre = <b>None</b>：空链表反转后还是空的。')});
+  return out;
+}
+
+function mountReverse(root){
+  const LEFT=10,W=84,NY=110,SH=NY+96;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=REV_TEMPLATE;
+  $q('code').innerHTML=REV_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,vals=[],n=0,nodeEls=[],arrG,pPre,pCur,pTmp,SW=0;
+  const slot=p=>p==='L'?0:p==='R'?n+1:p+1;
+  const bx=s=>LEFT+s*W+14;
+  const MK={'':'rvm0',act:'rvm1',new:'rvm2',cut:'rvm0'};
+
+  function arrow(from,to,cls){
+    const s=slot(from),t=slot(to),ym=NY+20;
+    let d;
+    if(t>s)d='M'+(bx(s)+58)+' '+ym+' L'+(bx(t)+(to==='R'?6:-5))+' '+ym;
+    else{const x1=bx(s)+20,x2=bx(t)+(to==='L'?28:36);d='M'+x1+' '+(NY-3)+' C'+x1+' '+(NY-38)+' '+x2+' '+(NY-38)+' '+x2+' '+(NY-(to==='L'?10:7))}
+    return '<path class="larr'+(cls?' '+cls:'')+'" d="'+d+'"'+(cls.includes('rvdraw')?' pathLength="1"':'')+' marker-end="url(#'+MK[cls.split(' ')[0]]+')"/>';
+  }
+
+  function setup(a){
+    stop();
+    vals=a;n=a.length;steps=buildReverseSteps(a);cur=0;
+    SW=LEFT+Math.max(n+2,5)*W+10;
+    stage.innerHTML='';nodeEls=[];
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs>'+[['rvm0','#a08d79'],['rvm1','#d9825a'],['rvm2','#86a672']].map(m=>'<marker id="'+m[0]+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+m[1]+'"/></marker>').join('')+'</defs><g></g>';
+    stage.appendChild(svg);arrG=svg.lastChild;
+    ['L','R'].forEach(p=>{const d=document.createElement('div');d.className='lnull';d.textContent='None';d.style.transform='translate('+bx(slot(p))+'px,'+NY+'px)';stage.appendChild(d)});
+    a.forEach((v,i)=>{const d=document.createElement('div');d.className='lnode';d.textContent=v;d.style.transform='translate('+bx(i+1)+'px,'+NY+'px)';stage.appendChild(d);nodeEls[i]=d});
+    const mk=(cls,label)=>{const p=document.createElement('div');p.className='ptr '+cls;p.innerHTML='<span>'+label+'</span>';p.style.opacity=0;stage.appendChild(p);return p};
+    pPre=mk('down','pre');pTmp=mk('down','temp');pCur=mk('up','cur');
+    doFit();
+    render(0,true);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function place(el,p,y){
+    if(p===null){el.style.opacity=0;return}
+    el.style.opacity=1;el.style.transform='translate('+(LEFT+slot(p)*W)+'px,'+y+'px)';
+  }
+
+  function render(k,instant){
+    const s=steps[k];cur=k;
+    nodeEls.forEach((e,i)=>{
+      const nx=s.next[i],flipped=nx==='L'||(typeof nx==='number'&&nx<i);
+      e.className='lnode'+(s.cur===i?' act':(flipped||s.done)?' ok':'')+(s.temp===i&&!s.done&&s.cur!==i?' ring':'');
+    });
+    let h='';
+    if(s.cut)h+=arrow(s.cut.from,s.cut.to,'cut');
+    s.next.forEach((t,i)=>{h+=arrow(i,t,s.fresh===i?'new'+(instant?'':' rvdraw'):s.hot===i?'act':'')});
+    arrG.innerHTML=h;
+    place(pPre,s.pre,NY-92);place(pTmp,s.temp,NY-92);place(pCur,s.cur,NY+54);
+    if(s.pre!==null&&s.temp!==null&&slot(s.pre)===slot(s.temp))pTmp.style.opacity=0;
+    const nm=p=>p===null?'–':p==='L'||p==='R'?'None':vals[p];
+    $q('vpre').textContent=nm(s.pre);$q('vcur').textContent=nm(s.cur);$q('vtmp').textContent=nm(s.temp);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0,true)}
+    timer=setTimeout(tick,300);render(cur,true);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1,true)};
+  $q('reset').onclick=()=>{stop();render(0,true)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,2,3,4,5]],
+    [T('Two nodes','两个节点'),[1,2]],
+    [T('Single node','单个节点'),[7]],
+    [T('Empty','空链表'),[]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+    if(t==='')return [];
+    if(!/^\d+(\s*,\s*\d+)*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length<=8&&a.every(x=>x>=0&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('lin').value);
+    if(!a){$q('err').textContent=T('Enter 0 to 8 whole numbers from 0 to 99, separated by commas.','请输入 0 到 8 个 0 到 99 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('lin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('lin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountReverse(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

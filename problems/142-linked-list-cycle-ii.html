@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked List Cycle II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='142';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const CYCLE_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> detectCycle(self, head):',
+'        slow = head',
+'        fast = head',
+'        <span class="kw">while</span> fast <span class="kw">and</span> fast.next:',
+'            slow = slow.next  <span class="cm"># '+T('one step','走一步')+'</span>',
+'            fast = fast.next.next  <span class="cm"># '+T('two steps','走两步')+'</span>',
+'            <span class="kw">if</span> slow == fast:  <span class="cm"># '+T('they meet inside the cycle','在环内相遇')+'</span>',
+'                index1 = fast  <span class="cm"># '+T('start at the meeting point','从相遇点出发')+'</span>',
+'                index2 = head  <span class="cm"># '+T('start at the head','从头结点出发')+'</span>',
+'                <span class="kw">while</span> index1 != index2:',
+'                    index1 = index1.next',
+'                    index2 = index2.next',
+'                <span class="kw">return</span> index1  <span class="cm"># '+T('the entry of the cycle','环的入口')+'</span>',
+'        <span class="kw">return</span> <span class="kw">None</span>  <span class="cm"># '+T('fast reached the end: no cycle','fast 走到了尽头：无环')+'</span>'
+];
+
+const CYCLE_TEMPLATE=
+'<div class="eyebrow">'+T('Linked List','链表')+' · LeetCode 142</div>'+
+'<h1>'+T('Linked list cycle II','环形链表 II')+'</h1>'+
+UI.statement(T('Given the <code>head</code> of a linked list, return the node where the cycle begins. If there is no cycle, return <code>null</code>. A list has a cycle if some node can be reached again by following <code>next</code> pointers. To describe the input, <code>pos</code> is the index of the node that the tail\'s <code>next</code> links to (<code>-1</code> means no cycle). <code>pos</code> is not passed to your function, and the list must not be modified.','给定链表的头结点 <code>head</code>，返回链表开始入环的第一个节点。如果链表无环，返回 <code>null</code>。如果沿着 <code>next</code> 指针能再次到达某个节点，链表就有环。为了描述输入，用 <code>pos</code> 表示尾结点的 <code>next</code> 连接到的节点下标（<code>-1</code> 表示无环）。<code>pos</code> 不会作为参数传给函数，也不允许修改链表。'),
+  {input:'head = [3,2,0,-4], pos = 1',output:T('the node at index 1','下标为 1 的节点'),explain:T('The tail links back to the second node, so the cycle starts there.','尾结点连回第二个节点，所以环从那里开始。')})+
+UI.approach_(T('<b>Fast and slow pointers.</b> <b>slow</b> moves one node per round and <b>fast</b> moves two. Without a cycle, fast reaches the end. With a cycle, fast gains one node per round once both are inside, so it catches slow by the time slow finishes its first lap. Call the distances x (head → entry), y (entry → meeting point), and z (meeting point → entry). Then 2(x + y) = x + y + k(y + z) for some k ≥ 1 laps, so <b>x = (k − 1)(y + z) + z</b>: walking from the head and from the meeting point, one step at a time, the two pointers meet exactly at the entry. O(n) time, O(1) space.','<b>快慢指针。</b><b>slow</b> 每轮走一个节点，<b>fast</b> 走两个。没有环时，fast 会走到尽头。有环时，两者都进环后 fast 每轮追近一个节点，所以最迟在 slow 走完第一圈时追上它。设 x 为头结点到入口的距离，y 为入口到相遇点的距离，z 为相遇点回到入口的距离。则 2(x + y) = x + y + k(y + z)（k ≥ 1 为圈数），所以 <b>x = (k − 1)(y + z) + z</b>：分别从头结点和相遇点出发，每次各走一步，两个指针恰好在入口相遇。时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Dark tag</b> = slow</span><span><b>Orange tag</b> = fast, then index1</span><span><b>Green tag</b> = index2</span><span><b>Orange node</b> = meeting point</span><span><b>Brown / blue / pink arrows</b> = x / y / z</span><span><b>Green node</b> = cycle entry</span>','<span><b>深色标签</b> = slow</span><span><b>橙色标签</b> = fast，之后是 index1</span><span><b>绿色标签</b> = index2</span><span><b>橙色节点</b> = 相遇点</span><span><b>棕 / 蓝 / 粉箭头</b> = x / y / z</span><span><b>绿色节点</b> = 环的入口</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="ka">slow</small><strong id="va">–</strong></div><div><small id="kb">fast</small><strong id="vb">–</strong></div><div><small id="kc">'+T('round','轮次')+'</small><strong id="vc">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="vin">'+T('Values','节点值')+'</label><input id="vin" style="width:300px" value="3, 2, 0, 4"></div>'+
+ '<div><label for="pin">pos</label><input id="pin" style="width:80px" value="1"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Nodes are identified by index; -1 stands for None. pos is only used to
+   build the list (the code never reads it). */
+function buildCycleSteps(vals,pos){
+  const n=vals.length;
+  const nx=j=>j<n-1?j+1:(pos>=0?pos:-1);
+  const N=j=>j<0?'None':T('node <b>['+j+']</b> ('+vals[j]+')','节点 <b>['+j+']</b>（'+vals[j]+'）');
+  const out=[];
+  let st={line:1,tag:'',msg:'',phase:1,slow:null,fast:null,i1:null,i2:null,round:null,steps:null,meet:null,math:null,res:undefined,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('A list of <b>'+n+'</b> node'+(n>1?'s':'')+'. '+(pos>=0?'The tail links back to [' +pos+'], which makes a cycle':'The tail points to None, so there is no cycle')+'. The code never sees pos: it has to find the entry using only <b>next</b>.','一个有 <b>'+n+'</b> 个节点的链表。'+(pos>=0?'尾结点连回 ['+pos+']，形成一个环':'尾结点指向 None，没有环')+'。代码看不到 pos：它只能通过 <b>next</b> 找到入口。')});
+  push({line:2,tag:T('Setup','初始化'),slow:0,msg:T('<b>slow</b> starts at the head.','<b>slow</b> 从头结点出发。')});
+  push({line:3,tag:T('Setup','初始化'),fast:0,round:0,msg:T('<b>fast</b> starts at the head too.','<b>fast</b> 也从头结点出发。')});
+  let s=0,f=0,r=0,met=false;
+  while(true){
+    const ok=f!==-1&&nx(f)!==-1;
+    push({line:4,tag:T('Loop?','循环？'),msg:ok?T('fast is at ['+f+'] and fast.next is ['+nx(f)+'], so keep going.','fast 在 ['+f+']，fast.next 是 ['+nx(f)+']，继续。'):(f===-1?T('fast is None: it ran off the end of the list. The loop ends.','fast 是 None：它已经走出了链表。循环结束。'):T('fast is at ['+f+'], but fast.next is None. The loop ends.','fast 在 ['+f+']，但 fast.next 是 None。循环结束。'))});
+    if(!ok)break;
+    r++;s=nx(s);
+    push({line:5,tag:T('Round '+r,'第 '+r+' 轮'),slow:s,round:r,msg:T('slow moves one step to '+N(s)+'.','slow 走一步，到 '+N(s)+'。')});
+    const f1=nx(f);f=nx(f1);
+    push({line:6,tag:T('Round '+r,'第 '+r+' 轮'),fast:f,msg:T('fast moves two steps, through ['+f1+'], to '+N(f)+'.','fast 走两步，经过 ['+f1+']，到 '+N(f)+'。')});
+    if(s===f){met=true;break}
+    push({line:7,tag:T('Meet?','相遇？'),msg:T('slow is at ['+s+'] and fast is at '+(f<0?'None':'['+f+']')+'. Not the same node yet.','slow 在 ['+s+']，fast 在 '+(f<0?'None':'['+f+']')+'，还不是同一个节点。')});
+  }
+  if(!met){
+    push({line:14,tag:T('Done','完成'),res:null,done:true,msg:T('Return <b>None</b>. In a list with a cycle fast could never run out of nodes, so reaching the end proves there is no cycle.','返回 <b>None</b>。如果有环，fast 永远不会走到尽头；既然走到了尽头，就说明没有环。')});
+    return out;
+  }
+  const L=n-pos,x=pos,y=(r-x)%L,z=L-y,k=x>0?(x+y)/L:null;
+  const math={x,y,z,k,L};
+  if(x===0){
+    push({line:7,tag:T('They meet','相遇'),meet:s,math,msg:T('slow and fast are both at ['+s+'], the head. Here the head is itself the entry (<b>x = 0</b>): slow went exactly one lap of the cycle ('+r+' step'+(r===1?'':'s')+') while fast went two, so they meet back at the start. The rule still holds: x = 0 steps from the head, and z = '+z+' = one full lap from the meeting point, both end at the entry.','slow 和 fast 都在头结点 ['+s+']。这里头结点本身就是入口（<b>x = 0</b>）：slow 恰好走了一圈（'+r+' 步），fast 走了两圈，所以它们在起点相遇。规律依然成立：从头结点走 x = 0 步，从相遇点走 z = '+z+' 步（整整一圈），都到达入口。')});
+  }else{
+    push({line:7,tag:T('They meet','相遇'),meet:s,math,msg:T('slow and fast are both at ['+s+']: they meet inside the cycle'+(y===0?', right at the entry (so y = 0 and z is a full lap)':'')+'. Let <b>x = '+x+'</b> (head → entry), <b>y = '+y+'</b> (entry → meeting point), <b>z = '+z+'</b> (meeting point → entry). slow walked x + y = '+r+' steps and fast walked '+(2*r)+' = x + y + k(y + z), so k = '+k+'. From 2(x + y) = x + y + k(y + z) we get <b>x = (k − 1)(y + z) + z</b>. Check: ('+k+' − 1)·'+L+' + '+z+' = '+x+' ✓',
+      'slow 和 fast 都在 ['+s+']：它们在环内相遇'+(y===0?'，而且恰好在入口（所以 y = 0，z 是整整一圈）':'')+'。设 <b>x = '+x+'</b>（头结点 → 入口），<b>y = '+y+'</b>（入口 → 相遇点），<b>z = '+z+'</b>（相遇点 → 入口）。slow 走了 x + y = '+r+' 步，fast 走了 '+(2*r)+' = x + y + k(y + z) 步，所以 k = '+k+'。由 2(x + y) = x + y + k(y + z) 得 <b>x = (k − 1)(y + z) + z</b>。验证：('+k+' − 1)·'+L+' + '+z+' = '+x+' ✓')});
+  }
+  push({line:8,tag:T('Phase 2','第二阶段'),phase:2,i1:s,steps:0,msg:T('<b>index1</b> starts at the meeting point ['+s+'].','<b>index1</b> 从相遇点 ['+s+'] 出发。')});
+  push({line:9,tag:T('Phase 2','第二阶段'),i2:0,msg:x===0?T('<b>index2</b> starts at the head, the same node as index1, so they already agree.','<b>index2</b> 从头结点出发，和 index1 是同一个节点，所以已经重合。'):T('<b>index2</b> starts at the head. Both now move one step at a time. index2 needs x = '+x+' steps to reach the entry; in that time index1 covers z'+(k>1?' plus '+(k-1)+' full lap'+(k-1===1?'':'s'):'')+', which also ends at the entry.','<b>index2</b> 从头结点出发。现在两者每次各走一步。index2 走 x = '+x+' 步到达入口；同样的步数里，index1 走完 z'+(k>1?'再加 '+(k-1)+' 整圈':'')+'，也正好停在入口。')});
+  let a=s,b=0,c=0;
+  while(true){
+    push({line:10,tag:T('Compare','比较'),msg:a!==b?T('index1 is at ['+a+'] and index2 is at ['+b+']. Different, so keep walking.','index1 在 ['+a+']，index2 在 ['+b+']。不同，继续走。'):T('index1 and index2 are both at ['+a+']. Stop.','index1 和 index2 都在 ['+a+']。停止。')});
+    if(a===b)break;
+    a=nx(a);c++;
+    push({line:11,tag:T('Step '+c,'第 '+c+' 步'),i1:a,steps:c,msg:T('index1 moves to ['+a+'].','index1 走到 ['+a+']。')});
+    b=nx(b);
+    push({line:12,tag:T('Step '+c,'第 '+c+' 步'),i2:b,msg:T('index2 moves to ['+b+'].','index2 走到 ['+b+']。')});
+  }
+  push({line:13,tag:T('Done','完成'),res:a,done:true,msg:T('Return '+N(a)+', the entry of the cycle. It took '+c+' step'+(c===1?'':'s')+', which is exactly x.','返回 '+N(a)+'，即环的入口。用了 '+c+' 步，正好等于 x。')});
+  return out;
+}
+
+/* Pure layout: tail in a row, cycle nodes on a circle (the "rho" shape). */
+function cycleLayout(n,pos){
+  const SL=84,L=pos>=0?n-pos:0;
+  const R=L>=3?Math.max(80,48/Math.sin(Math.PI/L)):(L===2?70:0);
+  const cx=pos*SL+R,P=[],D=[];
+  for(let j=0;j<n;j++){
+    if(pos<0||j<pos){P[j]={x:j*SL,y:0};D[j]={x:0,y:-1};continue}
+    const t=j-pos;
+    if(L===1){P[j]={x:pos*SL,y:0};D[j]={x:0,y:1};continue}
+    const a=Math.PI-t*2*Math.PI/L;
+    P[j]={x:cx+R*Math.cos(a),y:-R*Math.sin(a)};
+    if(t===0)D[j]=pos>0?{x:0,y:-1}:{x:-1,y:0};
+    else{const dx=P[j].x-cx,dy=P[j].y,h=Math.hypot(dx,dy);D[j]={x:dx/h,y:dy/h}}
+  }
+  const nul=pos<0?{x:n*SL,y:0}:null;
+  return {P,D,nul,R,cx,L};
+}
+
+function mountCycle(root){
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=CYCLE_TEMPLATE;
+  $q('code').innerHTML=CYCLE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,vals=[],pos=-1,n=0,lay,nodeEls=[],edgeEls=[],tags={},mlab={},SW=0,SH=0;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+  const nxt=j=>j<n-1?j+1:(pos>=0?pos:-1);
+  const COLORS={'':'#a08d79',cyx:'#6b5a48',cyy:'#4d6f8f',cyz:'#b0596a'};
+  const MK={'':'cyArr0',cyx:'cyArr1',cyy:'cyArr2',cyz:'cyArr3'};
+  const place=(e,x,y)=>{e.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'};
+
+  function trim(u){return Math.min(Math.abs(u.x)>1e-6?28/Math.abs(u.x):1e9,Math.abs(u.y)>1e-6?20/Math.abs(u.y):1e9)}
+  function unit(a,b){const dx=b.x-a.x,dy=b.y-a.y,h=Math.hypot(dx,dy)||1;return {x:dx/h,y:dy/h}}
+
+  function setup(v,p){
+    stop();
+    vals=v;pos=p;n=v.length;steps=buildCycleSteps(v,p);cur=0;
+    lay=cycleLayout(n,p);
+    const pts=lay.P.concat(lay.nul?[lay.nul]:[]);
+    const minX=Math.min(...pts.map(q=>q.x)),maxX=Math.max(...pts.map(q=>q.x));
+    const minY=Math.min(...pts.map(q=>q.y)),maxY=Math.max(...pts.map(q=>q.y));
+    const OX=-minX+120,OY=-minY+(lay.L===1?130:110);
+    lay.P=lay.P.map(q=>({x:q.x+OX,y:q.y+OY}));
+    if(lay.nul)lay.nul={x:lay.nul.x+OX,y:lay.nul.y+OY};
+    lay.cx+=OX;lay.cy=OY;
+    SW=maxX-minX+240;SH=maxY-minY+(lay.L===1?130:110)+110;
+    stage.innerHTML='';
+    const svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    const defs=el('defs',{});
+    for(const k in MK){
+      const m=el('marker',{id:MK[k],viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:8,markerHeight:8,markerUnits:'userSpaceOnUse',orient:'auto'});
+      m.appendChild(el('path',{d:'M0 0 L8 4 L0 8 z',fill:COLORS[k]}));defs.appendChild(m);
+    }
+    svg.appendChild(defs);
+    edgeEls=[];
+    for(let j=0;j<n;j++){
+      const to=nxt(j),a=lay.P[j],b=to<0?lay.nul:lay.P[to];
+      let d;
+      if(to===j){
+        d='M'+(a.x-14)+' '+(a.y-20)+' C'+(a.x-44)+' '+(a.y-84)+' '+(a.x+44)+' '+(a.y-84)+' '+(a.x+14)+' '+(a.y-20);
+      }else if(pos>=0&&j>=pos&&lay.L>=2){
+        const u=unit(a,b),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},sg=lay.R*(1-Math.cos(Math.PI/lay.L));
+        const c={x:mid.x+u.y*2*sg,y:mid.y-u.x*2*sg};
+        const u1=unit(a,c),u2=unit(c,b),t1=trim(u1)+2,t2=trim(u2)+4;
+        d='M'+(a.x+u1.x*t1)+' '+(a.y+u1.y*t1)+' Q'+c.x+' '+c.y+' '+(b.x-u2.x*t2)+' '+(b.y-u2.y*t2);
+      }else{
+        const u=unit(a,b),t1=trim(u)+2,t2=trim(u)+4;
+        d='M'+(a.x+u.x*t1)+' '+(a.y+u.y*t1)+' L'+(b.x-u.x*t2)+' '+(b.y-u.y*t2);
+      }
+      const pth=el('path',{class:'larr',d,'marker-end':'url(#'+MK['']+')'});
+      svg.appendChild(pth);edgeEls[j]=pth;
+    }
+    stage.appendChild(svg);
+    nodeEls=[];
+    vals.forEach((val,j)=>{
+      const e=document.createElement('div');e.className='lnode';e.textContent=val;
+      e.style.transform='translate('+(lay.P[j].x-28)+'px,'+(lay.P[j].y-20)+'px)';
+      stage.appendChild(e);nodeEls[j]=e;
+      const ix=document.createElement('div');ix.className='cyidx';ix.textContent='['+j+']';
+      const dd=lay.D[j],q=lay.P[j];
+      if(lay.L===1&&j===pos)place(ix,q.x+46,q.y);else place(ix,q.x-dd.x*46,q.y-dd.y*34);
+      stage.appendChild(ix);
+    });
+    if(lay.nul){
+      const e=document.createElement('div');e.className='lnull';e.textContent='None';
+      e.style.transform='translate('+(lay.nul.x-28)+'px,'+(lay.nul.y-20)+'px)';stage.appendChild(e);
+    }
+    tags={};
+    [['slow','s','slow'],['fast','f','fast'],['i1','i1','index1'],['i2','i2','index2']].forEach(([k,c,t])=>{
+      const e=document.createElement('div');e.className='cytag '+c;e.textContent=t;e.style.opacity=0;stage.appendChild(e);tags[k]=e;
+    });
+    mlab={};
+    ['x','y','z'].forEach(k=>{const e=document.createElement('div');e.className='cytag m'+k;e.style.opacity=0;stage.appendChild(e);mlab[k]=e});
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function cyclePoint(t,rad){
+    const a=Math.PI-t*2*Math.PI/lay.L;
+    return {x:lay.cx+rad*Math.cos(a),y:lay.cy-rad*Math.sin(a)};
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    /* edges */
+    for(let j=0;j<n;j++){
+      let c='';
+      if(s.math){
+        if(j<pos)c='cyx';
+        else c=(j-pos)<s.math.y?'cyy':'cyz';
+      }
+      edgeEls[j].setAttribute('class','larr'+(c?' '+c:''));
+      edgeEls[j].setAttribute('marker-end','url(#'+MK[c]+')');
+    }
+    /* nodes */
+    nodeEls.forEach((e,j)=>{
+      let c='lnode';
+      if(s.done&&s.res===j)c+=' ok ring';
+      else if(s.meet===j)c+=' act';
+      e.className=c;
+    });
+    /* pointer tags, stacked per node */
+    const names=s.phase===1?['slow','fast']:['i1','i2'];
+    const groups=new Map();
+    ['slow','fast','i1','i2'].forEach(nm=>{
+      const at=s[nm];
+      if(!names.includes(nm)||at===null||at===undefined){tags[nm].style.opacity=0;return}
+      if(!groups.has(at))groups.set(at,[]);groups.get(at).push(nm);
+    });
+    groups.forEach((list,at)=>{
+      const q=at<0?lay.nul:lay.P[at],d=at<0?{x:0,y:-1}:lay.D[at];
+      const ax=q.x+d.x*70,ay=q.y+d.y*44,dir=d.y>0.3?1:-1;
+      list.forEach((nm,i)=>{tags[nm].style.opacity=1;place(tags[nm],ax,ay+dir*i*26)});
+    });
+    /* x / y / z labels */
+    if(s.math){
+      const m=s.math;
+      if(m.x>0){const a=lay.P[0],b=lay.P[pos];mlab.x.textContent='x = '+m.x;mlab.x.style.opacity=1;place(mlab.x,(a.x+b.x)/2,a.y+44)}else mlab.x.style.opacity=0;
+      if(lay.L===1){
+        mlab.y.style.opacity=0;
+        const q=lay.P[pos];mlab.z.textContent='z = '+m.z;mlab.z.style.opacity=1;place(mlab.z,q.x,q.y-96);
+      }else{
+        const rad=Math.max(lay.R-46,lay.R*0.45);
+        if(m.y>0){const q=cyclePoint(m.y/2,rad);mlab.y.textContent='y = '+m.y;mlab.y.style.opacity=1;place(mlab.y,q.x,q.y)}else mlab.y.style.opacity=0;
+        const q=cyclePoint((m.y+lay.L)/2,rad);mlab.z.textContent='z = '+m.z;mlab.z.style.opacity=1;place(mlab.z,q.x,q.y);
+      }
+    }else Object.values(mlab).forEach(e=>e.style.opacity=0);
+    /* code + state */
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const fmt=v=>v===null||v===undefined?'–':(v<0?'None':'['+v+']');
+    const p2=s.phase===2;
+    $q('ka').textContent=p2?'index1':'slow';$q('kb').textContent=p2?'index2':'fast';$q('kc').textContent=p2?T('steps','步数'):T('round','轮次');
+    $q('va').textContent=fmt(p2?s.i1:s.slow);$q('vb').textContent=fmt(p2?s.i2:s.fast);
+    const vc=$q('vc');const prev=vc.textContent;const nv=p2?s.steps:s.round;vc.textContent=nv===null?'–':nv;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[3,2,0,4],1],
+    [T('Two nodes','两个节点'),[1,2],0],
+    [T('Long tail','长尾巴'),[5,8,1,7,3,9,2,6,4],6],
+    [T('No cycle','无环'),[1,2,3,4,5],-1],
+    [T('Single node','单个节点'),[1],-1]
+  ];
+  function parseVals(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=10&&a.every(x=>x>=0&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const v=parseVals($q('vin').value),pt=$q('pin').value.trim().replace('−','-');
+    const p=/^-?\d+$/.test(pt)?parseInt(pt,10):NaN;
+    if(!v){$q('err').textContent=T('Enter 1 to 10 whole numbers from 0 to 99, separated by commas.','请输入 1 到 10 个 0 到 99 之间的整数，用逗号分隔。');return false}
+    if(!(p>=-1&&p<v.length)){$q('err').textContent=T('pos must be −1 (no cycle) or an index from 0 to '+(v.length-1)+'.','pos 必须是 −1（无环）或 0 到 '+(v.length-1)+' 之间的下标。');return false}
+    $q('err').textContent='';setup(v,p);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('vin').addEventListener('input',()=>$q('err').textContent='');
+  $q('pin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('vin').value=p[1].join(', ');$q('pin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountCycle(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

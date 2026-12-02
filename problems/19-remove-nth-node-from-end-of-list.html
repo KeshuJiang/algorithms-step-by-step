@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove Nth Node From End of List · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='19';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const NTH_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> removeNthFromEnd(self, head, n):',
+'        dummy = ListNode(<span class="nb">0</span>, head)  <span class="cm"># '+T('a dummy node in front of head','在 head 前放一个虚拟节点')+'</span>',
+'        fast = slow = dummy',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(n + <span class="nb">1</span>):  <span class="cm"># '+T('fast goes n + 1 steps ahead','fast 先走 n + 1 步')+'</span>',
+'            fast = fast.next',
+'        <span class="kw">while</span> fast:  <span class="cm"># '+T('walk together until fast falls off the end','一起走，直到 fast 走出链表')+'</span>',
+'            fast = fast.next',
+'            slow = slow.next',
+'        slow.next = slow.next.next  <span class="cm"># '+T('skip the nth node from the end','跳过倒数第 n 个节点')+'</span>',
+'        <span class="kw">return</span> dummy.next'
+];
+
+const NTH_TEMPLATE=
+'<div class="eyebrow">'+T('Linked List','链表')+' · LeetCode 19</div>'+
+'<h1>'+T('Remove nth node from end of list','删除链表的倒数第 N 个结点')+'</h1>'+
+UI.statement(T('Given the <code>head</code> of a linked list, remove the <code>n</code>th node from the end of the list and return its head.','给你一个链表的头节点 <code>head</code>，删除链表的倒数第 <code>n</code> 个结点，并返回链表的头节点。'),
+  {input:'head = [1,2,3,4,5], n = 2',output:'[1,2,3,5]',explain:T('The 2nd node from the end is 4, so it is removed.','倒数第 2 个节点是 4，把它删除。')})+
+UI.approach_(T('<b>Two pointers with a fixed gap.</b> To delete a node, we need the node <i>before</i> it. Start <b>fast</b> and <b>slow</b> at a dummy node placed in front of the head, and move fast <b>n + 1</b> steps ahead. Then move both one step at a time. The gap stays n + 1, so when fast falls off the end (None), slow sits exactly one node before the nth node from the end. Because of the dummy, removing the head is no special case. One pass: O(n) time, O(1) space.','<b>保持固定间距的双指针。</b>要删除一个节点，需要找到它<i>前面</i>的节点。让 <b>fast</b> 和 <b>slow</b> 都从放在 head 前面的虚拟节点出发，先让 fast 走 <b>n + 1</b> 步，然后两者每次各走一步。间距始终是 n + 1，所以当 fast 走出链表（None）时，slow 正好停在倒数第 n 个节点的前一个。有了虚拟节点，删除头节点也不需要特殊处理。只遍历一遍：时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Blue</b> = the node to remove</span><span><b>Dashed node</b> = dummy</span><span><b>Orange bracket</b> = gap between slow and fast</span><span><b>Green arrow</b> = the new link that skips the node</span>','<span><b>蓝色</b> = 要删除的节点</span><span><b>虚线节点</b> = 虚拟节点</span><span><b>橙色括号</b> = slow 与 fast 之间的间距</span><span><b>绿色箭头</b> = 跳过该节点的新链接</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>fast</small><strong id="vfast">–</strong></div><div><small>slow</small><strong id="vslow">–</strong></div><div><small>'+T('gap','间距')+'</small><strong id="vgap">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="lin">head</label><input id="lin" style="width:260px" value="1, 2, 3, 4, 5"></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:80px" value="2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Slots: 0 = dummy, 1..L = the list nodes, L+1 = None. fast and slow are slots.
+   removed: the target has been unlinked (it drops below the row).
+   compact: the final layout, with the target gone and the rest closed up. */
+function buildNthSteps(vals,n){
+  const L=vals.length,t=L-n+1;
+  const name=s=>s===0?'dummy':s===L+1?'None':String(vals[s-1]);
+  const where=s=>s===0?T('the dummy','虚拟节点'):s===L+1?'None':T('node '+vals[s-1],'节点 '+vals[s-1]);
+  const out=[];
+  let st={dummy:false,fast:null,slow:null,band:false,removed:false,compact:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('The list has <b>'+L+'</b> node'+(L>1?'s':'')+'. The '+ord(n)+' node from the end is <b>'+vals[t-1]+'</b> (shown in blue). We want to unlink it in one pass, without first counting the length.','链表有 <b>'+L+'</b> 个节点，倒数第 '+n+' 个是 <b>'+vals[t-1]+'</b>（蓝色）。我们要在一次遍历中删除它，而不先去数链表长度。')});
+  push({line:2,tag:T('Dummy','虚拟节点'),dummy:true,msg:T('Put a <b>dummy</b> node in front of the head. Every real node now has a node before it, even the head, so removing the head works like removing any other node.','在 head 前面放一个<b>虚拟节点</b>。这样每个真实节点前面都有一个节点，包括 head，删除 head 就和删除其他节点一样。')});
+  push({line:3,tag:T('Start','出发'),fast:0,slow:0,band:true,msg:T('<b>fast</b> and <b>slow</b> both start at the dummy. The gap between them is 0.','<b>fast</b> 和 <b>slow</b> 都从虚拟节点出发，间距为 0。')});
+  let f=0,s=0;
+  for(let i=0;i<=n;i++){
+    push({line:4,tag:T('Lead','领先'),msg:T('i = <b>'+i+'</b> of range('+(n+1)+'). fast needs a lead of n + 1 = <b>'+(n+1)+'</b> steps.','i = <b>'+i+'</b>，range('+(n+1)+')。fast 需要领先 n + 1 = <b>'+(n+1)+'</b> 步。')});
+    f++;
+    push({line:5,tag:T('Lead','领先'),fast:f,msg:T('fast moves to <b>'+where(f)+'</b>. The gap is now <b>'+(f-s)+'</b>.'+(i===n?' That is the full n + 1 lead.':''),'fast 移动到 <b>'+where(f)+'</b>，间距变为 <b>'+(f-s)+'</b>。'+(i===n?'领先 n + 1 步完成。':''))});
+  }
+  while(true){
+    if(f===L+1){
+      push({line:6,tag:T('Stop','停止'),msg:T('fast is <b>None</b>: it has fallen off the end. With a gap of n + 1 = '+(n+1)+', slow is at <b>'+where(s)+'</b>, exactly one node before the '+ord(n)+' node from the end.','fast 是 <b>None</b>：已经走出链表。由于间距是 n + 1 = '+(n+1)+'，slow 停在 <b>'+where(s)+'</b>，正好是倒数第 '+n+' 个节点的前一个。')});
+      break;
+    }
+    push({line:6,tag:T('Walk','同行'),msg:T('fast is at '+where(f)+', not None, so both move one step. The gap stays <b>'+(f-s)+'</b>.','fast 在 '+where(f)+'，不是 None，两者各走一步。间距保持 <b>'+(f-s)+'</b>。')});
+    f++;
+    push({line:7,tag:T('Walk','同行'),fast:f,msg:T('fast moves to <b>'+where(f)+'</b>.','fast 移动到 <b>'+where(f)+'</b>。')});
+    s++;
+    push({line:8,tag:T('Walk','同行'),slow:s,msg:T('slow moves to <b>'+where(s)+'</b>. The gap is still <b>'+(f-s)+'</b>.','slow 移动到 <b>'+where(s)+'</b>，间距仍是 <b>'+(f-s)+'</b>。')});
+  }
+  push({line:9,tag:T('Unlink','删除'),band:false,removed:true,msg:T('slow.next is node <b>'+vals[t-1]+'</b>. Point slow.next at the node after it, '+where(t+1)+', so the list skips node '+vals[t-1]+'.','slow.next 是节点 <b>'+vals[t-1]+'</b>。让 slow.next 指向它后面的 '+where(t+1)+'，链表就跳过了节点 '+vals[t-1]+'。')});
+  const res=vals.filter((_,k)=>k!==t-1);
+  push({line:10,tag:T('Done','完成'),compact:true,fast:null,slow:null,done:true,msg:T('Return <b>dummy.next</b>'+(t===1?', which is now '+(res.length?'node '+res[0]:'None')+': the old head was the one removed':'')+'. The list is <b>['+res.join(',')+']</b>'+(res.length?'':', empty')+'.','返回 <b>dummy.next</b>'+(t===1?'，它现在是 '+(res.length?'节点 '+res[0]:'None')+'：被删除的正是原来的头节点':'')+'。链表变为 <b>['+res.join(',')+']</b>'+(res.length?'':'，空链表')+'。')});
+  return out;
+  function ord(k){return T(k+(k%10===1&&k%100!==11?'st':k%10===2&&k%100!==12?'nd':k%10===3&&k%100!==13?'rd':'th'),'第 '+k+' 个')}
+}
+
+/* The next arrows to draw for a step: {from, to, cls} between slots (L+1 = None).
+   Kept pure so the tests can check the arrows always form a valid list. */
+function nthEdges(st,L,n){
+  const t=L-n+1,e=[];
+  if(st.dummy)e.push({from:0,to:1});
+  for(let k=1;k<=L;k++)e.push({from:k,to:k+1});
+  if(!st.removed&&!st.compact)return e.map(x=>({...x,cls:''}));
+  return e.map(x=>{
+    if(x.from===t-1&&x.to===t)return st.compact?null:{...x,cls:'cut'};
+    if(x.from===t)return st.compact?null:{...x,cls:'cut'};
+    return {...x,cls:''};
+  }).filter(Boolean).concat([{from:t-1,to:t+1,cls:'new'}]);
+}
+
+function mountNth(root){
+  const LEFT=20,S=84,NY=60,NW=56,NH=40;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=NTH_TEMPLATE;
+  $q('code').innerHTML=NTH_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,vals=[],L=0,N=1,nodeEls=[],nullEl,svg,arrG,pFast,pSlow,band,SW=0;
+  const SH=NY+NH+140;
+  const sx=slot=>LEFT+slot*S;            /* left edge of an 84px slot */
+
+  function setup(v,n){
+    stop();
+    vals=v;L=v.length;N=n;steps=buildNthSteps(v,n);cur=0;
+    SW=LEFT+(L+2)*S+10;
+    stage.innerHTML='';
+    svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lsvg');
+    svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs>'+[['g','nfhd-g'],['a','nfhd-a'],['n','nfhd-n']].map(m=>'<marker id="nfm-'+m[0]+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="'+m[1]+'" d="M0 0L10 5L0 10z"/></marker>').join('')+'</defs><g></g>';
+    arrG=svg.lastChild;
+    stage.appendChild(svg);
+    nodeEls=[];
+    for(let k=0;k<=L;k++){
+      const d=document.createElement('div');
+      d.className='lnode'+(k===0?' dummy':'');d.textContent=k===0?'dummy':v[k-1];
+      stage.appendChild(d);nodeEls[k]=d;
+    }
+    nullEl=document.createElement('div');nullEl.className='lnull';nullEl.textContent='None';stage.appendChild(nullEl);
+    pFast=document.createElement('div');pFast.className='ptr up';pFast.innerHTML='<span>fast</span>';stage.appendChild(pFast);
+    pSlow=document.createElement('div');pSlow.className='ptr up nfslow';pSlow.innerHTML='<span>slow</span>';stage.appendChild(pSlow);
+    band=document.createElement('div');band.className='nfband';band.innerHTML='<span></span>';stage.appendChild(band);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  /* Where each slot is drawn for a step: {x, y} of the node's top-left corner. */
+  function layout(s){
+    const t=L-N+1,pos=[];
+    for(let k=0;k<=L+1;k++){
+      let slot=k;
+      if(s.compact&&k>t)slot=k-1;
+      pos[k]={x:sx(slot)+(S-NW)/2,y:NY+((s.removed||s.compact)&&k===t?78:0)};
+    }
+    return pos;
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const t=L-N+1,pos=layout(s);
+    for(let j=0;j<=L;j++){
+      const d=nodeEls[j];
+      d.style.transform='translate('+pos[j].x+'px,'+pos[j].y+'px)';
+      let c='lnode'+(j===0?' dummy':'');
+      if(j===t)c+=s.removed||s.compact?' dim':' alt';
+      else if(s.done&&j>0)c+=' ok';
+      if(s.removed&&!s.compact&&j===t-1)c+=' ring';
+      d.className=c;
+      d.style.opacity=j===0&&!s.dummy?0:(s.compact&&j===t?0:'');
+    }
+    nullEl.style.transform='translate('+pos[L+1].x+'px,'+pos[L+1].y+'px)';
+    /* arrows */
+    arrG.innerHTML='';
+    nthEdges(s,L,N).forEach(e=>{
+      const a=pos[e.from],b=pos[e.to];
+      const x1=a.x+NW,y1=a.y+NH/2,x2=b.x-2,y2=b.y+NH/2;
+      let d;
+      if(e.cls==='new'&&!s.compact){const top=NY-34;d='M'+(a.x+NW-10)+' '+a.y+' C'+(a.x+NW)+' '+top+' '+(b.x+10)+' '+top+' '+(b.x+12)+' '+(b.y-2)}
+      else d='M'+x1+' '+y1+' L'+x2+' '+y2;
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d',d);p.setAttribute('class','larr'+(e.cls?' '+e.cls:''));
+      p.setAttribute('marker-end','url(#nfm-'+(e.cls==='new'?'n':'g')+')');
+      arrG.appendChild(p);
+    });
+    /* pointers: fast on the first row below the nodes, slow on the second */
+    const place=(el,slot,row)=>{
+      if(slot===null){el.style.opacity=0;return}
+      el.style.opacity=1;el.style.transform='translate('+sx(slot)+'px,'+(NY+NH+12+row*32)+'px)';
+    };
+    place(pFast,s.fast,0);place(pSlow,s.slow,1);
+    if(s.band&&s.fast!==null){
+      const x1=sx(s.slow)+S/2,x2=sx(s.fast)+S/2,w=Math.max(x2-x1,2);
+      band.style.opacity=1;band.style.width=w+'px';
+      band.style.transform='translate('+x1+'px,'+(NY+NH+84)+'px)';
+      band.firstChild.textContent=T('gap = ','间距 = ')+(s.fast-s.slow);
+    }else band.style.opacity=0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const nm=x=>x===null?'–':x===0?'dummy':x===L+1?'None':vals[x-1];
+    $q('vfast').textContent=nm(s.fast);
+    $q('vslow').textContent=nm(s.slow);
+    const vg=$q('vgap');const prev=vg.textContent;
+    vg.textContent=s.fast===null?'–':s.fast-s.slow;
+    if(prev!==vg.textContent){vg.classList.add('pop');setTimeout(()=>vg.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,2,3,4,5],2],
+    [T('Single node','单个节点'),[1],1],
+    [T('Remove the tail','删除尾节点'),[1,2],1],
+    [T('Remove the head','删除头节点'),[1,2,3],3]
+  ];
+  function parseList(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=8&&a.every(x=>x>=0&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const v=parseList($q('lin').value),nt=$q('nin').value.trim();
+    const n=/^\d+$/.test(nt)?parseInt(nt,10):NaN;
+    if(!v){$q('err').textContent=T('Enter 1 to 8 whole numbers from 0 to 99 for head, separated by commas.','head 请输入 1 到 8 个 0 到 99 之间的整数，用逗号分隔。');return false}
+    if(!(n>=1&&n<=v.length)){$q('err').textContent=T('n must be a whole number from 1 to the length of the list ('+v.length+').','n 必须是 1 到链表长度（'+v.length+'）之间的整数。');return false}
+    $q('err').textContent='';setup(v,n);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('lin').addEventListener('input',()=>$q('err').textContent='');
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('lin').value=p[1].join(', ');$q('nin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountNth(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

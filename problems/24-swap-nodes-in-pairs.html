@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swap Nodes in Pairs · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='24';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const SWAP_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> swapPairs(self, head):',
+'        dummy = ListNode(next=head)  <span class="cm"># '+T('a dummy node before head','在 head 前放一个虚拟头节点')+'</span>',
+'        cur = dummy',
+'        <span class="kw">while</span> cur.next <span class="kw">and</span> cur.next.next:  <span class="cm"># '+T('a full pair follows cur','cur 后面还有完整的一对')+'</span>',
+'            temp = cur.next  <span class="cm"># '+T('first node of the pair','这一对的第一个节点')+'</span>',
+'            temp1 = cur.next.next.next  <span class="cm"># '+T('the node after the pair','这一对之后的节点')+'</span>',
+'            cur.next = cur.next.next  <span class="cm"># '+T('step 1: cur → second','步骤一：cur → 第二个')+'</span>',
+'            cur.next.next = temp  <span class="cm"># '+T('step 2: second → first','步骤二：第二个 → 第一个')+'</span>',
+'            temp.next = temp1  <span class="cm"># '+T('step 3: first → the rest','步骤三：第一个 → 后面的部分')+'</span>',
+'            cur = cur.next.next  <span class="cm"># '+T('jump past the swapped pair','跳过交换好的这一对')+'</span>',
+'        <span class="kw">return</span> dummy.next'
+];
+
+const SWAP_TEMPLATE=
+'<div class="eyebrow">'+T('Linked List','链表')+' · LeetCode 24</div>'+
+'<h1>'+T('Swap nodes in pairs','两两交换链表中的节点')+'</h1>'+
+UI.statement(T('Given the <code>head</code> of a linked list, swap every two adjacent nodes and return the new head. You must change the links between nodes, not the values stored in them. If the list has an odd number of nodes, the last one stays where it is.','给你链表的头节点 <code>head</code>，两两交换其中相邻的节点，并返回交换后链表的头节点。必须修改节点之间的连接，而不是修改节点里的值。如果节点数是奇数，最后一个节点保持不动。'),
+  {input:'head = [1,2,3,4]',output:'[2,1,4,3]',explain:T('1 and 2 trade places, then 3 and 4 do.','1 和 2 交换位置，然后 3 和 4 交换位置。')})+
+UI.approach_(T('<b>Dummy head + three rewires.</b> Put a dummy node in front so the first pair is handled like every other pair. <b>cur</b> always sits just before the next pair. For each pair, save the first node (<b>temp</b>) and the node after the pair (<b>temp1</b>), then rewire three links: cur → second, second → first, first → the rest. Move <b>cur</b> two nodes forward and repeat. Each node is visited once: O(n) time, O(1) extra space.','<b>虚拟头节点 + 三次改连。</b>在最前面放一个虚拟头节点，这样第一对和其他对的处理方式完全一样。<b>cur</b> 始终停在下一对的前面。对每一对，先保存第一个节点（<b>temp</b>）和这一对之后的节点（<b>temp1</b>），再改三条连接：cur → 第二个，第二个 → 第一个，第一个 → 后面的部分。然后把 <b>cur</b> 向前移两个节点，重复。每个节点只处理一次：时间 O(n)，额外空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Arrow</b> = a node\'s next pointer</span><span><b>Orange arrow</b> = link just changed</span><span><b>Faded dashed arrow</b> = the link it replaced</span><span><b>Purple</b> = pair being swapped</span><span><b>Green</b> = already swapped</span>','<span><b>箭头</b> = 节点的 next 指针</span><span><b>橙色箭头</b> = 刚刚修改的连接</span><span><b>淡色虚线箭头</b> = 被替换掉的旧连接</span><span><b>紫色</b> = 正在交换的一对</span><span><b>绿色</b> = 已经交换好</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>cur</small><strong id="vcur">–</strong></div><div><small>temp</small><strong id="vtemp">–</strong></div><div><small>temp1</small><strong id="vtemp1">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="lin">head</label><input id="lin" style="width:380px" value="1, 2, 3, 4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Node ids: 0 = dummy, 1..n = list nodes in their original order, -1 = None.
+   next[id] is where that node's next pointer goes; slot[id] is where it is drawn.
+   act = arrows changed in this step, ghost = the arrow it replaced. */
+function buildSwapSteps(vals){
+  const n=vals.length;
+  const name=id=>id===0?'dummy':id===-1?'None':''+vals[id-1];
+  const B=id=>'<b>'+name(id)+'</b>';
+  const listOf=(next)=>{const a=[];let c=next[0],g=0;while(c!==-1&&g++<=n){a.push(vals[c-1]);c=next[c]}return '['+a.join(', ')+']'};
+  const next=[];for(let i=0;i<=n;i++)next[i]=i<n?i+1:-1;
+  const slot=[];for(let i=0;i<=n;i++)slot[i]=i;
+  const out=[];
+  let st={next:next.slice(),slot:slot.slice(),cur:null,temp:null,temp1:null,pair:[],done:[],act:[],ghost:null,line:1,tag:'',msg:'',relaid:false};
+  const push=p=>{st={act:[],ghost:null,relaid:false,...st,...p};out.push(st);st={...st,act:[],ghost:null,relaid:false}};
+  const setNext=(a,b)=>{const nx=st.next.slice();nx[a]=b;return nx};
+  push({line:1,tag:T('The problem','题目'),msg:T('The list has <b>'+n+'</b> node'+(n===1?'':'s')+'. Swap every two neighbors by relinking the nodes, not by copying values.','链表有 <b>'+n+'</b> 个节点。通过修改连接（而不是复制值）把每两个相邻节点交换位置。')});
+  push({line:2,tag:T('Dummy head','虚拟头节点'),act:[0],msg:T('Put a <b>dummy</b> node in front of head. Now even the first pair has a node before it, so every pair is handled the same way.','在 head 前面放一个 <b>dummy</b> 节点。这样连第一对前面也有节点，每一对的处理方式都一样。')});
+  let cur=0;
+  push({line:3,tag:T('Pointer','指针'),cur,msg:T('<b>cur</b> starts at dummy. It always sits just <b>before</b> the next pair to swap.','<b>cur</b> 从 dummy 开始。它总是停在下一对要交换的节点<b>之前</b>。')});
+  while(true){
+    const a=st.next[cur],b=a===-1?-1:st.next[a];
+    if(a===-1||b===-1){
+      push({line:4,tag:T('Check','检查'),pair:[],msg:a===-1?T('cur.next is <b>None</b>: no nodes are left after '+B(cur)+'. Stop.','cur.next 是 <b>None</b>：'+B(cur)+' 后面已经没有节点了。停止。'):T('cur.next is '+B(a)+' but cur.next.next is <b>None</b>. A single node has no partner, so it stays put. Stop.','cur.next 是 '+B(a)+'，但 cur.next.next 是 <b>None</b>。只剩一个节点，没有可以配对的，保持不动。停止。')});
+      break;
+    }
+    push({line:4,tag:T('Check','检查'),pair:[a,b],msg:T('After '+B(cur)+' comes a full pair: '+B(a)+' and '+B(b)+'. Swap them.','在 '+B(cur)+' 后面有完整的一对：'+B(a)+' 和 '+B(b)+'。交换它们。')});
+    push({line:5,tag:T('Save','保存'),temp:a,msg:T('<b>temp</b> = '+B(a)+', the first node of the pair. Once cur stops pointing at it, temp is how we still reach it.','<b>temp</b> = '+B(a)+'，这一对的第一个节点。等 cur 不再指向它时，还能通过 temp 找到它。')});
+    const c=st.next[b];
+    push({line:6,tag:T('Save','保存'),temp1:c,msg:c===-1?T('<b>temp1</b> = cur.next.next.next = <b>None</b>: nothing comes after this pair.','<b>temp1</b> = cur.next.next.next = <b>None</b>：这一对后面没有节点了。'):T('<b>temp1</b> = '+B(c)+', the first node after the pair. Step 2 will overwrite '+B(b)+'.next, so save it now or the rest of the list is lost.','<b>temp1</b> = '+B(c)+'，这一对之后的第一个节点。步骤二会覆盖 '+B(b)+'.next，所以现在不存下来，后面的链表就丢了。')});
+    push({line:7,tag:T('Step 1','步骤一'),next:setNext(cur,b),act:[cur],ghost:[cur,a],msg:T(B(cur)+'.next = '+B(b)+'. cur now skips straight to the second node, which becomes the front of the pair.',B(cur)+'.next = '+B(b)+'。cur 直接指向第二个节点，它会成为这一对的新开头。')});
+    push({line:8,tag:T('Step 2','步骤二'),next:setNext(b,a),act:[b],ghost:[b,c],msg:T(B(b)+'.next = temp = '+B(a)+'. The second node now points back at the first. For a moment '+B(a)+' and '+B(b)+' point at each other; the rest of the list is still safe in temp1.',B(b)+'.next = temp = '+B(a)+'。第二个节点反过来指向第一个。此刻 '+B(a)+' 和 '+B(b)+' 互相指向对方；后面的链表还安全地存在 temp1 里。')});
+    push({line:9,tag:T('Step 3','步骤三'),next:setNext(a,c),act:[a],ghost:[a,b],msg:T(B(a)+'.next = temp1 = '+B(c)+'. The first node, now in second place, links on to the rest of the list.',B(a)+'.next = temp1 = '+B(c)+'。第一个节点现在排在第二位，它接上后面的链表。')});
+    const sl=st.slot.slice(),t=sl[a];sl[a]=sl[b];sl[b]=t;
+    push({line:9,tag:T('Redraw','重新排列'),slot:sl,pair:[],done:st.done.concat([a,b]),relaid:true,msg:T('The links now read '+B(cur)+' → '+B(b)+' → '+B(a)+' → '+B(c)+'. Slide the two nodes so the picture matches. The list so far: <b>'+listOf(st.next)+'</b>.','现在的连接是 '+B(cur)+' → '+B(b)+' → '+B(a)+' → '+B(c)+'。把两个节点滑到对应的位置，让图和连接一致。目前的链表：<b>'+listOf(st.next)+'</b>。')});
+    cur=a;
+    push({line:10,tag:T('Move','移动'),cur,temp:null,temp1:null,msg:T('cur = cur.next.next = '+B(a)+'. cur jumps over the swapped pair and sits just before the next one.','cur = cur.next.next = '+B(a)+'。cur 跳过交换好的这一对，停在下一对之前。')});
+  }
+  const res=listOf(st.next);
+  push({line:11,tag:T('Done','完成'),cur:null,temp:null,temp1:null,pair:[],done:true,ret:true,msg:T('Return <b>dummy.next</b>, the real head: <b>'+res+'</b>.','返回 <b>dummy.next</b>，也就是真正的头节点：<b>'+res+'</b>。')});
+  return out;
+}
+
+function mountSwapPairs(root){
+  const S=84,OFF=12,NY=78,NW=56,NH=40,PY=NY+NH+50,PG=30;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=SWAP_TEMPLATE;
+  $q('code').innerHTML=SWAP_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,vals=[],n=0,nodeEls=[],nullEl,svg,arrowLayer,ptrs={},SW=0,SH=0,lastSlots='';
+  const left=sl=>OFF+sl*S+(S-NW)/2;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+
+  function setup(v){
+    stop();
+    vals=v;n=v.length;steps=buildSwapSteps(v);cur=0;lastSlots='';
+    SW=OFF+Math.max(n+2,5)*S+12;SH=PY+3*PG+16;
+    stage.innerHTML='';
+    svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    const defs=el('defs',{});
+    [['sp2m','#a08d79'],['sp2ma','#d9825a']].forEach(([id,c])=>{
+      const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});
+      m.appendChild(el('path',{d:'M0 0 L10 5 L0 10 z',fill:c}));defs.appendChild(m);
+    });
+    svg.appendChild(defs);
+    arrowLayer=el('g',{});svg.appendChild(arrowLayer);
+    stage.appendChild(svg);
+    nodeEls=[];
+    for(let id=0;id<=n;id++){
+      const d=document.createElement('div');
+      d.className='lnode'+(id===0?' dummy':'');d.textContent=id===0?'dummy':vals[id-1];
+      stage.appendChild(d);nodeEls[id]=d;
+    }
+    nullEl=document.createElement('div');nullEl.className='lnull';nullEl.textContent='null';stage.appendChild(nullEl);
+    nullEl.style.transform='translate('+left(n+1)+'px,'+NY+'px)';
+    ptrs={};
+    [['cur',''],['temp',' sp2t'],['temp1',' sp2u']].forEach(([k,c],r)=>{
+      const p=document.createElement('div');p.className='ptr up'+c;p.innerHTML='<span></span>';p.style.opacity=0;p.dataset.row=r;
+      stage.appendChild(p);ptrs[k]=p;
+    });
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  /* Path for an arrow from the node in slot a to the node in slot b. */
+  function arrowD(a,b){
+    const xa=left(a),xb=left(b),my=NY+NH/2;
+    if(b===a+1)return 'M'+(xa+NW)+' '+my+' L'+(xb-2)+' '+my;
+    const span=Math.abs(b-a);
+    if(b>a){const h=NY-26-span*8;return 'M'+(xa+NW-12)+' '+NY+' C'+(xa+NW-12)+' '+h+' '+(xb+12)+' '+h+' '+(xb+12)+' '+(NY-2)}
+    const y0=NY+NH+4,h=y0+22+span*8;
+    return 'M'+(xa+12)+' '+y0+' C'+(xa+12)+' '+h+' '+(xb+NW-12)+' '+h+' '+(xb+NW-12)+' '+(y0+2);
+  }
+  const slotOf=(s,id)=>id===-1?n+1:s.slot[id];
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const doneSet=s.done===true?null:s.done;
+    for(let id=0;id<=n;id++){
+      const d=nodeEls[id];
+      d.style.transform='translate('+left(s.slot[id])+'px,'+NY+'px)';
+      let c='lnode'+(id===0?' dummy':'');
+      if(id>0){
+        if(s.pair.includes(id))c+=' win';
+        else if(doneSet===null||doneSet.includes(id))c+=' ok';
+      }
+      if(s.cur===id)c+=' ring';
+      d.className=c;
+    }
+    /* Only the dummy is shown before line 2. */
+    nodeEls[0].style.opacity=k===0?0:1;
+    const slots=s.slot.join(',');
+    let h='';
+    for(let id=0;id<=n;id++){
+      if(id===0&&k===0)continue;
+      const to=s.next[id];
+      const cls='larr'+(s.act.includes(id)?' act':'');
+      h+='<path class="'+cls+'" d="'+arrowD(s.slot[id],slotOf(s,to))+'" marker-end="url(#'+(s.act.includes(id)?'sp2ma':'sp2m')+')"/>';
+    }
+    if(s.ghost)h+='<path class="larr cut" d="'+arrowD(s.slot[s.ghost[0]],slotOf(s,s.ghost[1]))+'" marker-end="url(#sp2m)"/>';
+    arrowLayer.innerHTML=h;
+    if(lastSlots&&lastSlots!==slots){arrowLayer.classList.remove('sp2fade');void stage.offsetWidth;arrowLayer.classList.add('sp2fade')}
+    else if(lastSlots===slots)arrowLayer.classList.remove('sp2fade');
+    lastSlots=slots;
+    const put=(key,id)=>{
+      const p=ptrs[key];
+      if(id===null||id===undefined){p.style.opacity=0;return}
+      p.style.opacity=1;p.firstChild.textContent=key;
+      p.style.transform='translate('+(OFF+slotOf(s,id)*S)+'px,'+(PY+(+p.dataset.row)*PG)+'px)';
+    };
+    put('cur',s.cur);put('temp',s.temp);put('temp1',s.temp1);
+    const nm=id=>id===null||id===undefined?'–':id===0?'dummy':id===-1?'None':vals[id-1];
+    $q('vcur').textContent=nm(s.cur);$q('vtemp').textContent=nm(s.temp);$q('vtemp1').textContent=nm(s.temp1);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,2,3,4]],
+    [T('Odd length','奇数长度'),[1,2,3,4,5]],
+    [T('Empty','空链表'),[]],
+    [T('One node','单个节点'),[1]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+    if(t==='')return [];
+    if(!/^\d+(\s*,\s*\d+)*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length<=8&&a.every(x=>x>=0&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('lin').value);
+    if(!a){$q('err').textContent=T('Enter 0 to 8 whole numbers from 0 to 99, separated by commas, like 1, 2, 3, 4.','请输入 0 到 8 个 0 到 99 之间的整数，用逗号分隔，例如 1, 2, 3, 4。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('lin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('lin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountSwapPairs(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

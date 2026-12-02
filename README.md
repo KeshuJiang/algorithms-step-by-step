@@ -27,6 +27,12 @@ python3 -m http.server 8000
 | 977 | Squares of a Sorted Array | Array | `problems/977-squares-of-a-sorted-array.html` |
 | 209 | Minimum Size Subarray Sum | Array | `problems/209-minimum-size-subarray-sum.html` |
 | 59 | Spiral Matrix II | Array | `problems/59-spiral-matrix-ii.html` |
+| 203 | Remove Linked List Elements | Linked List | `problems/203-remove-linked-list-elements.html` |
+| 707 | Design Linked List | Linked List | `problems/707-design-linked-list.html` |
+| 206 | Reverse Linked List | Linked List | `problems/206-reverse-linked-list.html` |
+| 24 | Swap Nodes in Pairs | Linked List | `problems/24-swap-nodes-in-pairs.html` |
+| 19 | Remove Nth Node From End of List | Linked List | `problems/19-remove-nth-node-from-end-of-list.html` |
+| 142 | Linked List Cycle II | Linked List | `problems/142-linked-list-cycle-ii.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |
