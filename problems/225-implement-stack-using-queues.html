@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implement Stack using Queues · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='225';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const STACK_CODE=[
+K('from')+' collections '+K('import')+' deque'+C(T('a double-ended queue','双端队列')),
+'',
+K('class')+' MyStack:',
+'    '+K('def')+' __init__(self):',
+'        self.que = deque()'+C(T('one queue: front on the left, back on the right','一个队列：左边是队头，右边是队尾')),
+'',
+'    '+K('def')+' push(self, x: '+N('int')+') -> '+K('None')+':',
+'        self.que.append(x)'+C(T('add at the back','加到队尾')),
+'',
+'    '+K('def')+' pop(self) -> '+N('int')+':',
+'        '+K('if')+' self.empty():',
+'            '+K('return None'),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('len')+'(self.que) - '+N('1')+'):'+C(T('move everything except the last one','除最后一个外全部挪走')),
+'            self.que.append(self.que.popleft())'+C(T('front → back','队头 → 队尾')),
+'        '+K('return')+' self.que.popleft()'+C(T('the newest element is now at the front','最新的元素现在在队头')),
+'',
+'    '+K('def')+' top(self) -> '+N('int')+':',
+'        '+K('if')+' self.empty():',
+'            '+K('return None'),
+'        '+K('return')+' self.que[-'+N('1')+']'+C(T('last element = top of the stack','最后一个元素 = 栈顶')),
+'',
+'    '+K('def')+' empty(self) -> '+N('bool')+':',
+'        '+K('return not')+' self.que'+C(T('an empty deque counts as False','空的 deque 视为 False'))
+];
+
+const STACK_TEMPLATE=
+'<div class="eyebrow">'+T('Stack &amp; Queue','栈与队列')+' · LeetCode 225</div>'+
+'<h1>'+T('Implement stack using queues','用队列实现栈')+'</h1>'+
+UI.statement(T('Implement a last-in-first-out (LIFO) stack using only queue operations: add to the back, look at or remove from the front, size, and is-empty. The class <code>MyStack</code> supports <code>push(x)</code> (put x on top), <code>pop()</code> (remove and return the top), <code>top()</code> (return the top without removing it), and <code>empty()</code>.','只用队列的基本操作（加到队尾、查看或移除队头、求大小、判空）实现一个后进先出（LIFO）的栈。类 <code>MyStack</code> 支持 <code>push(x)</code>（把 x 放到栈顶）、<code>pop()</code>（移除并返回栈顶）、<code>top()</code>（返回栈顶但不移除）和 <code>empty()</code>。'),
+  {input:'["MyStack", "push", "push", "top", "pop", "empty"]\n[[], [1], [2], [], [], []]',output:'[null, null, null, 2, 2, false]',explain:T('After pushing 1 and 2, the top is 2. pop() removes 2, and the stack still holds 1, so it is not empty.','压入 1 和 2 后栈顶是 2。pop() 移除 2，栈里还剩 1，所以不为空。')})+
+UI.approach_(T('<b>One queue, rotated.</b> A stack takes from the end that was filled last, but a queue only takes from the front. Keep the newest element at the <b>back</b> of the queue. To pop it, move the <b>n − 1</b> elements in front of it to the back, one by one (popleft, then append). The newest element is then at the front, and one more popleft returns it. push and top are O(1); pop is O(n). <b>deque</b> (from Python\'s <code>collections</code> module) is a double-ended queue: <code>append</code> adds at the back and <code>popleft</code> removes from the front, both in O(1).','<b>一个队列，循环挪动。</b>栈从最后放入的那一端取元素，而队列只能从队头取。让最新的元素待在队列的<b>队尾</b>。要弹出它，就把它前面的 <b>n − 1</b> 个元素逐个挪到队尾（先 popleft 再 append）。这样最新的元素就到了队头，再 popleft 一次就能返回它。push 和 top 是 O(1)，pop 是 O(n)。<b>deque</b>（来自 Python 的 <code>collections</code> 模块）是双端队列：<code>append</code> 加到队尾，<code>popleft</code> 从队头移除，都是 O(1)。'))+
+'<div class="legend">'+T('<span><b>Tube</b> = the queue, front on the left</span><span><b>Blue</b> = back of the queue = top of the stack</span><span><b>Orange</b> = moving front → back</span><span><b>Green</b> = being returned</span><span><b>Chips</b> = the operations and what they return</span>','<span><b>管道</b> = 队列，左边是队头</span><span><b>蓝色</b> = 队尾 = 栈顶</span><span><b>橙色</b> = 正从队头挪到队尾</span><span><b>绿色</b> = 正被返回</span><span><b>标签</b> = 各个操作及其返回值</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>len(que)</small><strong id="vlen">–</strong></div><div><small>'+T('rotations','挪动次数')+'</small><strong id="vrot">–</strong></div><div><small>'+T('returned','返回值')+'</small><strong id="vout">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="oin">'+T('Operations','操作')+'</label><input id="oin" style="width:420px" value="push 1; push 2; top; pop; empty"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Parse "push 1; push(2); pop; top; empty" into [{op, v}], or return {err}. */
+function parseStackOps(t){
+  const parts=String(t).split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).filter(p=>!/^MyStack(\(\))?$/i.test(p));
+  if(parts.length<1||parts.length>12)return {err:T('Enter 1 to 12 operations separated by semicolons, like push 1; pop; top.','请输入 1 到 12 个操作，用分号分隔，例如 push 1; pop; top。')};
+  const ops=[];
+  for(const p of parts){
+    let m=p.match(/^push\s*\(?\s*(-?\d+)\s*\)?$/i);
+    if(m){const v=+m[1];if(v<0||v>99)return {err:T('Values must be whole numbers from 0 to 99.','值必须是 0 到 99 之间的整数。')};ops.push({op:'push',v});continue}
+    m=p.match(/^(pop|top|empty)\s*(\(\s*\))?$/i);
+    if(m){ops.push({op:m[1].toLowerCase()});continue}
+    return {err:T('Could not read "'+p+'". Use push v, pop, top, or empty.','无法识别 "'+p+'"。请使用 push v、pop、top 或 empty。')};
+  }
+  return {ops};
+}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   que = element ids from front to back; vals[id] = value. res[k] = what op k returned
+   (undefined = not run yet, null = None, true/false, or a number). */
+function buildStackSteps(ops){
+  const vals=[];
+  const out=[];
+  const fmt=v=>v===null?'None':v===true?'True':v===false?'False':String(v);
+  let st={que:[],vals,opi:-1,res:ops.map(()=>undefined),rot:null,last:null,arc:null,enter:null,leave:null,peek:null,line:4,tag:'',msg:''};
+  const push=p=>{st={...st,arc:null,enter:null,leave:null,peek:null,...p};out.push(st)};
+  const setRes=(k,v)=>{const r=st.res.slice();r[k]=v;return r};
+  push({line:4,tag:T('Constructor','构造'),msg:T('<b>MyStack()</b> creates an empty <b>deque</b>. A deque (double-ended queue, from Python\'s collections module) can add and remove at both ends in O(1), but here we use it as a plain queue: <b>append</b> adds at the back (right) and <b>popleft</b> removes from the front (left).','<b>MyStack()</b> 创建一个空的 <b>deque</b>。deque（双端队列，来自 Python 的 collections 模块）两端都能在 O(1) 内增删，但这里只把它当普通队列用：<b>append</b> 加到队尾（右边），<b>popleft</b> 从队头（左边）移除。')});
+  let firstPush=true,firstPop=true;
+  ops.forEach((o,k)=>{
+    const n=st.que.length;
+    if(o.op==='push'){
+      const id=vals.length;vals.push(o.v);
+      const que=st.que.concat([id]);
+      push({line:7,tag:'push('+o.v+')',opi:k,que,enter:id,rot:null,last:null,res:setRes(k,null),msg:T('<b>append('+o.v+')</b> puts '+o.v+' at the back of the queue.'+(firstPush?' The newest element is the top of the stack, so the <b>back</b> of the queue is always the top.':' It is now the top of the stack.')+' push returns nothing (None).','<b>append('+o.v+')</b> 把 '+o.v+' 放到队尾。'+(firstPush?'最新的元素就是栈顶，所以队列的<b>队尾</b>始终是栈顶。':'它现在是栈顶。')+'push 没有返回值（None）。')});
+      firstPush=false;
+    }else if(o.op==='pop'){
+      push({line:10,tag:'pop()',opi:k,rot:null,last:null,msg:T('<b>pop()</b>: first ask <b>empty()</b>. The queue holds '+n+' element'+(n===1?'':'s')+', so it is '+(n?'not ':'')+'empty.','<b>pop()</b>：先调用 <b>empty()</b>。队列里有 '+n+' 个元素，所以'+(n?'不':'')+'为空。')});
+      if(!n){
+        push({line:11,res:setRes(k,null),last:null,msg:T('Nothing to pop, so it returns <b>None</b>.','没有可弹出的元素，返回 <b>None</b>。')});
+        return;
+      }
+      const topId=st.que[n-1];
+      push({line:12,rot:0,msg:n===1?T('The top '+vals[topId]+' is the only element, so it is already at the front. <b>range(len(self.que) − 1)</b> is range(0), which is empty, so the loop body does not run.','栈顶 '+vals[topId]+' 是唯一的元素，已经在队头了。<b>range(len(self.que) − 1)</b> 是 range(0)，是空的，所以循环体一次都不执行。'):T('The top of the stack is the back element, <b>'+vals[topId]+'</b>, but a queue can only remove from the front. So move the <b>'+(n-1)+'</b> element'+(n-1===1?'':'s')+' in front of it to the back. '+(firstPop?'<b>range(len(self.que) − 1)</b> = range('+(n-1)+') gives i = '+[...Array(n-1).keys()].join(', ')+': one turn per element to move.':'The loop runs '+(n-1)+' time'+(n-1===1?'':'s')+'.'),'栈顶是队尾的 <b>'+vals[topId]+'</b>，但队列只能从队头移除。所以要把它前面的 <b>'+(n-1)+'</b> 个元素挪到队尾。'+(firstPop?'<b>range(len(self.que) − 1)</b> = range('+(n-1)+') 产生 i = '+[...Array(n-1).keys()].join(', ')+'，每个要挪的元素一轮。':'循环执行 '+(n-1)+' 次。'))});
+      for(let i=0;i<n-1;i++){
+        const id=st.que[0];
+        const que=st.que.slice(1).concat([id]);
+        push({line:13,que,arc:id,rot:i+1,msg:T('i = '+i+': <b>popleft()</b> takes <b>'+vals[id]+'</b> off the front, and <b>append</b> puts it at the back. ('+(i+1)+' of '+(n-1)+')','i = '+i+'：<b>popleft()</b> 从队头取出 <b>'+vals[id]+'</b>，<b>append</b> 把它放到队尾。（第 '+(i+1)+' / '+(n-1)+' 次）')});
+      }
+      const que=st.que.slice(1);
+      push({line:14,que,leave:topId,last:vals[topId],res:setRes(k,vals[topId]),msg:T('Now the newest element <b>'+vals[topId]+'</b> is at the front, and the others are back in their original order behind it. <b>popleft()</b> removes it and pop returns <b>'+vals[topId]+'</b>.'+(n>1?' That took '+(n-1)+' moves: pop is O(n).':''),'现在最新的元素 <b>'+vals[topId]+'</b> 在队头，其他元素按原来的顺序排在它后面。<b>popleft()</b> 移除它，pop 返回 <b>'+vals[topId]+'</b>。'+(n>1?'这次挪动了 '+(n-1)+' 次：pop 是 O(n)。':''))});
+      firstPop=false;
+    }else if(o.op==='top'){
+      push({line:17,tag:'top()',opi:k,rot:null,last:null,msg:T('<b>top()</b>: first ask <b>empty()</b>. The queue holds '+n+' element'+(n===1?'':'s')+', so it is '+(n?'not ':'')+'empty.','<b>top()</b>：先调用 <b>empty()</b>。队列里有 '+n+' 个元素，所以'+(n?'不':'')+'为空。')});
+      if(!n){push({line:18,res:setRes(k,null),last:null,msg:T('There is no top, so it returns <b>None</b>.','没有栈顶，返回 <b>None</b>。')});return}
+      const id=st.que[n-1];
+      push({line:19,peek:id,last:vals[id],res:setRes(k,vals[id]),msg:T('<b>self.que[-1]</b> is the last element: in Python, index −1 counts from the end. The back of the queue is the top of the stack, so top returns <b>'+vals[id]+'</b> and leaves it in place. No rotation needed: O(1).','<b>self.que[-1]</b> 是最后一个元素：在 Python 中，下标 −1 表示从末尾数第一个。队尾就是栈顶，所以 top 返回 <b>'+vals[id]+'</b>，并且不移除它。不需要挪动：O(1)。')});
+    }else{
+      const e=!n;
+      push({line:22,tag:'empty()',opi:k,rot:null,last:e,res:setRes(k,e),msg:T('<b>not self.que</b>: an empty deque counts as False, so <b>not</b> turns it into True only when the queue is empty. len(que) = '+n+', so empty returns <b>'+fmt(e)+'</b>.','<b>not self.que</b>：空的 deque 视为 False，所以只有队列为空时 <b>not</b> 才得到 True。len(que) = '+n+'，所以 empty 返回 <b>'+fmt(e)+'</b>。')});
+    }
+  });
+  const lc='[null'+st.res.map(v=>', '+(v===null?'null':v===true?'true':v===false?'false':v)).join('')+']';
+  push({line:-1,tag:T('Done','完成'),opi:-1,rot:null,done:true,msg:T('All operations ran. In LeetCode\'s format (null is Python\'s None, the first null is the constructor) the outputs are <b>'+lc+'</b>.','所有操作都执行完了。按 LeetCode 的格式（null 就是 Python 的 None，第一个 null 来自构造函数），输出是 <b>'+lc+'</b>。')});
+  return out;
+}
+
+function mountStack(root){
+  const SLOT=60,TX=96,CHW=128,CHG=8;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=STACK_TEMPLATE;
+  $q('code').innerHTML=STACK_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+(l||' ')+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,ops=[],cells=[],chips=[],ptrBack,SW=0,SH=0,TY=0,cap=4;
+  const fmt=v=>v===null?'None':v===true?'True':v===false?'False':String(v);
+  const opLabel=o=>o.op==='push'?'push('+o.v+')':o.op+'()';
+  const slotX=i=>TX+12+i*SLOT;
+  const leaveX=()=>TX-SLOT-6;
+
+  function setup(o){
+    stop();
+    ops=o;steps=buildStackSteps(o);cur=0;
+    cap=Math.max(4,...steps.map(s=>s.que.length));
+    SW=Math.max(TX+cap*SLOT+24+110,560);
+    const cols=Math.max(1,Math.floor((SW-12)/(CHW+CHG)));
+    const rows=Math.ceil(ops.length/cols);
+    TY=8+rows*38+74;
+    SH=TY+64+84;
+    let h='';
+    h+='<div class="sqlab" style="left:'+TX+'px;top:'+(TY-24)+'px">self.que</div>';
+    h+='<div class="qtube" style="left:'+TX+'px;top:'+TY+'px;width:'+(cap*SLOT+24)+'px"></div>';
+    h+='<div class="sqlab" style="left:'+(TX-6)+'px;top:'+(TY+70)+'px">'+T('← front (popleft)','← 队头（popleft）')+'</div>';
+    h+='<div class="sqlab" style="left:'+(TX+cap*SLOT+24-150)+'px;width:150px;text-align:right;top:'+(TY+70)+'px">'+T('back (append) →','队尾（append）→')+'</div>';
+    stage.innerHTML=h;
+    chips=ops.map((op,k)=>{
+      const c=document.createElement('div');c.className='hent';
+      c.style.width=CHW+'px';
+      c.style.transform='translate('+(12+(k%cols)*(CHW+CHG))+'px,'+(8+Math.floor(k/cols)*38)+'px)';
+      stage.appendChild(c);return c;
+    });
+    const vals=steps[steps.length-1].vals;
+    cells=vals.map(v=>{const d=document.createElement('div');d.className='acell';d.textContent=v;d.style.opacity=0;stage.appendChild(d);return d});
+    ptrBack=document.createElement('div');ptrBack.className='ptr up';ptrBack.innerHTML='<span></span>';ptrBack.style.opacity=0;stage.appendChild(ptrBack);
+    doFit();
+    render(0,false);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function place(el,x,y){el.style.transform='translate('+x+'px,'+y+'px)'}
+  function animateArc(el,x0,x1,y){
+    if(!el.animate)return;
+    const mid=(x0+x1)/2;
+    el.style.transition='none';
+    const a=el.animate([{transform:'translate('+x0+'px,'+y+'px)'},{transform:'translate('+x0+'px,'+(y-58)+'px)',offset:.25},{transform:'translate('+mid+'px,'+(y-70)+'px)',offset:.5},{transform:'translate('+x1+'px,'+(y-58)+'px)',offset:.75},{transform:'translate('+x1+'px,'+y+'px)'}],{duration:700,easing:'ease-in-out'});
+    a.onfinish=()=>{el.style.transition=''};
+  }
+
+  function render(k,animate){
+    const s=steps[k],prev=steps[k-1];cur=k;
+    const y=TY+8;
+    const inQ=new Set(s.que);
+    const back=s.que.length?s.que[s.que.length-1]:null;
+    cells.forEach((el,id)=>{
+      const pos=s.que.indexOf(id);
+      let cls='acell';
+      if(pos>=0){
+        place(el,slotX(pos),y);el.style.opacity=1;
+        if(id===s.arc)cls+=' act';
+        else if(id===back)cls+=' alt';
+        if(id===s.peek)cls+=' ok ring';
+      }else if(id===s.leave){
+        place(el,leaveX(),y);el.style.opacity=1;cls+=' ok';
+      }else{
+        el.style.opacity=0;
+      }
+      el.className=cls;
+    });
+    if(animate&&prev){
+      if(s.arc!==null){
+        const el=cells[s.arc];animateArc(el,slotX(0),slotX(s.que.length-1),y);
+      }
+      if(s.enter!==null&&cells[s.enter].animate){
+        const el=cells[s.enter],x=slotX(s.que.length-1);
+        el.style.transition='none';
+        const a=el.animate([{transform:'translate('+x+'px,'+(y-60)+'px)',opacity:0},{transform:'translate('+x+'px,'+y+'px)',opacity:1}],{duration:450,easing:'ease-out'});
+        a.onfinish=()=>{el.style.transition=''};
+      }
+    }
+    if(back===null){ptrBack.style.opacity=0}else{
+      ptrBack.style.opacity=1;ptrBack.firstChild.textContent=T('top of stack','栈顶');
+      place(ptrBack,slotX(s.que.length-1)+24-42,TY+64+14);
+    }
+    chips.forEach((c,i)=>{
+      const r=s.res[i];
+      c.innerHTML='<span class="hk">'+opLabel(ops[i])+'</span>'+(r===undefined||ops[i].op==='push'?'':'<span class="hv">→ '+fmt(r)+'</span>');
+      c.className='hent'+(i===s.opi?' act':(r!==undefined?'':' dim'));
+    });
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vlen').textContent=s.que.length;
+    $q('vrot').textContent=s.rot===null?'–':s.rot;
+    const vo=$q('vout');const before=vo.textContent;vo.textContent=s.last===null?'–':fmt(s.last);
+    if(before!==vo.textContent){vo.classList.add('pop');setTimeout(()=>vo.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur,false);return}
+    render(cur+1,true);
+    timer=setTimeout(tick,750*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur,false);return}
+    if(cur>=steps.length-1){render(0,false)}
+    timer=setTimeout(tick,300);render(cur,false);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1,true)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1,false)};
+  $q('reset').onclick=()=>{stop();render(0,false)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('LeetCode example','LeetCode 示例'),'push 1; push 2; top; pop; empty'],
+    [T('Rotations','循环挪动'),'push 1; push 2; push 3; push 4; pop; pop; top'],
+    [T('Pop until empty','弹到空'),'push 5; push 6; pop; pop; pop; empty']
+  ];
+  function runInputs(){
+    const r=parseStackOps($q('oin').value);
+    if(r.err){$q('err').textContent=r.err;return false}
+    $q('err').textContent='';setup(r.ops);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('oin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('oin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountStack(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

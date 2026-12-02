@@ -561,3 +561,52 @@ h2.sec{font:600 22px Fraunces,serif;margin:36px 0 4px}
 .ptr.f4i.down span:after{border-top-color:#7a64a8}
 .ptr.f4l span,.ptr.f4r span{background:#c96f46}
 .ptr.f4l.up span:after,.ptr.f4r.up span:after{border-bottom-color:#c96f46}
+
+/* ---------- shared stack / queue containers (Stack & Queue problems) ----------
+   .stk: a vertical bin open at the top (items are .acell stacked bottom-up).
+   .qtube: a horizontal tube open at both ends (items are .acell left to right).
+   .sqlab: a label under/next to a container. */
+.stk{position:absolute;width:64px;border:2px solid #c9b8a3;border-top:none;border-radius:0 0 12px 12px;background:rgba(255,255,255,.35)}
+.qtube{position:absolute;height:64px;border-top:2px solid #c9b8a3;border-bottom:2px solid #c9b8a3;background:rgba(255,255,255,.35)}
+.sqlab{position:absolute;font:500 12px 'JetBrains Mono',monospace;color:var(--muted);text-align:center;white-space:nowrap}
+.sqlab b{color:var(--ink);font-weight:600}
+
+/* ---------- shared binary-tree nodes (Binary Tree problems) ----------
+   .tnode: 44px round node placed with transform; edges are SVG lines with
+   class .tedge inside an .lsvg layer behind the nodes. */
+.tnode{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px 'JetBrains Mono',monospace;color:#3a2a1c;background:var(--t);border:1.2px solid rgba(58,42,28,.3);box-shadow:0 3px 0 var(--l),0 0 0 3px var(--ring);transition:transform .5s cubic-bezier(.5,0,.2,1),background .35s,box-shadow .25s,opacity .35s;--t:#ecd3b0;--l:#d9b98f;--ring:transparent}
+.tnode.act{--t:#f4a67e;--l:#e0875c}
+.tnode.ok{--t:#bcd6a8;--l:#9cbc87}
+.tnode.alt{--t:#bcd3e6;--l:#98b6d0}
+.tnode.win{--t:#d5c8e8;--l:#b3a2cf}
+.tnode.dim{--t:#e6ddd1;--l:#d2c7b8;color:#a89886;opacity:.55}
+.tnode.ring{--ring:var(--accent)}
+.tnode.nil{--t:transparent;--l:transparent;border:1.5px dashed #bfae9b;color:var(--muted);font-size:10px;font-weight:500;width:30px;height:30px}
+.tedge{stroke:#b9a58f;stroke-width:2;stroke-linecap:round;transition:stroke .3s,opacity .3s}
+.tedge.act{stroke:var(--accent);stroke-width:3}
+.tedge.ok{stroke:var(--sage);stroke-width:3}
+.tedge.dim{opacity:.35}
+@media(prefers-reduced-motion:reduce){.tnode{transition-duration:.01s}}
+
+/* ---------- 150 evaluate reverse polish notation ---------- */
+.acell.rpnsm{font-size:11px;letter-spacing:-.02em}
+.rpnsym{position:absolute;height:48px;display:flex;align-items:center;justify-content:center;font:600 22px 'JetBrains Mono',monospace;color:var(--ink);transition:opacity .3s}
+.rpnexpr{position:absolute;text-align:center;font:500 13px 'JetBrains Mono',monospace;color:#56703f;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){.rpnsym,.rpnexpr{transition-duration:.01s}}
+
+/* ---------- 20 valid parentheses ---------- */
+.acell.vp-bad{--t:#f2b8ad;--l:#d98b7c;--ring:#c8553d}
+.acell.vp-it{height:32px;font-size:14px}
+.vp-from{position:absolute;left:0;top:0;font:400 11px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap;transition:transform .45s cubic-bezier(.5,0,.2,1),opacity .35s}
+.sqlab.vp-top{left:0;top:0;transition:transform .45s cubic-bezier(.5,0,.2,1),opacity .3s}
+
+/* ---------- 239 sliding window maximum ---------- */
+.mqband{position:absolute;height:62px;border:2px dashed #b3a2cf;background:rgba(213,200,232,.35);border-radius:12px;transition:left .45s cubic-bezier(.5,0,.2,1),width .45s cubic-bezier(.5,0,.2,1),opacity .3s;pointer-events:none}
+.mqlab{transition:left .4s cubic-bezier(.5,0,.2,1),opacity .3s}
+@media(prefers-reduced-motion:reduce){.mqband,.mqlab{transition-duration:.01s}}
+
+/* ---------- 347 top k frequent elements ---------- */
+.hent.tknode{width:72px;min-width:0;padding:0}
+.acell.tkcell{width:58px;font-size:12px;font-weight:500}
+.tkedge{stroke:#c9b8a3;stroke-width:2;transition:opacity .3s}
+.tkoutlab{transition:opacity .3s}

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valid Parentheses · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='20';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const VK=t=>'<span class="kw">'+t+'</span>',VN=t=>'<span class="nb">'+t+'</span>',VC=t=>'  <span class="cm"># '+t+'</span>';
+const VP_CODE=[
+VK('class')+' Solution:',
+'    '+VK('def')+' isValid(self, s: '+VN('str')+') -> '+VN('bool')+':',
+'        stack = []'+VC(T('holds the closers we still expect','存放还在等待的右括号')),
+'        '+VK('for')+' item '+VK('in')+' s:'+VC(T('one character at a time','逐个字符遍历')),
+'            '+VK('if')+' item == '+VN("'('")+':',
+'                stack.append('+VN("')'")+')'+VC(T('push the closer it needs','压入它需要的右括号')),
+'            '+VK('elif')+' item == '+VN("'['")+':',
+'                stack.append('+VN("']'")+')',
+'            '+VK('elif')+' item == '+VN("'{'")+':',
+'                stack.append('+VN("'}'")+')',
+'            '+VK('elif not')+' stack '+VK('or')+' stack[-'+VN('1')+'] != item:'+VC(T('empty, or the wrong closer','栈空，或右括号不对')),
+'                '+VK('return')+' '+VK('False'),
+'            '+VK('else')+':',
+'                stack.pop()'+VC(T('matched: remove the top','匹配：弹出栈顶')),
+'        '+VK('return')+' '+VK('True')+' '+VK('if not')+' stack '+VK('else')+' '+VK('False')+VC(T('leftovers mean unclosed openers','有剩余说明有没闭合的左括号'))
+];
+
+const VP_TEMPLATE=
+'<div class="eyebrow">'+T('Stack &amp; Queue','栈与队列')+' · LeetCode 20</div>'+
+'<h1>'+T('Valid parentheses','有效的括号')+'</h1>'+
+UI.statement(T('Given a string <code>s</code> made only of the characters <code>(</code>, <code>)</code>, <code>[</code>, <code>]</code>, <code>{</code>, <code>}</code>, decide whether it is valid. A string is valid when every opening bracket is closed by the same type of bracket, brackets are closed in the right order, and every closing bracket has a matching opening bracket.','给定一个只包含 <code>(</code>、<code>)</code>、<code>[</code>、<code>]</code>、<code>{</code>、<code>}</code> 的字符串 <code>s</code>，判断它是否有效。有效的条件是：每个左括号都由同类型的右括号闭合，括号以正确的顺序闭合，并且每个右括号都有对应的左括号。'),
+  {input:'s = "()[]{}"',output:'true',explain:T('Each opening bracket is closed right away by the same type.','每个左括号都立刻被同类型的右括号闭合。')})+
+UI.approach_(T('<b>Stack.</b> The bracket opened most recently must be closed first, which is exactly last in, first out. Walk through <b>s</b>. For an opener, push the <b>closer it needs</b> instead of the opener itself, so that later a closer only has to be equal to the top of the stack. For a closer, the top of the stack must be that same character; then pop it. A string can fail in three ways: a closer of the wrong type, a closer when the stack is empty, or openers still left on the stack at the end. O(n) time, O(n) space.','<b>栈。</b>最后打开的括号必须最先闭合，这正是后进先出。遍历 <b>s</b>：遇到左括号时，压入<b>它需要的右括号</b>而不是左括号本身，这样之后遇到右括号时，只需判断它是否等于栈顶。遇到右括号时，栈顶必须正好是这个字符，然后把它弹出。字符串可能在三种情况下无效：右括号类型不对、栈空时遇到右括号、遍历结束时栈里还有剩余。时间 O(n)，空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = character being read</span><span><b>Blue</b> = opener still waiting on the stack</span><span><b>Green</b> = matched pair</span><span><b>Red</b> = where it fails</span><span><b>Bin</b> = the stack of expected closers, top at the top</span>','<span><b>橙色</b> = 正在读取的字符</span><span><b>蓝色</b> = 还在栈中等待的左括号</span><span><b>绿色</b> = 已配对</span><span><b>红色</b> = 出错的位置</span><span><b>容器</b> = 期待的右括号组成的栈，栈顶在上</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>index</small><strong id="vidx">–</strong></div><div><small>item</small><strong id="vitem">–</strong></div><div><small>len(stack)</small><strong id="vlen">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="vpin">s</label><input id="vpin" value="()[]{}"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   stack = [{c: expected closer, from: index of its opener}], bottom first.
+   pairs = {index: partner index} for matched brackets. */
+function buildParenSteps(s){
+  const n=s.length;
+  const CLOSE={'(':')','[':']','{':'}'},LINE={'(':5,'[':7,'{':9},CHECK={'(':4,'[':6,'{':8};
+  const q=c=>"'"+c+"'";
+  const out=[];
+  let st={cur:null,line:1,tag:'',msg:'',stack:[],pairs:{},bad:null,left:[],stop:null,result:null,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Check whether the <b>'+n+'</b> bracket'+(n>1?'s':'')+' in <b>"'+s+'"</b> are closed by the right type, in the right order.','检查 <b>"'+s+'"</b> 中的 <b>'+n+'</b> 个括号是否都被正确类型、按正确顺序闭合。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>stack = []</b> starts empty. A Python list works as a stack: <b>append</b> adds to the end (the top), <b>pop()</b> removes from the end, and <b>stack[-1]</b> reads the end.','<b>stack = []</b> 一开始是空的。Python 的列表可以当栈用：<b>append</b> 加到末尾（栈顶），<b>pop()</b> 从末尾删除，<b>stack[-1]</b> 读取末尾。')});
+  let stack=[],pairs={},firstPush=true,firstCheck=true;
+  for(let k=0;k<n;k++){
+    const c=s[k];
+    push({line:3,tag:T('Next character','下一个字符'),cur:k,msg:T((k===0?'<b>for item in s</b> visits the characters of the string one by one. ':'')+'item = s['+k+'] = <b>'+q(c)+'</b>.',(k===0?'<b>for item in s</b> 依次取出字符串中的每个字符。':'')+'item = s['+k+'] = <b>'+q(c)+'</b>。')});
+    if(CLOSE[c]){
+      const need=CLOSE[c];
+      stack=stack.concat([{c:need,from:k}]);
+      const why=firstPush?T(' We push the closer it needs, <b>'+q(need)+'</b>, not '+q(c)+' itself: later, a closer only has to be equal to the top.',' 压入它需要的右括号 <b>'+q(need)+'</b>，而不是 '+q(c)+' 本身：之后遇到右括号时，只需判断它是否等于栈顶。'):'';
+      firstPush=false;
+      push({line:LINE[c],tag:T('Push','入栈'),stack,msg:T(q(c)+' is an opener, so <b>stack.append('+q(need)+')</b>.'+why+' The stack now holds '+stack.length+' item'+(stack.length>1?'s':'')+'.',q(c)+' 是左括号，所以 <b>stack.append('+q(need)+')</b>。'+why+'现在栈里有 '+stack.length+' 个元素。')});
+      continue;
+    }
+    const how=firstCheck?T(' Python evaluates <b>not stack</b> first (True when the list is empty); <b>or</b> stops as soon as one side is True, so <b>stack[-1]</b> is never read on an empty list.',' Python 先计算 <b>not stack</b>（列表为空时为 True）；<b>or</b> 只要有一边为 True 就停止，所以空列表时不会去读 <b>stack[-1]</b>。'):'';
+    firstCheck=false;
+    if(!stack.length){
+      push({line:10,tag:T('Check','检查'),bad:k,msg:T(q(c)+' is a closer, but the stack is <b>empty</b>: no opener is waiting to be closed. <b>not stack</b> is True.'+how,q(c)+' 是右括号，但栈是<b>空的</b>：没有等待闭合的左括号。<b>not stack</b> 为 True。'+how)});
+      push({line:11,tag:T('Invalid','无效'),stop:k,result:false,done:true,msg:T('Return <b>False</b>: a closer with nothing to close.','返回 <b>False</b>：右括号没有可以闭合的左括号。')});
+      return out;
+    }
+    const top=stack[stack.length-1];
+    if(top.c!==c){
+      push({line:10,tag:T('Check','检查'),bad:k,msg:T(q(c)+' is a closer. The top of the stack, <b>stack[-1]</b>, is <b>'+q(top.c)+'</b>: the most recent opener, s['+top.from+'] = '+q(s[top.from])+', must be closed first. '+q(c)+' != '+q(top.c)+', so this is the <b>wrong closer</b>.'+how,q(c)+' 是右括号。栈顶 <b>stack[-1]</b> 是 <b>'+q(top.c)+'</b>：最近的左括号 s['+top.from+'] = '+q(s[top.from])+' 必须先闭合。'+q(c)+' != '+q(top.c)+'，所以这是<b>错误的右括号</b>。'+how)});
+      push({line:11,tag:T('Invalid','无效'),stop:k,result:false,done:true,msg:T('Return <b>False</b>: brackets are closed in the wrong order or with the wrong type.','返回 <b>False</b>：括号闭合的顺序或类型不对。')});
+      return out;
+    }
+    push({line:10,tag:T('Check','检查'),msg:T(q(c)+' is a closer, and <b>stack[-1]</b> is <b>'+q(top.c)+'</b> too: it closes s['+top.from+'] = '+q(s[top.from])+'. The condition is False, so we go to <b>else</b>.'+how,q(c)+' 是右括号，<b>stack[-1]</b> 也是 <b>'+q(top.c)+'</b>：它闭合了 s['+top.from+'] = '+q(s[top.from])+'。条件为 False，进入 <b>else</b>。'+how)});
+    stack=stack.slice(0,-1);
+    pairs={...pairs,[k]:top.from,[top.from]:k};
+    push({line:13,tag:T('Pop','出栈'),stack,pairs,msg:T('<b>stack.pop()</b> removes the top. s['+top.from+'] and s['+k+'] are a matched pair. '+(stack.length?stack.length+' opener'+(stack.length>1?'s are':' is')+' still waiting.':'The stack is empty again.'),'<b>stack.pop()</b> 弹出栈顶。s['+top.from+'] 和 s['+k+'] 配成一对。'+(stack.length?'还有 '+stack.length+' 个左括号在等待。':'栈又空了。'))});
+  }
+  if(stack.length){
+    const left=stack.map(x=>x.from);
+    push({line:14,tag:T('Leftovers','有剩余'),cur:null,left,result:false,done:true,msg:T('The loop is over, but the stack still holds <b>'+stack.map(x=>q(x.c)).join(', ')+'</b>: the opener'+(left.length>1?'s':'')+' at '+left.map(i=>'s['+i+']').join(', ')+' never got closed. <b>True if not stack else False</b> is Python\'s conditional expression (A if condition else B); the stack is not empty, so it gives <b>False</b>.','循环结束了，但栈里还有 <b>'+stack.map(x=>q(x.c)).join(', ')+'</b>：'+left.map(i=>'s['+i+']').join('、')+' 处的左括号一直没有闭合。<b>True if not stack else False</b> 是 Python 的条件表达式（A if 条件 else B）；栈不为空，所以结果是 <b>False</b>。')});
+  }else{
+    push({line:14,tag:T('Valid','有效'),cur:null,result:true,done:true,msg:T('The loop is over and the stack is empty: every opener was closed by the right type, in the right order. <b>True if not stack else False</b> is Python\'s conditional expression (A if condition else B); <b>not stack</b> is True, so it gives <b>True</b>.','循环结束，栈是空的：每个左括号都被正确类型、按正确顺序闭合了。<b>True if not stack else False</b> 是 Python 的条件表达式（A if 条件 else B）；<b>not stack</b> 为 True，所以结果是 <b>True</b>。')});
+  }
+  return out;
+}
+
+function mountParens(root){
+  const LEFT=90,W=56,TOPC=44,BINT=150,PITCH=38,BINX=LEFT;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=VP_TEMPLATE;
+  $q('code').innerHTML=VP_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,s='',cells=[],items={},froms={},ptr,topLab,bin,SW=0,SH=0,depth=1;
+  const cx=k=>LEFT+k*W+W/2;
+  const slotY=j=>BINT+depth*PITCH-(j+1)*PITCH+3;
+
+  function setup(str){
+    stop();
+    s=str;steps=buildParenSteps(s);cur=0;
+    depth=Math.max(4,...steps.map(x=>x.stack.length));
+    SW=Math.max(LEFT+s.length*W+20,LEFT+380);SH=BINT+depth*PITCH+46;
+    let h='<div class="rowlabel" style="top:'+(TOPC+6)+'px">'+T('<b>s</b>input','<b>s</b>输入')+'</div>'+
+          '<div class="rowlabel" style="top:'+(BINT+depth*PITCH/2-18)+'px">'+T('<b>stack</b>expected closers','<b>stack</b>期待的右括号')+'</div>';
+    for(let k=0;k<s.length;k++)h+='<span class="aidx" style="left:'+(cx(k)-24)+'px;top:'+(TOPC+56)+'px">'+k+'</span>';
+    stage.innerHTML=h;
+    bin=document.createElement('div');bin.className='stk';
+    bin.style.cssText='left:'+BINX+'px;top:'+BINT+'px;height:'+(depth*PITCH+8)+'px';
+    stage.appendChild(bin);
+    cells=[];items={};froms={};
+    for(let k=0;k<s.length;k++){
+      const d=document.createElement('div');d.className='acell';d.textContent=s[k];
+      d.style.transform='translate('+(cx(k)-24)+'px,'+TOPC+'px)';
+      stage.appendChild(d);cells[k]=d;
+      if('([{'.includes(s[k])){
+        const it=document.createElement('div');it.className='acell vp-it';it.textContent={'(':')','[':']','{':'}'}[s[k]];
+        stage.appendChild(it);items[k]=it;
+        const f=document.createElement('span');f.className='vp-from';f.textContent=T('for s['+k+']','对应 s['+k+']');
+        stage.appendChild(f);froms[k]=f;
+      }
+    }
+    topLab=document.createElement('span');topLab.className='sqlab vp-top';topLab.innerHTML=T('← top · <b>stack[-1]</b>','← 栈顶 · <b>stack[-1]</b>');stage.appendChild(topLab);
+    const lab=document.createElement('span');lab.className='sqlab';lab.style.cssText='left:'+(BINX-8)+'px;width:80px;top:'+(BINT+depth*PITCH+16)+'px';lab.textContent='stack';stage.appendChild(lab);
+    ptr=document.createElement('div');ptr.className='ptr down';ptr.innerHTML='<span>item</span>';stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const st=steps[k];cur=k;
+    const onStack=new Set(st.stack.map(x=>x.from));
+    cells.forEach((d,i)=>{
+      let c='acell';
+      if(st.bad===i)c+=' vp-bad';
+      else if(st.pairs[i]!==undefined)c+=' ok';
+      else if(st.left.includes(i))c+=' vp-bad';
+      else if(st.cur===i)c+=' act';
+      else if(onStack.has(i))c+=' alt';
+      else if(st.stop!==null&&i>st.stop)c+=' dim';
+      d.className=c;
+    });
+    Object.keys(items).forEach(key=>{
+      const i=+key,it=items[i],f=froms[i],j=st.stack.findIndex(x=>x.from===i);
+      if(j>=0){
+        const y=slotY(j);
+        it.style.transform='translate('+(BINX+8)+'px,'+y+'px)';it.style.opacity=1;
+        f.style.transform='translate('+(BINX+74)+'px,'+(y+9)+'px)';f.style.opacity=st.left.includes(i)?1:.85;
+        it.className='acell vp-it'+(st.left.includes(i)?' vp-bad':(j===st.stack.length-1&&st.line===10?' ring':''));
+      }else{
+        const y=BINT-PITCH-10;
+        it.style.transform='translate('+(BINX+8)+'px,'+y+'px)';it.style.opacity=0;
+        f.style.transform='translate('+(BINX+74)+'px,'+(y+9)+'px)';f.style.opacity=0;
+        it.className='acell vp-it';
+      }
+    });
+    if(st.stack.length){
+      const y=slotY(st.stack.length-1);
+      topLab.style.opacity=1;topLab.style.transform='translate('+(BINX+150)+'px,'+(y+8)+'px)';
+    }else topLab.style.opacity=0;
+    if(st.cur===null){ptr.style.opacity=0}else{ptr.style.opacity=1;ptr.style.transform='translate('+(cx(st.cur)-42)+'px,'+(TOPC-34)+'px)'}
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===st.line));
+    $q('vidx').textContent=st.cur===null?'–':st.cur;
+    $q('vitem').textContent=st.cur===null?'–':"'"+s[st.cur]+"'";
+    const vl=$q('vlen');const prev=vl.textContent;vl.textContent=k<2?'–':st.stack.length;
+    if(prev!==vl.textContent){vl.classList.add('pop');setTimeout(()=>vl.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+st.tag+'</span>'+st.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Valid','有效'),'()[]{}'],
+    [T('Nested','嵌套'),'([{}])'],
+    [T('Wrong closer','右括号不对'),'(]'],
+    [T('Closer on empty stack','栈空时遇到右括号'),'))'],
+    [T('Leftovers','有剩余'),'(([]']
+  ];
+  function parse(t){
+    t=t.trim().replace(/^["']|["']$/g,'').replace(/\s+/g,'');
+    return /^[()[\]{}]{1,16}$/.test(t)?t:null;
+  }
+  function runInputs(){
+    const v=parse($q('vpin').value);
+    if(!v){$q('err').textContent=T('Enter 1 to 16 characters, using only ( ) [ ] { }.','请输入 1 到 16 个字符，只能使用 ( ) [ ] { }。');return false}
+    $q('err').textContent='';setup(v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('vpin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('vpin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountParens(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

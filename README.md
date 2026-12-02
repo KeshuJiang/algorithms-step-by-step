@@ -47,6 +47,12 @@ python3 -m http.server 8000
 | 11 | Container With Most Water | Two Pointers | `problems/11-container-with-most-water.html` |
 | 15 | 3Sum | Two Pointers | `problems/15-3sum.html` |
 | 18 | 4Sum | Two Pointers | `problems/18-4sum.html` |
+| 232 | Implement Queue using Stacks | Stack & Queue | `problems/232-implement-queue-using-stacks.html` |
+| 225 | Implement Stack using Queues | Stack & Queue | `problems/225-implement-stack-using-queues.html` |
+| 20 | Valid Parentheses | Stack & Queue | `problems/20-valid-parentheses.html` |
+| 150 | Evaluate Reverse Polish Notation | Stack & Queue | `problems/150-evaluate-reverse-polish-notation.html` |
+| 239 | Sliding Window Maximum | Stack & Queue | `problems/239-sliding-window-maximum.html` |
+| 347 | Top K Frequent Elements | Stack & Queue | `problems/347-top-k-frequent-elements.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |

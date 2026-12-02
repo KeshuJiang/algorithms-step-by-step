@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implement Queue using Stacks · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='232';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=w=>'<span class="kw">'+w+'</span>',N=w=>'<span class="nb">'+w+'</span>',C=w=>'  <span class="cm"># '+w+'</span>';
+const QUEUE_CODE=[
+K('class')+' MyQueue:',
+'    '+K('def')+' __init__(self):',
+'        self.stack_in = []'+C(T('push new elements here','新元素压入这里')),
+'        self.stack_out = []'+C(T('pop the front from here','从这里弹出队首')),
+'',
+'    '+K('def')+' push(self, x):',
+'        self.stack_in.append(x)'+C(T('append = push onto the top (the end of the list)','append = 压到栈顶（列表末尾）')),
+'',
+'    '+K('def')+' pop(self):',
+'        '+K('if')+' self.empty():',
+'            '+K('return')+' '+K('None'),
+'        '+K('if')+' self.stack_out:'+C(T('a non-empty list counts as True','非空列表视为 True')),
+'            '+K('return')+' self.stack_out.pop()'+C(T('pop() removes and returns the top','pop() 删除并返回栈顶')),
+'        '+K('else')+':',
+'            '+K('for')+' i '+K('in')+' '+N('range')+'('+N('len')+'(self.stack_in)):',
+'                self.stack_out.append(self.stack_in.pop())'+C(T('pour in → out, order reverses','从 in 倒进 out，顺序反转')),
+'            '+K('return')+' self.stack_out.pop()',
+'',
+'    '+K('def')+' peek(self):',
+'        '+K('if')+' self.empty():'+C(T('guard: nothing to look at','保护：没有元素可看')),
+'            '+K('return')+' '+K('None'),
+'        ans = self.pop()'+C(T('borrow pop() to get the front','借用 pop() 取到队首')),
+'        self.stack_out.append(ans)'+C(T('put it back','再放回去')),
+'        '+K('return')+' ans',
+'',
+'    '+K('def')+' empty(self):',
+'        '+K('return')+' '+K('not')+' (self.stack_in '+K('or')+' self.stack_out)'
+];
+
+const QUEUE_TEMPLATE=
+'<div class="eyebrow">'+T('Stack &amp; Queue','栈与队列')+' · LeetCode 232</div>'+
+'<h1>'+T('Implement queue using stacks','用栈实现队列')+'</h1>'+
+UI.statement(T('Implement a first in, first out (FIFO) queue using only two stacks. The class <code>MyQueue</code> supports <code>push(x)</code> (add <code>x</code> to the back), <code>pop()</code> (remove and return the front element), <code>peek()</code> (return the front element without removing it), and <code>empty()</code>. You may only use standard stack operations: push to the top, look at or pop from the top, size, and is-empty.','请你仅使用两个栈实现先入先出（FIFO）队列。<code>MyQueue</code> 类支持 <code>push(x)</code>（把 <code>x</code> 放到队尾）、<code>pop()</code>（移除并返回队首元素）、<code>peek()</code>（返回队首元素但不移除）和 <code>empty()</code>。只能使用栈的标准操作：压入栈顶、查看或弹出栈顶、取大小、判空。'),
+  {input:'["MyQueue","push","push","peek","pop","empty"]\n[[],[1],[2],[],[],[]]',output:'[null,null,null,1,1,false]',explain:T('After pushing 1 then 2, the front is 1: peek returns 1, pop removes and returns 1, and the queue still holds 2, so empty is false.','先后压入 1 和 2 后，队首是 1：peek 返回 1，pop 移除并返回 1，队列里还剩 2，所以 empty 为 false。')})+
+UI.approach_(T('<b>Two stacks back to back.</b> New elements go on top of <b>stack_in</b>. To take from the front, pop from <b>stack_out</b>. When stack_out is empty, pour all of stack_in into it: pouring reverses the order, so the oldest element ends up on top. Elements move only when stack_out is empty, and each element moves at most once, so every operation is O(1) <b>amortized</b> (on average over many calls). In Python a plain list works as a stack: <code>append(x)</code> adds x at the end (the top) and <code>pop()</code> removes and returns the last item.','<b>两个栈首尾相接。</b>新元素压到 <b>stack_in</b> 的栈顶。要从队首取元素，就从 <b>stack_out</b> 弹出。当 stack_out 为空时，把 stack_in 全部倒进去：倒的过程会反转顺序，于是最早进来的元素到了栈顶。只有 stack_out 为空时才搬运，而且每个元素最多被搬一次，所以每个操作的<b>均摊</b>时间是 O(1)（多次调用的平均值）。在 Python 里普通列表就能当栈用：<code>append(x)</code> 把 x 加到末尾（栈顶），<code>pop()</code> 删除并返回最后一个元素。'))+
+'<div class="legend">'+T('<span><b>Sand</b> = in stack_in</span><span><b>Blue</b> = in stack_out</span><span><b>Orange</b> = just moved</span><span><b>Green</b> = value being returned</span><span><b>Ring</b> = front of the queue (comes out next)</span>','<span><b>沙色</b> = 在 stack_in 中</span><span><b>蓝色</b> = 在 stack_out 中</span><span><b>橙色</b> = 刚移动的元素</span><span><b>绿色</b> = 正在返回的值</span><span><b>圆环</b> = 队首（下一个出队）</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>len(in)</small><strong id="vin">–</strong></div><div><small>len(out)</small><strong id="vout">–</strong></div><div><small>'+T('returned','返回值')+'</small><strong id="vret">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="opin">'+T('Operations','操作')+'</label><input id="opin" style="width:420px" value="push 1; push 2; peek; pop; empty"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   ops: [{op:'push',x}|{op:'pop'}|{op:'peek'}|{op:'empty'}]
+   Element ids are assigned in push order; vals[id] is the pushed value.
+   inS / outS list ids bottom → top. hand = id just returned by pop (or null).
+   outs[k] = text returned by op k ('' for push), undefined if not run yet. */
+function buildQueueSteps(ops){
+  const vals=[];
+  const out=[];
+  let st={inS:[],outS:[],hand:null,gone:[],op:-1,outs:[],act:null,ret:null,line:2,tag:'',msg:'',vals};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const L=ids=>'['+ids.map(id=>vals[id]).join(', ')+']';
+  const py=v=>v===null?'None':v===true?'True':v===false?'False':''+v;
+  const setOut=(k,v)=>{const o=st.outs.slice();o[k]=py(v);return o};
+  let explainedPop=false,explainedMove=false,explainedEmpty=false;
+
+  push({line:2,tag:T('Create','创建'),msg:T('<b>MyQueue()</b> creates two empty Python lists. A list works as a stack: its end is the top.','<b>MyQueue()</b> 创建两个空的 Python 列表。列表可以当栈用：列表末尾就是栈顶。')});
+
+  /* the empty() test used by pop and peek (line 9 or 19) */
+  function emptyCheck(line){
+    const e=st.inS.length===0&&st.outS.length===0;
+    push({line,tag:T('Empty?','为空？'),act:null,msg:e
+      ?T('<b>self.empty()</b> is <b>True</b>: both lists are empty, so there is nothing to take.','<b>self.empty()</b> 为 <b>True</b>：两个列表都是空的，没有元素可取。')
+      :T('<b>self.empty()</b> is <b>False</b>: stack_in has '+st.inS.length+' and stack_out has '+st.outS.length+' element'+(st.outS.length===1?'':'s')+', so go on.','<b>self.empty()</b> 为 <b>False</b>：stack_in 有 '+st.inS.length+' 个、stack_out 有 '+st.outS.length+' 个元素，继续。')});
+    return e;
+  }
+  /* the body of pop() after the empty check; returns the id taken, or null */
+  function popBody(k,fromPeek){
+    if(emptyCheck(9)){
+      push({line:10,tag:T('Return','返回'),ret:'None',outs:fromPeek?st.outs:setOut(k,null),msg:T('Return <b>None</b>: the queue is empty.','返回 <b>None</b>：队列为空。')});
+      return null;
+    }
+    if(st.outS.length){
+      push({line:11,tag:T('Check out','检查 out'),msg:T('stack_out is '+L(st.outS)+'. A non-empty list counts as True in an <code>if</code>, so take from it. Its top is the oldest element still waiting.'+(explainedPop?'':' We do not pour more elements in yet: they are newer, and putting them on top would jump the line.'),'stack_out 是 '+L(st.outS)+'。在 <code>if</code> 里非空列表视为 True，所以从它取。它的栈顶就是还在排队的最早元素。'+(explainedPop?'':'此时不能再往里倒：那些元素更新，放到上面就插队了。'))});
+      const id=st.outS[st.outS.length-1];
+      push({line:12,tag:T('Pop','弹出'),outS:st.outS.slice(0,-1),hand:id,act:id,ret:py(vals[id]),outs:fromPeek?st.outs:setOut(k,vals[id]),msg:T('<b>stack_out.pop()</b> removes and returns the last item of the list, the top: <b>'+vals[id]+'</b>.'+(fromPeek?'':' pop() returns '+vals[id]+'.'),'<b>stack_out.pop()</b> 删除并返回列表最后一个元素，也就是栈顶：<b>'+vals[id]+'</b>。'+(fromPeek?'':'pop() 返回 '+vals[id]+'。'))});
+      explainedPop=true;
+      return id;
+    }
+    const n=st.inS.length;
+    push({line:11,tag:T('Check out','检查 out'),msg:T('stack_out is <b>[]</b>. An empty list counts as False, so go to <code>else</code> and refill it.','stack_out 是 <b>[]</b>。空列表视为 False，进入 <code>else</code> 去补充它。')});
+    push({line:14,tag:T('Pour','倒入'),msg:T('<code>range(len(self.stack_in))</code> is range('+n+'), so the loop runs '+n+' time'+(n>1?'s':'')+' (i = 0…'+(n-1)+'; i itself is not used). Each time, move the top of stack_in to stack_out.'+(explainedMove?'':' This is the only place elements move, and each element moves at most once in its life, which is why pop is O(1) amortized.'),'<code>range(len(self.stack_in))</code> 就是 range('+n+')，循环执行 '+n+' 次（i = 0…'+(n-1)+'，i 本身用不到）。每次把 stack_in 的栈顶搬到 stack_out。'+(explainedMove?'':'只有这里会搬运元素，而每个元素一生最多被搬一次，所以 pop 的均摊时间是 O(1)。'))});
+    explainedMove=true;
+    for(let j=0;j<n;j++){
+      const id=st.inS[st.inS.length-1];
+      push({line:15,tag:T('Move','搬运'),inS:st.inS.slice(0,-1),outS:st.outS.concat([id]),act:id,msg:T('<b>stack_in.pop()</b> takes <b>'+vals[id]+'</b> off the top of stack_in, and <b>stack_out.append</b> puts it on top of stack_out.'+(j===n-1?' Now stack_out is '+L(st.outS.concat([id]))+' from bottom to top: the order is reversed, so the oldest element, '+vals[id]+', is on top.':''),'<b>stack_in.pop()</b> 从 stack_in 栈顶取下 <b>'+vals[id]+'</b>，<b>stack_out.append</b> 把它放到 stack_out 栈顶。'+(j===n-1?'现在 stack_out 自底向上是 '+L(st.outS.concat([id]))+'：顺序反过来了，最早的元素 '+vals[id]+' 在栈顶。':''))});
+    }
+    const id=st.outS[st.outS.length-1];
+    push({line:16,tag:T('Pop','弹出'),outS:st.outS.slice(0,-1),hand:id,act:id,ret:py(vals[id]),outs:fromPeek?st.outs:setOut(k,vals[id]),msg:T('<b>stack_out.pop()</b> returns the top, <b>'+vals[id]+'</b>, the front of the queue.','<b>stack_out.pop()</b> 返回栈顶 <b>'+vals[id]+'</b>，也就是队首。')});
+    explainedPop=true;
+    return id;
+  }
+
+  ops.forEach((o,k)=>{
+    /* a value returned by the previous operation leaves the stage */
+    const gone=st.hand===null?st.gone:st.gone.concat([st.hand]);
+    st={...st,gone,hand:null,act:null,op:k};
+    if(o.op==='push'){
+      const id=vals.length;vals.push(o.x);
+      push({line:5,tag:'push('+o.x+')',msg:T('Call <b>push('+o.x+')</b>.','调用 <b>push('+o.x+')</b>。')});
+      push({line:6,tag:'push('+o.x+')',inS:st.inS.concat([id]),act:id,ret:null,outs:(()=>{const a=st.outs.slice();a[k]='';return a})(),msg:T('<b>stack_in.append('+o.x+')</b> adds '+o.x+' at the end of the list, which is the top of the stack. stack_in is now '+L(st.inS.concat([id]))+'.','<b>stack_in.append('+o.x+')</b> 把 '+o.x+' 加到列表末尾，也就是栈顶。stack_in 现在是 '+L(st.inS.concat([id]))+'。')});
+    }else if(o.op==='pop'){
+      push({line:8,tag:'pop()',msg:T('Call <b>pop()</b>: remove and return the front of the queue.','调用 <b>pop()</b>：移除并返回队首。')});
+      popBody(k,false);
+    }else if(o.op==='peek'){
+      push({line:18,tag:'peek()',msg:T('Call <b>peek()</b>: return the front without removing it.','调用 <b>peek()</b>：返回队首但不移除。')});
+      if(emptyCheck(19)){
+        push({line:20,tag:T('Return','返回'),ret:'None',outs:setOut(k,null),msg:T('Return <b>None</b>: there is no front to look at. (This guard also keeps peek from pushing a None back into stack_out.)','返回 <b>None</b>：没有队首可看。（这个保护也避免 peek 把 None 放回 stack_out。）')});
+        return;
+      }
+      push({line:21,tag:'peek()',msg:T('<b>ans = self.pop()</b>: peek borrows pop() to reach the front. The steps below are pop() running.','<b>ans = self.pop()</b>：peek 借用 pop() 拿到队首。下面几步是 pop() 在执行。')});
+      const id=popBody(k,true);
+      push({line:22,tag:T('Put back','放回'),outS:st.outS.concat([id]),hand:null,act:id,msg:T('<b>self.stack_out.append(ans)</b> puts '+vals[id]+' back on top of stack_out. peek must not remove anything, so it pops, remembers the value, and pushes it back where it was.','<b>self.stack_out.append(ans)</b> 把 '+vals[id]+' 放回 stack_out 栈顶。peek 不能删除元素，所以它先弹出、记下值，再放回原处。')});
+      push({line:23,tag:T('Return','返回'),act:null,ret:py(vals[id]),outs:setOut(k,vals[id]),msg:T('Return <b>'+vals[id]+'</b>. The queue is unchanged.','返回 <b>'+vals[id]+'</b>。队列没有变化。')});
+    }else{
+      const a=st.inS.length>0,b=st.outS.length>0,res=!(a||b);
+      push({line:25,tag:'empty()',msg:T('Call <b>empty()</b>.','调用 <b>empty()</b>。')});
+      const orv=a?'stack_in '+L(st.inS):(b?'stack_out '+L(st.outS):'[]');
+      push({line:26,tag:T('Return','返回'),ret:py(res),outs:setOut(k,res),msg:T((explainedEmpty?'':'<code>x or y</code> gives x if x is truthy, otherwise y; an empty list is falsy and a non-empty one is truthy. ')+'Here stack_in = '+L(st.inS)+' and stack_out = '+L(st.outS)+', so <code>(self.stack_in or self.stack_out)</code> is '+orv+', which is '+(a||b?'truthy':'falsy')+'. <code>not</code> flips it: return <b>'+py(res)+'</b>.',(explainedEmpty?'':'<code>x or y</code>：x 为真就得到 x，否则得到 y；空列表为假，非空列表为真。')+'这里 stack_in = '+L(st.inS)+'，stack_out = '+L(st.outS)+'，所以 <code>(self.stack_in or self.stack_out)</code> 是 '+orv+'，它为'+(a||b?'真':'假')+'。<code>not</code> 取反：返回 <b>'+py(res)+'</b>。')});
+      explainedEmpty=true;
+    }
+  });
+  const shown=ops.map((o,k)=>o.op==='push'?'None':st.outs[k]);
+  const gone=st.hand===null?st.gone:st.gone.concat([st.hand]);
+  push({line:0,tag:T('Done','完成'),op:ops.length,hand:null,gone,act:null,done:true,msg:T('All operations done. The calls returned <b>['+shown.join(', ')+']</b> (push returns None). Every element went in once and came out of stack_out in the order it arrived: first in, first out.','所有操作完成。各次调用的返回值是 <b>['+shown.join(', ')+']</b>（push 返回 None）。每个元素都只进来一次，并按到达顺序从 stack_out 出来：先进先出。')});
+  return out;
+}
+
+/* Parse "push 1; push 2; peek; pop; empty" (also push(1), pop(), new lines). */
+function parseQueueOps(t){
+  const parts=String(t).split(/[;\n]+/).map(s=>s.trim()).filter(Boolean);
+  const ops=[];
+  for(const p of parts){
+    if(/^myqueue\s*(\(\s*\))?$/i.test(p))continue;
+    let m=p.match(/^push\s*\(?\s*(-?\d+)\s*\)?$/i);
+    if(m){const x=+m[1];if(x<0||x>99)return {err:'range'};ops.push({op:'push',x});continue}
+    m=p.match(/^(pop|peek|empty)\s*(\(\s*\))?$/i);
+    if(m){ops.push({op:m[1].toLowerCase()});continue}
+    return {err:'syntax'};
+  }
+  if(ops.length<1||ops.length>12)return {err:'count'};
+  let size=0;
+  for(const o of ops){if(o.op==='push'){size++;if(size>6)return {err:'size'}}else if(o.op==='pop'&&size>0)size--}
+  return {ops};
+}
+
+function mountQueue(root){
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=QUEUE_TEMPLATE;
+  $q('code').innerHTML=QUEUE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  const SLOT=52,CAP=6,BH=CAP*SLOT+10,INX=150,OUTX=360,HANDX=OUTX+120;
+  let steps=[],cur=0,timer=null,ops=[],cellEls=[],chipEls=[],chipPos=[],BT=0,SW=600,SH=500;
+  const slotY=k=>BT+BH-6-48-k*SLOT;
+  const opText=o=>o.op==='push'?'push('+o.x+')':o.op+'()';
+
+  function setup(list){
+    stop();
+    ops=list;steps=buildQueueSteps(ops);cur=0;
+    const vals=steps[steps.length-1].vals;
+    stage.innerHTML='';chipEls=[];chipPos=[];cellEls=[];
+    /* operation chips, wrapped into rows */
+    let x=0,y=8,maxW=SW-10;
+    ops.forEach((o,k)=>{
+      const w=Math.round(28+7.4*(opText(o).length+(o.op==='push'?0:o.op==='empty'?8:7)));  /* room for ' → False' / ' → None' */
+      if(x>0&&x+w>maxW){x=0;y+=38}
+      chipPos[k]={x,y,w};x+=w+8;
+      const c=document.createElement('div');c.className='hent';c.style.minWidth=w+'px';c.style.transform='translate('+chipPos[k].x+'px,'+chipPos[k].y+'px)';
+      stage.appendChild(c);chipEls[k]=c;
+    });
+    BT=y+38+90;
+    SH=BT+BH+40;
+    let h='';
+    h+='<div class="stk" style="left:'+INX+'px;top:'+BT+'px;height:'+BH+'px"></div>';
+    h+='<div class="stk" style="left:'+OUTX+'px;top:'+BT+'px;height:'+BH+'px"></div>';
+    h+='<div class="sqlab" style="left:'+(INX-28)+'px;width:120px;top:'+(BT+BH+10)+'px"><b>stack_in</b></div>';
+    h+='<div class="sqlab" style="left:'+(OUTX-28)+'px;width:120px;top:'+(BT+BH+10)+'px"><b>stack_out</b></div>';
+    h+='<div class="sqlab" style="left:'+(INX-28)+'px;width:120px;top:'+(BT-56)+'px">'+T('push ↓','压入 ↓')+'</div>';
+    h+='<div class="sqlab" style="left:'+(OUTX-28)+'px;width:120px;top:'+(BT-24)+'px">'+T('pop ↑','弹出 ↑')+'</div>';
+    h+='<div class="sqlab" style="left:'+(HANDX-36)+'px;width:120px;top:'+(BT-24)+'px">'+T('returned','返回值')+'</div>';
+    h+='<div class="sqlab" style="left:'+(INX+80)+'px;width:200px;top:'+(BT+BH/2-10)+'px;font-size:18px;width:auto" aria-hidden="true">→</div>';
+    stage.insertAdjacentHTML('beforeend',h);
+    vals.forEach((v,id)=>{const c=document.createElement('div');c.className='acell';c.textContent=v;c.style.opacity=0;stage.appendChild(c);cellEls[id]=c});
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const front=s.outS.length?s.outS[s.outS.length-1]:(s.inS.length?s.inS[0]:null);
+    cellEls.forEach((c,id)=>{
+      let x,y,op=1,cls='acell';
+      const ii=s.inS.indexOf(id),oi=s.outS.indexOf(id);
+      if(ii>=0){x=INX+8;y=slotY(ii)}
+      else if(oi>=0){x=OUTX+8;y=slotY(oi);cls+=' alt'}
+      else if(s.hand===id){x=HANDX;y=BT+4;cls+=' ok'}
+      else if(s.gone.includes(id)){x=HANDX;y=BT-30;op=0}
+      else {x=INX+8;y=BT-70;op=0}
+      if(s.act===id&&s.hand!==id)cls+=' act';
+      if(id===front&&s.hand!==id)cls+=' ring';
+      c.className=cls;c.style.opacity=op;
+      c.style.transform='translate('+x+'px,'+y+'px)';
+    });
+    chipEls.forEach((c,j)=>{
+      const o=ops[j],r=s.outs[j];
+      const done=r!==undefined;
+      c.className='hent'+(j===s.op&&!s.done?' act':(done?' ok':''));
+      c.innerHTML='<span class="hk">'+opText(o)+'</span>'+(done&&o.op!=='push'?'<span class="hv">→ '+r+'</span>':'');
+    });
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vin').textContent=s.inS.length;
+    $q('vout').textContent=s.outS.length;
+    const vr=$q('vret');const prev=vr.textContent;vr.textContent=s.ret===null||s.ret===undefined?'–':s.ret;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,600*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('LeetCode example','力扣示例'),'push 1; push 2; peek; pop; empty'],
+    [T('Interleaved','交替进行'),'push 1; push 2; push 3; pop; push 4; pop; pop; pop'],
+    [T('Pop until empty','弹到空'),'push 5; push 6; pop; pop; pop; empty'],
+    [T('Peek twice','两次 peek'),'push 7; peek; peek; push 8; pop; peek']
+  ];
+  const ERR={
+    syntax:T('Use operations like push 3, pop, peek, or empty, separated by ; or new lines.','请使用 push 3、pop、peek、empty 这样的操作，用 ; 或换行分隔。'),
+    range:T('push values must be whole numbers from 0 to 99.','push 的值必须是 0 到 99 的整数。'),
+    count:T('Enter 1 to 12 operations.','请输入 1 到 12 个操作。'),
+    size:T('At most 6 elements can be in the queue at once.','队列里同时最多只能有 6 个元素。')
+  };
+  function runInputs(){
+    const r=parseQueueOps($q('opin').value);
+    if(r.err){$q('err').textContent=ERR[r.err];return false}
+    $q('err').textContent='';setup(r.ops);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('opin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('opin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountQueue(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window Maximum · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='239';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const MQ_K=t=>'<span class="kw">'+t+'</span>',MQ_N=t=>'<span class="nb">'+t+'</span>',MQ_C=t=>'  <span class="cm"># '+t+'</span>';
+const MQ_CODE=[
+MQ_K('from')+' collections '+MQ_K('import')+' deque'+MQ_C(T('a list with fast adds and removals at both ends','两端都能快速增删的列表')),
+'',
+MQ_K('class')+' MyQueue:'+MQ_C(T('monotonic queue: values decrease from front to back','单调队列：从队头到队尾数值递减')),
+'    '+MQ_K('def')+' __init__(self):',
+'        self.queue = deque()'+MQ_C(T('queue[0] is the front, queue[-1] the back','queue[0] 是队头，queue[-1] 是队尾')),
+'    '+MQ_K('def')+' pop(self, value):',
+'        '+MQ_K('if')+' self.queue '+MQ_K('and')+' value == self.queue['+MQ_N('0')+']:'+MQ_C(T('is the leaving number the front?','离开的数是队头吗？')),
+'            self.queue.popleft()'+MQ_C(T('remove from the front in O(1)','O(1) 从队头删除')),
+'    '+MQ_K('def')+' push(self, value):',
+'        '+MQ_K('while')+' self.queue '+MQ_K('and')+' value > self.queue[-'+MQ_N('1')+']:',
+'            self.queue.pop()'+MQ_C(T('smaller and older: can never be a max again','更小又更早：再也不可能是最大值')),
+'        self.queue.append(value)',
+'    '+MQ_K('def')+' front(self):',
+'        '+MQ_K('return')+' self.queue['+MQ_N('0')+']'+MQ_C(T('the maximum of the window','窗口中的最大值')),
+'',
+MQ_K('class')+' Solution:',
+'    '+MQ_K('def')+' maxSlidingWindow(self, nums, k):',
+'        que = MyQueue()',
+'        result = []',
+'        '+MQ_K('for')+' i '+MQ_K('in')+' '+MQ_N('range')+'(k):'+MQ_C(T('fill the first window','填满第一个窗口')),
+'            que.push(nums[i])',
+'        result.append(que.front())',
+'        '+MQ_K('for')+' i '+MQ_K('in')+' '+MQ_N('range')+'(k, '+MQ_N('len')+'(nums)):'+MQ_C(T('slide one step right','向右滑动一格')),
+'            que.pop(nums[i - k])'+MQ_C(T('the number leaving the window','离开窗口的数')),
+'            que.push(nums[i])'+MQ_C(T('the number entering','进入窗口的数')),
+'            result.append(que.front())',
+'        '+MQ_K('return')+' result'
+];
+
+const MQ_TEMPLATE=
+'<div class="eyebrow">'+T('Stack & Queue','栈与队列')+' · LeetCode 239</div>'+
+'<h1>'+T('Sliding window maximum','滑动窗口最大值')+'</h1>'+
+UI.statement(T('You are given an integer array <code>nums</code> and a window of size <code>k</code> that slides from the left end of the array to the right end, one position at a time. You can only see the <code>k</code> numbers inside the window. Return the maximum of every window.','给你一个整数数组 <code>nums</code>，有一个大小为 <code>k</code> 的滑动窗口从数组最左侧移动到最右侧，每次只向右移动一位。你只能看到窗口内的 <code>k</code> 个数字。返回每个窗口中的最大值。'),
+  {input:'nums = [1,3,-1,-3,5,3,6,7], k = 3',output:'[3,3,5,5,6,7]',explain:T('The windows are [1,3,−1], [3,−1,−3], [−1,−3,5], [−3,5,3], [5,3,6] and [3,6,7], and their maximums are 3, 3, 5, 5, 6, 7.','各个窗口依次是 [1,3,−1]、[3,−1,−3]、[−1,−3,5]、[−3,5,3]、[5,3,6]、[3,6,7]，最大值分别是 3、3、5、5、6、7。')})+
+UI.approach_(T('<b>Monotonic queue.</b> Keep a deque of candidates whose values decrease from front to back. When a new number arrives, pop every smaller number from the back: it is older <i>and</i> smaller, so as long as the new number is in the window, it can never be the maximum again. The front is then always the maximum of the current window. When the window slides, remove the leaving number only if it is still the front. Every number is appended once and removed at most once, so the whole run is O(n) instead of O(n·k). <b>deque</b> (from <code>collections</code>) is a list with O(1) adds and removals at both ends: <code>append</code>/<code>pop</code> at the back and <code>popleft</code> at the front.','<b>单调队列。</b>用一个双端队列保存候选数，从队头到队尾数值递减。新数到来时，把队尾所有比它小的数弹出：它们更早<i>而且</i>更小，只要新数还在窗口里，它们就再也不可能成为最大值。这样队头永远是当前窗口的最大值。窗口滑动时，只有当离开的数仍是队头时才把它移除。每个数只进队一次、最多出队一次，所以总时间是 O(n)，而不是 O(n·k)。<b>deque</b>（来自 <code>collections</code>）是两端增删都是 O(1) 的列表：队尾用 <code>append</code>/<code>pop</code>，队头用 <code>popleft</code>。'))+
+'<div class="legend">'+T('<span><b>Purple band</b> = current window</span><span><b>Orange</b> = number entering</span><span><b>Ring</b> = number leaving, or the back being compared</span><span><b>Green</b> = queue front = window max</span><span><b>Faded below the tube</b> = popped from the back</span>','<span><b>紫色带</b> = 当前窗口</span><span><b>橙色</b> = 正在进入的数</span><span><b>圆环</b> = 正在离开的数，或正在比较的队尾</span><span><b>绿色</b> = 队头 = 窗口最大值</span><span><b>管道下方的淡色</b> = 从队尾弹出的数</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>'+T('front (max)','队头（最大）')+'</small><strong id="vf">–</strong></div><div><small>len(queue)</small><strong id="vl">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:300px" value="1, 3, -1, -3, 5, 3, 6, 7"></div>'+
+ '<div><label for="kin">k</label><input id="kin" style="width:80px" value="3"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   The Python deque stores values; here each queue entry is the INDEX of a number in nums,
+   so the drawing can follow each number. q = indices in the deque, front first.
+   gone[j] = {kind:'evict', slot} (popped from the back) or {kind:'left'} (popleft). */
+function buildWindowSteps(nums,k){
+  const n=nums.length,out=[];
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const V=j=>fmt(nums[j]);
+  const show=a=>'['+a.map(fmt).join(', ')+']';
+  const qs=q=>show(q.map(j=>nums[j]));
+  let st={line:16,tag:'',msg:'',i:null,win:null,enter:null,leave:null,cmp:null,q:[],gone:{},evicting:null,popping:null,res:[],resNew:null,done:false};
+  const push=p=>{st={...st,evicting:null,popping:null,cmp:null,resNew:null,...p};out.push(st)};
+  const R=n-k+1;
+  push({line:16,tag:T('The problem','题目'),msg:T('A window of <b>k = '+k+'</b> numbers slides across '+n+' number'+(n>1?'s':'')+', one step at a time. That makes n − k + 1 = <b>'+R+'</b> window'+(R>1?'s':'')+'. Report the maximum of each one.','一个大小为 <b>k = '+k+'</b> 的窗口在 '+n+' 个数上每次滑动一格，共有 n − k + 1 = <b>'+R+'</b> 个窗口。求出每个窗口的最大值。')});
+  push({line:17,tag:T('Setup','初始化'),msg:T('<b>que = MyQueue()</b> makes an empty <b>deque</b> ("double-ended queue", from the <code>collections</code> module). It works like a list, but adding or removing at <i>either</i> end is O(1). <b>queue[0]</b> is the front (left end) and <b>queue[-1]</b> is the back (right end): in Python, index −1 means the last item.','<b>que = MyQueue()</b> 创建一个空的 <b>deque</b>（双端队列，来自 <code>collections</code> 模块）。它用起来像列表，但在<i>任意一端</i>增删都是 O(1)。<b>queue[0]</b> 是队头（左端），<b>queue[-1]</b> 是队尾（右端）：在 Python 里下标 −1 表示最后一个元素。')});
+  push({line:18,tag:T('Setup','初始化'),msg:T('<b>result</b> starts as an empty list. Each window adds its maximum to it.','<b>result</b> 初始为空列表，每个窗口把自己的最大值追加进去。')});
+  let q=[],gone={},res=[],firstPush=true,firstPop=true;
+  function pushVal(j,line,prefix){
+    const v=nums[j];
+    const back=q.length?q[q.length-1]:null;
+    push({line,tag:T('Push','入队'),i:st.i,enter:j,leave:null,cmp:back,msg:prefix+T('Call <b>que.push('+V(j)+')</b>.'+(firstPush?' Its while loop runs while <code>self.queue and value > self.queue[-1]</code>: an empty deque counts as False, so <code>self.queue</code> first checks that there is a back to compare with.':'')+(back===null?' The deque is empty.':' The back is <b>'+V(back)+'</b>.'),'调用 <b>que.push('+V(j)+')</b>。'+(firstPush?'它的 while 循环条件是 <code>self.queue and value > self.queue[-1]</code>：空的 deque 被当作 False，所以 <code>self.queue</code> 先检查是否有队尾可比。':'')+(back===null?'deque 是空的。':'队尾是 <b>'+V(back)+'</b>。'))});
+    firstPush=false;
+    while(q.length&&v>nums[q[q.length-1]]){
+      const b=q[q.length-1],slot=q.length-1;
+      q=q.slice(0,-1);gone={...gone,[b]:{kind:'evict',slot}};
+      push({line:10,tag:T('Pop the back','弹出队尾'),q,gone,evicting:{id:b,slot},enter:j,cmp:q.length?q[q.length-1]:null,msg:T(V(j)+' > queue[-1] = <b>'+V(b)+'</b>. '+V(b)+' is older and smaller, so while '+V(j)+' is in the window, '+V(b)+' can never be the maximum. <b>queue.pop()</b> removes it from the back.',V(j)+' > queue[-1] = <b>'+V(b)+'</b>。'+V(b)+' 更早也更小，只要 '+V(j)+' 还在窗口里，'+V(b)+' 就不可能是最大值。<b>queue.pop()</b> 把它从队尾删掉。')});
+    }
+    const stop=q.length?q[q.length-1]:null;
+    q=q.concat([j]);
+    push({line:11,tag:T('Append','追加'),q,enter:null,cmp:null,msg:(stop===null?T('The deque is empty, so the while loop stops. ','deque 空了，while 循环停止。'):T('queue[-1] = '+V(stop)+' ≥ '+V(j)+', so the loop stops: '+V(stop)+' stays, because it may still be a maximum. ','queue[-1] = '+V(stop)+' ≥ '+V(j)+'，循环停止：'+V(stop)+' 留下，因为它仍可能是最大值。'))+T('<b>append('+V(j)+')</b> puts it at the back. The deque is <b>'+qs(q)+'</b>, still decreasing from front to back.','<b>append('+V(j)+')</b> 把它放到队尾。deque 现在是 <b>'+qs(q)+'</b>，从队头到队尾仍然递减。')});
+  }
+  for(let i=0;i<k;i++){
+    st={...st,i,win:[0,i]};
+    pushVal(i,20,i===0?T('<b>range(k)</b> gives i = 0, 1, …, '+(k-1)+': the first '+k+' number'+(k>1?'s':'')+' fill the first window. ','<b>range(k)</b> 产生 i = 0, 1, …, '+(k-1)+'：前 '+k+' 个数填满第一个窗口。'):T('i = '+i+'. ','i = '+i+'。'));
+  }
+  res=res.concat([nums[q[0]]]);
+  push({line:21,tag:T('Window max','窗口最大值'),i:k-1,win:[0,k-1],res,resNew:0,msg:T('<b>que.front()</b> returns queue[0] = <b>'+V(q[0])+'</b>, the largest number in the first window '+show(nums.slice(0,k))+'. result = <b>'+show(res)+'</b>.','<b>que.front()</b> 返回 queue[0] = <b>'+V(q[0])+'</b>，即第一个窗口 '+show(nums.slice(0,k))+' 中最大的数。result = <b>'+show(res)+'</b>。')});
+  for(let i=k;i<n;i++){
+    const lo=i-k+1,L=i-k;
+    push({line:22,tag:T('Slide','滑动'),i,win:[lo,i],leave:L,enter:null,msg:(i===k?T('<b>range(k, len(nums))</b> gives i = '+k+', …, '+(n-1)+'. ','<b>range(k, len(nums))</b> 产生 i = '+k+', …, '+(n-1)+'。'):'')+T('i = '+i+': the window slides to indices '+lo+'..'+i+'. nums['+L+'] = <b>'+V(L)+'</b> leaves, and nums['+i+'] = <b>'+V(i)+'</b> enters.','i = '+i+'：窗口滑到下标 '+lo+'..'+i+'。nums['+L+'] = <b>'+V(L)+'</b> 离开，nums['+i+'] = <b>'+V(i)+'</b> 进入。')});
+    if(q.length&&nums[L]===nums[q[0]]){
+      const f=q[0];q=q.slice(1);gone={...gone,[f]:{kind:'left'}};
+      push({line:7,tag:T('Pop the front','弹出队头'),q,gone,popping:{id:f},leave:L,msg:T('<b>que.pop('+V(L)+')</b>: '+V(L)+' == queue[0], so the number leaving the window is the front. <b>popleft()</b> removes it from the left end in O(1)'+(firstPop?' (a plain list would need <code>pop(0)</code>, which shifts every other item)':'')+'. The deque is <b>'+qs(q)+'</b>.','<b>que.pop('+V(L)+')</b>：'+V(L)+' == queue[0]，离开窗口的数正是队头。<b>popleft()</b> 以 O(1) 把它从左端删掉'+(firstPop?'（普通列表要用 <code>pop(0)</code>，会把其余元素都挪一位）':'')+'。deque 现在是 <b>'+qs(q)+'</b>。')});
+      firstPop=false;
+    }else{
+      push({line:6,tag:T('Pop the front','弹出队头'),leave:L,msg:T('<b>que.pop('+V(L)+')</b>: the front is '+(q.length?V(q[0]):'—')+', not '+V(L)+'. '+V(L)+' was already popped from the back earlier, when a bigger number arrived, so there is nothing to remove. Comparing values is enough: if '+V(L)+' were still in the deque, it would be the front, because every older number has already left the window.','<b>que.pop('+V(L)+')</b>：队头是 '+(q.length?V(q[0]):'—')+'，不是 '+V(L)+'。'+V(L)+' 早在更大的数到来时就从队尾弹出了，所以不用删。只比较数值就够了：如果 '+V(L)+' 还在 deque 里，它一定是队头，因为比它更早的数都已离开窗口。')});
+    }
+    pushVal(i,24,'');
+    res=res.concat([nums[q[0]]]);
+    push({line:25,tag:T('Window max','窗口最大值'),res,resNew:res.length-1,msg:T('<b>que.front()</b> = <b>'+V(q[0])+'</b> is the maximum of '+show(nums.slice(lo,i+1))+'. result = <b>'+show(res)+'</b>.','<b>que.front()</b> = <b>'+V(q[0])+'</b> 是 '+show(nums.slice(lo,i+1))+' 的最大值。result = <b>'+show(res)+'</b>。')});
+  }
+  push({line:26,tag:T('Done','完成'),i:null,leave:null,enter:null,done:true,msg:T('Return <b>'+show(res)+'</b>. Every number was appended once and removed at most once, so the run is O(n), not O(n·k).','返回 <b>'+show(res)+'</b>。每个数只追加一次、最多删除一次，所以总时间是 O(n)，而不是 O(n·k)。')});
+  return out;
+}
+
+function mountWindowMax(root){
+  const LEFT=90,SL=56,ROW1=40,QY=150,RY=296,SH=RY+78;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=MQ_TEMPLATE;
+  $q('code').innerHTML=MQ_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],k=1,numEls=[],qEls=[],resEls=[],band,ptr,frontLab,backLab,SW=0;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const cx=j=>LEFT+j*SL+4;
+
+  function setup(a,kk){
+    stop();
+    nums=a;k=kk;steps=buildWindowSteps(a,kk);cur=0;
+    const n=a.length;
+    SW=LEFT+Math.max(n,4)*SL+24;
+    let h='<div class="rowlabel" style="top:'+(ROW1+6)+'px">'+T('<b>nums</b>window','<b>nums</b>窗口')+'</div>'+
+      '<div class="rowlabel" style="top:'+(QY+14)+'px">'+T('<b>queue</b>deque','<b>queue</b>双端队列')+'</div>'+
+      '<div class="rowlabel" style="top:'+(RY+6)+'px">'+T('<b>result</b>window max','<b>result</b>窗口最大值')+'</div>'+
+      '<div class="qtube" style="left:'+(LEFT-6)+'px;top:'+QY+'px;width:'+(n*SL+12)+'px"></div>';
+    for(let j=0;j<n;j++)h+='<span class="aidx" style="left:'+cx(j)+'px;top:'+(ROW1+54)+'px">['+j+']</span>';
+    stage.innerHTML=h;
+    band=document.createElement('div');band.className='mqband';stage.appendChild(band);
+    numEls=a.map((v,j)=>{const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);d.style.transform='translate('+cx(j)+'px,'+ROW1+'px)';stage.appendChild(d);return d});
+    qEls=a.map((v,j)=>{const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);d.style.opacity=0;d.style.transform='translate('+cx(j)+'px,'+ROW1+'px)';stage.appendChild(d);return d});
+    resEls=[];
+    for(let r=0;r<n-k+1;r++){const d=document.createElement('div');d.className='acell empty';d.style.transform='translate('+cx(r+k-1)+'px,'+RY+'px)';stage.appendChild(d);resEls.push(d)}
+    frontLab=document.createElement('div');frontLab.className='sqlab mqlab';stage.appendChild(frontLab);
+    backLab=document.createElement('div');backLab.className='sqlab mqlab';stage.appendChild(backLab);
+    ptr=document.createElement('div');ptr.className='ptr down';ptr.innerHTML='<span></span>';ptr.style.opacity=0;stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW||1);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(n){
+    const s=steps[n];cur=n;
+    const lo=s.win?s.win[0]:-1,hi=s.win?s.win[1]:-1;
+    if(s.win){band.style.opacity=1;band.style.left=(LEFT+lo*SL-2)+'px';band.style.width=((hi-lo+1)*SL)+'px';band.style.top=(ROW1-6)+'px'}
+    else band.style.opacity=0;
+    numEls.forEach((e,j)=>{
+      e.className='acell'+(s.win&&j<lo?' dim':'')+(s.enter===j?' act':'')+(s.leave===j?' ring':'');
+    });
+    qEls.forEach((e,j)=>{
+      const slot=s.q.indexOf(j);
+      let x=cx(j),y=ROW1,op=0,cls='acell';
+      if(slot>=0){x=cx(slot);y=QY+8;op=1;cls+=slot===0?' ok':'';if(s.cmp===j)cls+=' ring'}
+      else if(s.enter===j){x=cx(s.q.length);y=QY+8;op=1;cls+=' act'}
+      else if(s.evicting&&s.evicting.id===j){x=cx(s.evicting.slot);y=QY+80;op=.5;cls+=' dim'}
+      else if(s.popping&&s.popping.id===j){x=cx(0)-SL;y=QY+8;op=.5;cls+=' dim'}
+      else if(s.gone[j]){const g=s.gone[j];if(g.kind==='evict'){x=cx(g.slot);y=QY+80}else{x=cx(0)-SL;y=QY+8}op=0}
+      e.className=cls;e.style.opacity=op;e.style.transform='translate('+x+'px,'+y+'px)';
+    });
+    resEls.forEach((e,r)=>{
+      const has=r<s.res.length;
+      e.className='acell'+(has?(s.resNew===r?' ok ring':' ok'):' empty');
+      e.textContent=has?fmt(s.res[r]):'';
+    });
+    const L=s.q.length;
+    if(L){
+      frontLab.style.opacity=1;frontLab.style.left=(cx(0)-8)+'px';frontLab.style.top=(QY-18)+'px';frontLab.style.width='64px';
+      frontLab.innerHTML=L===1?T('front = back','队头 = 队尾'):T('<b>front</b>','<b>队头</b>');
+      backLab.style.opacity=L>1?1:0;backLab.style.left=(cx(L-1)-8)+'px';backLab.style.top=(QY-18)+'px';backLab.style.width='64px';
+      backLab.innerHTML=T('back','队尾');
+    }else{frontLab.style.opacity=0;backLab.style.opacity=0}
+    if(s.i===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(cx(s.i)+24-42)+'px,4px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    const vf=$q('vf');const prev=vf.textContent;vf.textContent=L?fmt(nums[s.q[0]]):'–';
+    if(prev!==vf.textContent){vf.classList.add('pop');setTimeout(()=>vf.classList.remove('pop'),500)}
+    $q('vl').textContent=s.line<=17&&!L?'–':L;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(n+1,steps.length);
+    $q('prog').style.width=(n/(steps.length-1)*100)+'%';
+    $q('prev').disabled=n===0;$q('next').disabled=n===steps.length-1;
+    $q('prev').style.opacity=n===0?.45:1;$q('next').style.opacity=n===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(n===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,3,-1,-3,5,3,6,7],3],
+    [T('Duplicates','重复值'),[4,4,2,4],2],
+    [T('Decreasing','递减'),[9,7,5,3,1,0],3],
+    [T('Increasing','递增'),[1,2,3,4,5],3],
+    [T('Single number','单个数'),[1],1]
+  ];
+  function parseNums(t){
+    t=t.replace(/[−–]/g,'-').trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=-9&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const a=parseNums($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from −9 to 9 for nums, separated by commas.','nums 请输入 1 到 12 个 −9 到 9 之间的整数，用逗号分隔。');return false}
+    const kt=$q('kin').value.trim();
+    const kk=/^\d+$/.test(kt)?parseInt(kt,10):NaN;
+    if(!(kk>=1&&kk<=a.length)){$q('err').textContent=T('k must be a whole number from 1 to '+a.length+' (the length of nums).','k 必须是 1 到 '+a.length+'（nums 的长度）之间的整数。');return false}
+    $q('err').textContent='';setup(a,kk);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  $q('kin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,idx)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(idx===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');$q('kin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountWindowMax(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

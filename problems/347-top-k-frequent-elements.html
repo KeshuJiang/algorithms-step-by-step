@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top K Frequent Elements · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='347';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const TK_CODE=[
+K('import')+' heapq'+C(T('Python\'s heap functions (a min-heap in a list)','Python 的堆函数（用列表实现的小顶堆）')),
+'',
+K('class')+' Solution:',
+'    '+K('def')+' topKFrequent(self, nums, k):',
+'        map_ = {}'+C(T('dict: value → how many times it appears','字典：数值 → 出现次数')),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('len')+'(nums)):',
+'            map_[nums[i]] = map_.get(nums[i], '+N('0')+') + '+N('1')+C(T('get(key, 0): 0 if key is missing','get(key, 0)：键不存在时返回 0')),
+'        pri_que = []'+C(T('a plain list kept in heap order','按堆的顺序维护的普通列表')),
+'        '+K('for')+' key, freq '+K('in')+' map_.items():'+C(T('.items(): (key, value) pairs','.items()：(键, 值) 对')),
+'            heapq.heappush(pri_que, (freq, key))'+C(T('tuples compare freq first','元组先比较 freq')),
+'            '+K('if')+' '+N('len')+'(pri_que) > k:',
+'                heapq.heappop(pri_que)'+C(T('drop the smallest','丢掉最小的')),
+'        result = ['+N('0')+'] * k'+C(T('a list of k zeros','k 个 0 组成的列表')),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'(k - '+N('1')+', -'+N('1')+', -'+N('1')+'):'+C(T('k-1, ..., 1, 0 (backwards)','k-1, ..., 1, 0（倒着数）')),
+'            result[i] = heapq.heappop(pri_que)['+N('1')+']'+C(T('[1] = the key','[1] 取出键')),
+'        '+K('return')+' result'
+];
+
+const TK_TEMPLATE=
+'<div class="eyebrow">'+T('Stack &amp; Queue','栈与队列')+' · LeetCode 347</div>'+
+'<h1>'+T('Top k frequent elements','前 K 个高频元素')+'</h1>'+
+UI.statement(T('Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code> most frequent elements. You may return them in any order. The answer is guaranteed to be unique.','给你一个整数数组 <code>nums</code> 和一个整数 <code>k</code>，返回其中出现频率前 <code>k</code> 高的元素。可以按任意顺序返回答案。题目保证答案唯一。'),
+  {input:'nums = [1,1,1,2,2,3], k = 2',output:'[1,2]',explain:T('1 appears 3 times and 2 appears twice, more than any other value.','1 出现 3 次，2 出现 2 次，比其他数都多。')})+
+UI.approach_(T('<b>Count, then keep a min-heap of size k.</b> First count every value with a dict. Then push each <b>(freq, key)</b> pair into a <b>min-heap</b>, a list kept so that every parent is ≤ its children, which puts the smallest pair at index 0. Whenever the heap holds more than k pairs, pop the smallest: it has the lowest count of the k + 1 pairs held, so it cannot be in the top k. What survives are the k most frequent values. Each push or pop costs O(log k), so the whole run is O(n log k), better than sorting all the counts when k is small.','<b>先计数，再维护一个大小为 k 的小顶堆。</b>先用字典统计每个数出现的次数。然后把每个 <b>(freq, key)</b> 放进<b>小顶堆</b>：这个列表保证每个父节点 ≤ 子节点，所以最小的一对总在下标 0。只要堆里超过 k 个，就弹出最小的：它在这 k + 1 个里次数最少，不可能是前 k 名。最后留下的就是出现最多的 k 个数。每次入堆或出堆耗时 O(log k)，总共 O(n log k)，k 较小时比把所有次数排序更快。'))+
+'<div class="legend">'+T('<span><b>Chip</b> = map_ entry, value → count</span><span><b>Tree</b> = the heap; parent ≤ children</span><span><b>Orange</b> = pair being compared or moved</span><span><b>Gray</b> = popped, not in the top k</span><span><b>Green</b> = in the answer</span>','<span><b>标签</b> = map_ 的一项，数值 → 次数</span><span><b>树</b> = 堆；父节点 ≤ 子节点</span><span><b>橙色</b> = 正在比较或移动的一对</span><span><b>灰色</b> = 已弹出，不在前 k 名</span><span><b>绿色</b> = 在答案里</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="l0">i</small><strong id="v0">–</strong></div><div><small id="l1">nums[i]</small><strong id="v1">–</strong></div><div><small id="l2">map_</small><strong id="v2">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:300px" value="1, 1, 1, 2, 2, 3"></div>'+
+ '<div><label for="kin">k</label><input id="kin" style="width:70px" value="2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   The heap is simulated exactly like CPython's heapq (heappush = append + sift toward the root;
+   heappop = move the last item to the root, let the smaller child rise until a leaf, then bubble back up),
+   so the list shown matches what Python really holds. heap holds keys; freq[key] is the count. */
+function buildTopKSteps(nums,k){
+  const n=nums.length;
+  const freq={},counts=[];
+  const tup=key=>'('+freq[key]+', '+key+')';
+  const less=(a,b)=>freq[a]<freq[b]||(freq[a]===freq[b]&&a<b);
+  const out=[];
+  let st={phase:1,line:3,tag:'',msg:'',i:null,counted:0,counts:[],chip:{},heap:[],hl:[],newKey:null,outKey:null,dropped:[],result:null,resI:null,justRes:null,
+    stv:[['i','–'],['nums[i]','–'],['map_[…]','–']],opDone:false,done:false};
+  const push=p=>{
+    st={...st,hl:[],newKey:null,justRes:null,outKey:null,chip:{},opDone:false,...p};
+    if(st.phase>=2)st.stv=[st.stv[0],st.stv[1],['len(pri_que)',st.heap.length]];
+    out.push(st);
+  };
+  const add=txt=>{st.msg+=txt};
+  let firstPush=true,firstPop=true,firstDown=true;
+
+  push({line:3,tag:T('The problem','题目'),msg:T('Find the <b>k = '+k+'</b> most frequent values among these <b>'+n+'</b> number'+(n>1?'s':'')+'. Plan: count each value, then keep the k biggest counts in a small min-heap.','在这 <b>'+n+'</b> 个数中找出出现最多的 <b>k = '+k+'</b> 个。计划：先统计每个数的次数，再用一个小顶堆保留最大的 k 个次数。')});
+  push({line:4,tag:T('Count','计数'),msg:T('<b>map_ = {}</b> is an empty dict (dictionary). It will map each value to how many times it has appeared.','<b>map_ = {}</b> 是一个空字典，用来记录每个数出现了多少次。')});
+  for(let i=0;i<n;i++){
+    const v=nums[i],prev=freq[v]||0;
+    freq[v]=prev+1;
+    if(!prev)counts.push([v,1]);else counts.find(c=>c[0]===v)[1]=prev+1;
+    let msg;
+    if(i===0)msg=T('<b>range(len(nums))</b> gives i = 0, 1, …, '+(n-1)+'. nums[0] = <b>'+v+'</b>. <b>map_.get('+v+', 0)</b> looks '+v+' up and returns the default 0 because '+v+' is not a key yet, so map_['+v+'] = 0 + 1 = <b>1</b>.','<b>range(len(nums))</b> 依次给出 i = 0, 1, …, '+(n-1)+'。nums[0] = <b>'+v+'</b>。<b>map_.get('+v+', 0)</b> 查找 '+v+'，它还不是键，所以返回默认值 0，于是 map_['+v+'] = 0 + 1 = <b>1</b>。');
+    else if(!prev)msg=T('nums['+i+'] = <b>'+v+'</b> is new: get returns 0, so map_['+v+'] = <b>1</b>.','nums['+i+'] = <b>'+v+'</b> 第一次出现：get 返回 0，所以 map_['+v+'] = <b>1</b>。');
+    else msg=T('nums['+i+'] = <b>'+v+'</b> was seen before: get returns '+prev+', so map_['+v+'] = '+prev+' + 1 = <b>'+(prev+1)+'</b>.','nums['+i+'] = <b>'+v+'</b> 之前出现过：get 返回 '+prev+'，所以 map_['+v+'] = '+prev+' + 1 = <b>'+(prev+1)+'</b>。');
+    push({line:6,tag:T('Count','计数'),i,counted:i+1,counts:counts.map(c=>c.slice()),chip:{[v]:prev?'act':'new'},stv:[['i',i],['nums[i]',v],['map_['+v+']',prev+1]],msg});
+  }
+  const d=counts.length;
+  push({phase:2,line:7,tag:T('Heap','堆'),i:null,stv:[['key','–'],['freq','–']],msg:T('Counting is done: '+d+' different value'+(d>1?'s':'')+'. <b>pri_que = []</b> is a plain list. Python has no separate heap type; the <b>heapq</b> functions keep the list in <b>min-heap order</b>: every parent is ≤ its children, where the children of index i are 2i + 1 and 2i + 2. So pri_que[0] is always the smallest item. The tree shows that shape; the row below is the same list.','计数完成：共 '+d+' 个不同的数。<b>pri_que = []</b> 是普通列表。Python 没有单独的堆类型，<b>heapq</b> 的函数会让列表保持<b>小顶堆顺序</b>：每个父节点 ≤ 子节点，下标 i 的孩子是 2i + 1 和 2i + 2。所以 pri_que[0] 总是最小的。上面的树画出了这个结构，下面一行就是同一个列表。')});
+
+  /* heappop with CPython's exact moves. ctx(rootKey) returns extra text for the first step. */
+  function pop(line,ctx){
+    const root=st.heap[0];
+    if(st.heap.length===1){
+      push({line,tag:T('Pop','出堆'),heap:[],outKey:root,msg:T('<b>heappop</b> removes pri_que[0] = <b>'+tup(root)+'</b>, the only item left. ','<b>heappop</b> 取出 pri_que[0] = <b>'+tup(root)+'</b>，也是剩下的唯一一项。')+ctx(root),opDone:true});
+      return root;
+    }
+    const h=st.heap.slice(),last=h.pop();h[0]=last;
+    push({line,tag:T('Pop','出堆'),heap:h.slice(),outKey:root,hl:[last],msg:T('<b>heappop</b> takes pri_que[0] = <b>'+tup(root)+'</b>, the smallest item. ','<b>heappop</b> 取出 pri_que[0] = <b>'+tup(root)+'</b>，也就是最小的一项。')+ctx(root)+T(' To fill the gap, the last item <b>'+tup(last)+'</b> moves to index 0.',' 为了填补空位，最后一项 <b>'+tup(last)+'</b> 移到下标 0。')});
+    if(firstPop){add(T(' This can break the heap order, so it now gets moved into place.',' 这可能破坏堆的顺序，所以接下来要把它移到合适的位置。'));firstPop=false}
+    let pos=0,child=1,moved=false;
+    while(child<h.length){
+      const right=child+1;
+      let c=child;
+      if(right<h.length&&!less(h[child],h[right]))c=right;
+      const ck=h[c];
+      h[pos]=ck;h[c]=last;
+      const which=right<h.length?T('the smaller of its two children','两个孩子中较小的'):T('its only child','唯一的孩子');
+      let msg=T('<b>'+tup(ck)+'</b> is '+which+', so it moves up to index '+pos+' and <b>'+tup(last)+'</b> goes down to index '+c+'.','<b>'+tup(ck)+'</b> 是'+which+'，所以它上移到下标 '+pos+'，<b>'+tup(last)+'</b> 下移到下标 '+c+'。');
+      if(firstDown){msg+=T(' Python\'s heappop keeps doing this until the item reaches the bottom, and only then checks whether it should bubble back up. That saves comparisons, and the result is still a valid heap.',' Python 的 heappop 会一直这样下移到底层，然后才检查要不要再往上冒。这样比较次数更少，结果仍然是合法的堆。');firstDown=false}
+      push({line,tag:T('Sift down','下沉'),heap:h.slice(),hl:[last,ck],msg});
+      moved=true;pos=c;child=2*pos+1;
+    }
+    let up=false;
+    while(pos>0){
+      const par=(pos-1)>>1,pk=h[par];
+      if(!less(last,pk))break;
+      h[par]=last;h[pos]=pk;
+      push({line,tag:T('Sift up','上浮'),heap:h.slice(),hl:[last,pk],msg:T('At the bottom, <b>'+tup(last)+'</b> is smaller than its parent <b>'+tup(pk)+'</b>, so it bubbles back up to index '+par+'.','到底层后，<b>'+tup(last)+'</b> 比父节点 <b>'+tup(pk)+'</b> 小，所以上浮到下标 '+par+'。')});
+      up=true;pos=par;
+    }
+    if(up)add(pos===0?T(' It is at the root now.',' 它现在在根上。'):T(' Its new parent <b>'+tup(h[(pos-1)>>1])+'</b> is not bigger, so it stops.',' 新的父节点 <b>'+tup(h[(pos-1)>>1])+'</b> 不比它大，所以停下。'));
+    else if(moved)add(T(' It is at the bottom now, and its parent <b>'+tup(h[(pos-1)>>1])+'</b> is not bigger, so it stays.',' 它到底层了，父节点 <b>'+tup(h[(pos-1)>>1])+'</b> 不比它大，所以不动。'));
+    else add(T(' It has no children, so the heap is already in order.',' 它没有孩子，堆已经有序。'));
+    st.opDone=true;
+    return root;
+  }
+
+  counts.forEach(([key,f],j)=>{
+    const pairs=counts.map(c=>'('+c[0]+', '+c[1]+')').join(', ');
+    push({line:8,tag:T('Next pair','下一对'),chip:{[key]:'act'},stv:[['key',key],['freq',f]],msg:j===0
+      ?T('<b>map_.items()</b> gives the (key, value) pairs in the order the keys were first added: '+pairs+'. The loop unpacks each pair into two names. First: key = <b>'+key+'</b>, freq = <b>'+f+'</b>.','<b>map_.items()</b> 按键第一次加入的顺序给出 (键, 值) 对：'+pairs+'。循环把每一对拆成两个变量。第一对：key = <b>'+key+'</b>，freq = <b>'+f+'</b>。')
+      :T('Next pair: key = <b>'+key+'</b>, freq = <b>'+f+'</b>.','下一对：key = <b>'+key+'</b>，freq = <b>'+f+'</b>。')});
+    // heappush: append, then sift toward the root
+    const h=st.heap.concat([key]);let pos=h.length-1;
+    let msg=T('<b>heappush</b> puts <b>'+tup(key)+'</b> at the end of the list, index '+pos+'.','<b>heappush</b> 把 <b>'+tup(key)+'</b> 放在列表末尾，下标 '+pos+'。');
+    if(firstPush&&h.length===1)msg+=T(' The pair goes in as (freq, key), count first, because Python compares tuples item by item: first the counts, and only when the counts tie, the keys. So the heap orders by count.',' 放进去的是 (freq, key)，次数在前，因为 Python 按顺序逐项比较元组：先比次数，次数相同时才比键。所以堆按次数排序。');
+    push({line:9,tag:T('Push','入堆'),heap:h.slice(),newKey:key,chip:{[key]:'act'},stv:[['key',key],['freq',f]],msg});
+    firstPush=false;
+    let swaps=0;
+    while(pos>0){
+      const par=(pos-1)>>1,pk=h[par];
+      if(!less(key,pk))break;
+      h[par]=key;h[pos]=pk;
+      const why=freq[key]<freq[pk]?T(freq[key]+' < '+freq[pk],freq[key]+' < '+freq[pk]):T('the counts tie at '+freq[key]+' and '+key+' < '+pk,'次数都是 '+freq[key]+'，而 '+key+' < '+pk);
+      push({line:9,tag:T('Sift up','上浮'),heap:h.slice(),hl:[key,pk],newKey:key,chip:{[key]:'act'},msg:T('<b>'+tup(key)+'</b> &lt; its parent <b>'+tup(pk)+'</b> ('+why+'), so they swap: it moves up to index '+par+'.','<b>'+tup(key)+'</b> &lt; 父节点 <b>'+tup(pk)+'</b>（'+why+'），所以交换：它上移到下标 '+par+'。')});
+      pos=par;swaps++;
+    }
+    if(pos===0)add(h.length===1?T(' It is the only item, so it is the root.',' 它是唯一一项，所以就是根。'):T(' It is at the root now: the new smallest item.',' 它现在在根上：新的最小项。'));
+    else add(T(' Its parent <b>'+tup(h[(pos-1)>>1])+'</b> is not bigger, so it stays at index '+pos+'.',' 父节点 <b>'+tup(h[(pos-1)>>1])+'</b> 不比它大，所以留在下标 '+pos+'。'));
+    st.opDone=true;
+    const s=st.heap.length;
+    push({line:10,tag:T('Size check','检查大小'),chip:{[key]:'act'},msg:s>k
+      ?T('len(pri_que) = <b>'+s+'</b> &gt; k = '+k+'. One pair too many.','len(pri_que) = <b>'+s+'</b> &gt; k = '+k+'，多了一个。')
+      :T('len(pri_que) = <b>'+s+'</b> ≤ k = '+k+'. Keep everything.','len(pri_que) = <b>'+s+'</b> ≤ k = '+k+'，全部保留。')});
+    if(s>k){
+      const gone=pop(11,r=>T('Its count '+freq[r]+' is the lowest of the '+(k+1)+' pairs held, so at least k values appear more often: '+r+' cannot be in the top k.','它的次数 '+freq[r]+' 是这 '+(k+1)+' 对里最少的，至少有 k 个数比它出现得多，所以 '+r+' 不可能是前 k 名。'));
+      st.dropped=st.dropped.concat([gone]);
+    }
+  });
+
+  push({phase:3,line:12,tag:T('Result','结果'),result:Array(k).fill(null),stv:[['i','–'],['result[i]','–']],msg:T('The heap now holds exactly the k = '+k+' most frequent values. <b>[0] * k</b> repeats the list [0] k times: '+JSON.stringify(Array(k).fill(0)).replace(/,/g,', ')+'. (The page draws those zeros as empty slots.)','现在堆里正好是出现最多的 k = '+k+' 个数。<b>[0] * k</b> 把列表 [0] 重复 k 次：'+JSON.stringify(Array(k).fill(0)).replace(/,/g,', ')+'。（页面把这些 0 画成空格。）')});
+  for(let i=k-1;i>=0;i--){
+    const idx=[];for(let t=k-1;t>=0;t--)idx.push(t);
+    push({line:13,tag:T('Fill backwards','从后往前填'),resI:i,stv:[['i',i],['result[i]','–']],msg:i===k-1
+      ?T('<b>range(k − 1, −1, −1)</b> starts at k − 1, steps by −1, and stops before −1, so i = '+idx.join(', ')+'. Backwards on purpose: heappop always returns the smallest, so the most frequent value comes out last and lands at index 0. i = <b>'+i+'</b>.','<b>range(k − 1, −1, −1)</b> 从 k − 1 开始，每次减 1，到 −1 之前停止，所以 i = '+idx.join(', ')+'。故意倒着填：heappop 总是先给出最小的，所以出现最多的数最后出来，正好放在下标 0。i = <b>'+i+'</b>。')
+      :T('i = <b>'+i+'</b>.','i = <b>'+i+'</b>。')});
+    const key=pop(14,()=>'');
+    const res=st.result.slice();res[i]=key;
+    push({line:14,tag:T('Store','存入'),result:res,justRes:i,resI:i,stv:[['i',i],['result[i]',key]],msg:T('heappop returned the tuple <b>'+tup(key)+'</b>. <b>[1]</b> picks its second item, the key, so result['+i+'] = <b>'+key+'</b>.','heappop 返回元组 <b>'+tup(key)+'</b>。<b>[1]</b> 取它的第二项，也就是键，所以 result['+i+'] = <b>'+key+'</b>。')});
+  }
+  const ans='['+st.result.join(', ')+']';
+  push({line:15,tag:T('Done','完成'),resI:null,done:true,msg:T('Return <b>'+ans+'</b>: the '+k+' most frequent value'+(k>1?'s':'')+', most frequent first. The heap never held more than k + 1 = '+(k+1)+' pairs, so each push and pop cost O(log k).','返回 <b>'+ans+'</b>：出现最多的 '+k+' 个数，按次数从多到少。堆里最多只有 k + 1 = '+(k+1)+' 对，所以每次入堆、出堆只要 O(log k)。')});
+  return out;
+}
+
+/* Checks the LeetCode guarantee that the answer is unique. Returns null if fine, else [kth, next] info. */
+function topKTie(nums,k){
+  const f={};nums.forEach(v=>f[v]=(f[v]||0)+1);
+  const arr=Object.keys(f).map(x=>[+x,f[x]]).sort((a,b)=>b[1]-a[1]);
+  if(arr.length>k&&arr[k-1][1]===arr[k][1])return {c:arr[k][1],vals:arr.filter(a=>a[1]===arr[k][1]).map(a=>a[0])};
+  return null;
+}
+
+function mountTopK(root){
+  const LEFT=90,NUMS_Y=40,CW=52,TX=LEFT,TW=640,LV=[130,190,250,310],NW=72,NH=30,LIST_Y=370,LS=62,RES_Y=462,MX=TX+TW+40;
+  const SW=MX+120,SH=RES_Y+100;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=TK_TEMPLATE;
+  $q('code').innerHTML=TK_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+(l||' ')+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],k=1,keys=[],numEls=[],chipEls={},nodeEls={},cellEls={},resEls=[],edgeEls=[],ptr,svg,outLab;
+  const nodeXY=i=>{const d=Math.floor(Math.log2(i+1)),p=i-(2**d-1);return [TX+(p+.5)*TW/2**d-NW/2,LV[d]]};
+  const OUT_X=TX+TW/2+NW/2+70,OUT_Y=LV[0];
+
+  function setup(a,kk){
+    stop();
+    nums=a;k=kk;steps=buildTopKSteps(a,kk);cur=0;
+    keys=[];a.forEach(v=>{if(!keys.includes(v))keys.push(v)});
+    let h='';
+    h+='<div class="rowlabel" style="top:'+(NUMS_Y+6)+'px">'+T('<b>nums</b>input','<b>nums</b>输入')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(LV[0])+'px">'+T('<b>heap</b>as a tree','<b>堆</b>树形')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(LIST_Y+4)+'px">'+T('<b>pri_que</b>the list','<b>pri_que</b>列表')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(RES_Y+4)+'px"><b>result</b></div>';
+    h+='<div class="hhd" style="left:'+MX+'px;top:'+(LV[0]-26)+'px">map_</div>';
+    h+='<div class="sqlab tkoutlab" id="tkoutlab" style="left:'+OUT_X+'px;top:'+(OUT_Y-20)+'px;width:'+NW+'px">'+T('popped','弹出')+'</div>';
+    stage.innerHTML=h;
+    outLab=$q('tkoutlab');
+    svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    edgeEls=[];
+    for(let i=1;i<=k+1&&i<11;i++){
+      const ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','tkedge');
+      const [cx,cy]=nodeXY(i),[px,py]=nodeXY((i-1)>>1);
+      ln.setAttribute('x1',px+NW/2);ln.setAttribute('y1',py+NH);ln.setAttribute('x2',cx+NW/2);ln.setAttribute('y2',cy);
+      svg.appendChild(ln);edgeEls[i]=ln;
+    }
+    numEls=a.map((v,i)=>{
+      const e=document.createElement('div');e.className='acell';e.textContent=v;
+      e.style.transform='translate('+(LEFT+i*CW)+'px,'+NUMS_Y+'px)';stage.appendChild(e);
+      const ix=document.createElement('div');ix.className='aidx';ix.textContent='['+i+']';ix.style.left=(LEFT+i*CW)+'px';ix.style.top=(NUMS_Y+54)+'px';stage.appendChild(ix);
+      return e;
+    });
+    chipEls={};nodeEls={};cellEls={};
+    keys.forEach(key=>{
+      const c=document.createElement('div');c.className='hent';c.style.opacity=0;stage.appendChild(c);chipEls[key]=c;
+      const nd=document.createElement('div');nd.className='hent tknode';nd.style.opacity=0;stage.appendChild(nd);nodeEls[key]=nd;
+      const ce=document.createElement('div');ce.className='acell tkcell';ce.style.opacity=0;stage.appendChild(ce);cellEls[key]=ce;
+    });
+    for(let i=0;i<=Math.min(k,10);i++){
+      const ix=document.createElement('div');ix.className='aidx tkidx';ix.textContent='['+i+']';ix.style.left=(LEFT+i*LS+2)+'px';ix.style.top=(LIST_Y+54)+'px';ix.style.opacity=0;ix.dataset.i=i;stage.appendChild(ix);
+    }
+    resEls=[];
+    for(let i=0;i<k;i++){
+      const e=document.createElement('div');e.className='acell empty';e.style.transform='translate('+(LEFT+i*LS)+'px,'+RES_Y+'px)';e.style.opacity=0;stage.appendChild(e);resEls[i]=e;
+      const ix=document.createElement('div');ix.className='aidx tkridx';ix.textContent='['+i+']';ix.style.left=(LEFT+i*LS)+'px';ix.style.top=(RES_Y+52)+'px';ix.style.opacity=0;stage.appendChild(ix);
+    }
+    ptr=document.createElement('div');ptr.className='ptr down';ptr.innerHTML='<span></span>';ptr.style.opacity=0;stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(n){
+    const s=steps[n];cur=n;
+    numEls.forEach((e,i)=>{e.className='acell'+(s.phase===1&&s.i===i?' act':(i<s.counted?' ok':''))+(s.phase>1?' dim':'')});
+    const cnt={};s.counts.forEach(([key,c],j)=>cnt[key]=[c,j]);
+    keys.forEach(key=>{
+      const c=chipEls[key],info=cnt[key];
+      if(!info){c.style.opacity=0;return}
+      c.style.opacity=1;c.style.transform='translate('+MX+'px,'+(LV[0]+info[1]*36)+'px)';
+      c.innerHTML='<span class="hk">'+key+'</span><span class="hv">→ '+info[0]+'</span>';
+      const inRes=s.result&&s.result.includes(key);
+      const stt=s.chip[key]==='new'?' act new':s.chip[key]==='act'?' act':inRes?' ok':s.dropped.includes(key)?' dim':'';
+      c.className='hent'+stt;
+    });
+    const f={};s.counts.forEach(([key,c])=>f[key]=c);
+    keys.forEach(key=>{
+      const nd=nodeEls[key],ce=cellEls[key],pos=s.heap.indexOf(key);
+      if(f[key]!==undefined){nd.innerHTML='(<span class="hk">'+f[key]+'</span>, '+key+')';ce.innerHTML='('+f[key]+','+key+')'}
+      const hl=s.hl.includes(key)||s.newKey===key;
+      if(pos>=0){
+        const [x,y]=nodeXY(pos);
+        nd.style.opacity=1;nd.style.transform='translate('+x+'px,'+y+'px)';nd.className='hent tknode'+(hl?' act':'')+(s.newKey===key?' new':'');
+        ce.style.opacity=1;ce.style.transform='translate('+(LEFT+pos*LS)+'px,'+LIST_Y+'px)';ce.className='acell tkcell'+(hl?' act':'');
+      }else if(s.outKey===key){
+        nd.style.opacity=1;nd.style.transform='translate('+OUT_X+'px,'+OUT_Y+'px)';nd.className='hent tknode '+(s.phase===3?'ok':'dim');
+        ce.style.opacity=0;
+      }else{
+        nd.style.opacity=0;ce.style.opacity=0;
+      }
+    });
+    outLab.style.opacity=s.outKey!==null?1:0;
+    edgeEls.forEach((e,i)=>{if(e)e.style.opacity=i<s.heap.length?1:0});
+    stage.querySelectorAll('.tkidx').forEach(e=>{e.style.opacity=(+e.dataset.i<s.heap.length||(s.phase>=2&&+e.dataset.i===0))?1:0});
+    stage.querySelectorAll('.tkridx').forEach(e=>{e.style.opacity=s.result?1:0});
+    resEls.forEach((e,i)=>{
+      if(!s.result){e.style.opacity=0;return}
+      e.style.opacity=1;const v=s.result[i];
+      e.textContent=v===null?'':v;
+      e.className='acell'+(v===null?' empty':' ok')+(s.justRes===i||(s.resI===i&&v===null)?' ring':'');
+    });
+    if(s.phase===1&&s.i!==null){
+      ptr.style.opacity=1;ptr.className='ptr down';ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(LEFT+s.i*CW+24-42)+'px,'+(NUMS_Y-34)+'px)';
+    }else if(s.phase===3&&s.resI!==null){
+      ptr.style.opacity=1;ptr.className='ptr up';ptr.firstChild.textContent='i = '+s.resI;
+      ptr.style.transform='translate('+(LEFT+s.resI*LS+24-42)+'px,'+(RES_Y+70)+'px)';
+    }else ptr.style.opacity=0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    s.stv.forEach(([lab,val],j)=>{
+      $q('l'+j).textContent=lab;
+      const v=$q('v'+j),prev=v.textContent;v.textContent=val;
+      if(prev!==v.textContent&&j===2){v.classList.add('pop');setTimeout(()=>v.classList.remove('pop'),500)}
+    });
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(n+1,steps.length);
+    $q('prog').style.width=(n/(steps.length-1)*100)+'%';
+    $q('prev').disabled=n===0;$q('next').disabled=n===steps.length-1;
+    $q('prev').style.opacity=n===0?.45:1;$q('next').style.opacity=n===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(n===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,600*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,1,1,2,2,3],2],
+    [T('Many pops','多次出堆'),[4,1,4,2,4,3,1,5,1,4],2],
+    [T('Tied counts in the top k','前 k 名次数相同'),[5,5,6,6,7],2],
+    [T('Bigger heap','更大的堆'),[3,0,3,7,0,3,9,7,2,3,0,8],3],
+    [T('Single number','只有一个数'),[1],1]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=0&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('nin').value),kt=$q('kin').value.trim();
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from 0 to 9, separated by commas.','请输入 1 到 12 个 0 到 9 之间的整数，用逗号分隔。');return false}
+    const d=new Set(a).size;
+    if(!/^\d+$/.test(kt)||+kt<1||+kt>d){$q('err').textContent=T('k must be a whole number from 1 to '+d+' (the number of different values).','k 必须是 1 到 '+d+' 之间的整数（不同数值的个数）。');return false}
+    const tie=topKTie(a,+kt);
+    if(tie){$q('err').textContent=T('The answer must be unique, but the values '+tie.vals.join(', ')+' all appear '+tie.c+' time'+(tie.c>1?'s':'')+', so the k-th place is a tie. Change k or the numbers.','答案必须唯一，但 '+tie.vals.join('、')+' 都出现了 '+tie.c+' 次，第 k 名并列。请修改 k 或数组。');return false}
+    $q('err').textContent='';setup(a,+kt);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['nin','kin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,j)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(j===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');$q('kin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountTopK(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

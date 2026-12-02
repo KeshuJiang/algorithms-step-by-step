@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluate Reverse Polish Notation · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='150';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const RPN_CODE=[
+K('class')+' Solution:',
+'    '+K('def')+' evalRPN(self, tokens):',
+'        stack = []'+C(T('a list used as a stack: append = push, pop = take the top','把列表当栈用：append 入栈，pop 取出栈顶')),
+'        '+K('for')+' token '+K('in')+' tokens:',
+'            '+K('if')+' token '+K('in')+' {'+N("'+'")+', '+N("'-'")+', '+N("'*'")+', '+N("'/'")+'}:'+C(T('a set of the four operators','四个运算符组成的集合')),
+'                op2 = stack.pop()'+C(T('the top: the RIGHT operand','栈顶：右操作数')),
+'                op1 = stack.pop()'+C(T('the one below: the LEFT operand','下面那个：左操作数')),
+'                '+K('if')+' token == '+N("'+'")+': result = op1 + op2',
+'                '+K('elif')+' token == '+N("'-'")+': result = op1 - op2',
+'                '+K('elif')+' token == '+N("'*'")+': result = op1 * op2',
+'                '+K('else')+': result = '+N('int')+'(op1 / op2)'+C(T('/ gives a float; int() truncates toward 0','/ 得到小数；int() 向 0 截断')),
+'                stack.append(result)'+C(T('push the result back on top','把结果压回栈顶')),
+'            '+K('else')+':',
+'                stack.append('+N('int')+'(token))'+C(T('"13" → 13, "-11" → -11','"13" → 13，"-11" → -11')),
+'        '+K('return')+' stack.pop()'+C(T('the one number left is the answer','剩下的唯一一个数就是答案'))
+];
+
+const RPN_TEMPLATE=
+'<div class="eyebrow">'+T('Stack &amp; Queue','栈与队列')+' · LeetCode 150</div>'+
+'<h1>'+T('Evaluate Reverse Polish Notation','逆波兰表达式求值')+'</h1>'+
+UI.statement(T('You are given an array of strings <code>tokens</code> that is an arithmetic expression in <b>Reverse Polish Notation</b> (RPN): every operator comes <i>after</i> its two operands. The operators are <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code>, and every operand is an integer. Division between two integers truncates toward zero. Evaluate the expression and return its value. The input is always a valid expression, with no division by zero.','给你一个字符串数组 <code>tokens</code>，表示一个<b>逆波兰表示法</b>（RPN）的算术表达式：每个运算符都写在它的两个操作数<i>之后</i>。运算符有 <code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>，操作数都是整数。两个整数相除时向零截断。计算并返回该表达式的值。输入总是有效的表达式，且不会除以零。'),
+  {input:'tokens = ["2","1","+","3","*"]',output:'9',explain:T('In ordinary notation this is (2 + 1) * 3 = 9.','写成普通形式就是 (2 + 1) * 3 = 9。')})+
+UI.approach_(T('<b>A stack does all the work.</b> Read the tokens from left to right. A number is pushed onto the stack. An operator pops the two numbers on top, combines them, and pushes the result back, where it can become an operand of a later operator. Because each operator always uses the two most recent values, RPN never needs parentheses: the order of the tokens already says what to compute first. The top of the stack is the <b>right</b> operand, so it is popped first into <b>op2</b>; this matters for <code>-</code> and <code>/</code>. Each token is handled once: O(n) time and O(n) space.','<b>用一个栈就能完成。</b>从左到右读 token。遇到数字就压栈。遇到运算符就弹出栈顶的两个数，计算后把结果压回去，它可能成为后面某个运算符的操作数。因为每个运算符总是使用最近的两个值，逆波兰表达式从不需要括号：token 的顺序已经说明了先算什么。栈顶是<b>右</b>操作数，所以先弹出它放进 <b>op2</b>；这对 <code>-</code> 和 <code>/</code> 很重要。每个 token 只处理一次：时间 O(n)，空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Orange token</b> = the token being read</span><span><b>Gray token</b> = already read</span><span><b>Bin</b> = the stack, top at the top</span><span><b>Orange cells</b> = op1 and op2, popped out</span><span><b>Green</b> = an operator\'s result</span>','<span><b>橙色 token</b> = 正在读取的 token</span><span><b>灰色 token</b> = 已经读过</span><span><b>容器</b> = 栈，栈顶在上</span><span><b>橙色格子</b> = 弹出的 op1 和 op2</span><span><b>绿色</b> = 运算的结果</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>token</small><strong id="vtok">–</strong></div><div><small>len(stack)</small><strong id="vlen">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">tokens</label><input id="tin" style="width:420px" value="2 1 + 3 *"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+const RPN_OPS=['+','-','*','/'];
+/* Apply one operator exactly like the Python code (division truncates toward 0). */
+function rpnApply(op,a,b){
+  if(op==='+')return a+b;
+  if(op==='-')return a-b;
+  if(op==='*')return a*b;
+  return Math.trunc(a/b);
+}
+/* Fully parenthesized ordinary notation, used in the first message. */
+function rpnInfix(tokens){
+  const st=[];
+  const lit=t=>{const v=parseInt(t,10);return v<0?'(−'+(-v)+')':''+v};
+  for(const t of tokens){
+    if(RPN_OPS.includes(t)){const b=st.pop(),a=st.pop();st.push('('+a+' '+(t==='-'?'−':t)+' '+b+')')}
+    else st.push(lit(t));
+  }
+  const s=st[0]||'';
+  return s[0]==='('&&s[s.length-1]===')'?s.slice(1,-1):s;
+}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Every number gets an id: 'n'+k for the number token at index k, 'r'+k for the result of the operator at index k.
+   stack = ids bottom → top; work = {op, op1, op2, res} (the operands lifted out of the bin);
+   gone = ids that were used up; vals = id → value. */
+function buildRpnSteps(tokens){
+  const n=tokens.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const vals={};
+  const out=[];
+  let st={k:null,stack:[],work:null,gone:[],last:null,line:1,tag:'',msg:'',fresh:null,expr:''};
+  const push=p=>{st={...st,fresh:null,...p};out.push(st)};
+  const showStack=s=>'['+s.map(id=>fmt(vals[id])).join(', ')+']';
+  const q=t=>'\''+t+'\'';
+  push({line:1,tag:T('The problem','题目'),msg:T('Evaluate <b>'+tokens.join(' ')+'</b>, written in Reverse Polish Notation: each operator comes after its two operands, so <b>2 1 +</b> means 2 + 1. No parentheses are needed, because the order of the tokens already says what to compute first. In ordinary notation this expression is <b>'+rpnInfix(tokens)+'</b>.','计算逆波兰表达式 <b>'+tokens.join(' ')+'</b>：每个运算符写在它的两个操作数之后，所以 <b>2 1 +</b> 表示 2 + 1。不需要括号，因为 token 的顺序已经说明了先算什么。写成普通形式就是 <b>'+rpnInfix(tokens)+'</b>。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>stack = []</b> makes an empty Python list, used as a stack. <b>stack.append(x)</b> puts x on top (the end of the list), and <b>stack.pop()</b> removes the top item and returns it. Last in, first out.','<b>stack = []</b> 创建一个空的 Python 列表，把它当作栈。<b>stack.append(x)</b> 把 x 放到栈顶（列表末尾），<b>stack.pop()</b> 移除并返回栈顶元素。后进先出。')});
+  let stack=[],gone=[],seenNum=false,seenNeg=false,seenOp=false,seenDiv=false,last=null;
+  for(let k=0;k<n;k++){
+    const t=tokens[k];
+    const isOp=RPN_OPS.includes(t);
+    const intro=k===0?T('<b>for token in tokens</b> visits the tokens left to right. Each token is a string, such as '+q(t)+'. ','<b>for token in tokens</b> 从左到右依次访问每个 token。每个 token 都是字符串，比如 '+q(t)+'。'):'';
+    push({line:3,tag:T('Next token','下一个 token'),k,work:null,gone:gone.slice(),expr:'',msg:intro+T('token = <b>'+q(t)+'</b>'+(isOp?', an operator.':', a number.'),'token = <b>'+q(t)+'</b>'+(isOp?'，是运算符。':'，是数字。'))});
+    if(!isOp){
+      const v=parseInt(t,10),id='n'+k;vals[id]=v;
+      stack=stack.concat([id]);
+      let note='';
+      if(!seenNum){note=T(' <b>int(token)</b> turns the text '+q(t)+' into the number '+fmt(v)+', so we can do arithmetic with it.',' <b>int(token)</b> 把文本 '+q(t)+' 变成数字 '+fmt(v)+'，这样才能参与运算。');seenNum=true}
+      if(v<0&&!seenNeg){note+=T(' The minus sign belongs to the number: int('+q(t)+') is '+fmt(v)+', a negative number. Only a token that is exactly '+q('-')+' is the subtraction operator.',' 这个负号属于数字本身：int('+q(t)+') 是 '+fmt(v)+'，一个负数。只有恰好等于 '+q('-')+' 的 token 才是减法运算符。');seenNeg=true}
+      push({line:13,tag:T('Push','入栈'),stack:stack.slice(),fresh:id,msg:T(q(t)+' is not in the operator set, so the <b>else</b> branch runs.'+note+' <b>stack.append</b> puts '+fmt(v)+' on top. The stack is now <b>'+showStack(stack)+'</b>.',q(t)+' 不在运算符集合里，所以执行 <b>else</b> 分支。'+note+' <b>stack.append</b> 把 '+fmt(v)+' 放到栈顶。现在栈是 <b>'+showStack(stack)+'</b>。')});
+      continue;
+    }
+    const id2=stack[stack.length-1],id1=stack[stack.length-2];
+    const b=vals[id2],a=vals[id1];
+    stack=stack.slice(0,-1);
+    const setNote=!seenOp?T(' <b>token in {…}</b> checks whether the token is one of the items of the set written in braces.',' <b>token in {…}</b> 检查 token 是否是花括号里那个集合中的一项。'):'';
+    seenOp=true;
+    push({line:5,tag:T('Pop op2','弹出 op2'),stack:stack.slice(),work:{op:t,op2:id2},msg:T(q(t)+' is an operator.'+setNote+' It needs two numbers. <b>stack.pop()</b> removes the top one, <b>'+fmt(b)+'</b>. That is <b>op2</b>, the <b>right</b> operand, because it was pushed last.',q(t)+' 是运算符。'+setNote+' 它需要两个数。<b>stack.pop()</b> 取出栈顶的 <b>'+fmt(b)+'</b>。它是 <b>op2</b>，也就是<b>右</b>操作数，因为它是最后压进去的。')});
+    stack=stack.slice(0,-1);
+    const ord=(t==='-'||t==='/')?T(' Order matters here: we compute op1 '+(t==='-'?'−':'/')+' op2 = '+fmt(a)+' '+(t==='-'?'−':'/')+' '+fmt(b)+', not the other way round.',' 这里顺序很重要：要算 op1 '+(t==='-'?'−':'/')+' op2 = '+fmt(a)+' '+(t==='-'?'−':'/')+' '+fmt(b)+'，不能反过来。'):T(' For '+t+' the order does not change the answer, but for − and / it would.',' 对 '+t+' 来说顺序不影响结果，但对 − 和 / 就有影响。');
+    push({line:6,tag:T('Pop op1','弹出 op1'),stack:stack.slice(),work:{op:t,op2:id2,op1:id1},msg:T('The next <b>pop()</b> gives <b>'+fmt(a)+'</b>, which was pushed before it. That is <b>op1</b>, the <b>left</b> operand.'+ord,'再一次 <b>pop()</b> 得到 <b>'+fmt(a)+'</b>，它比 op2 先入栈。它是 <b>op1</b>，也就是<b>左</b>操作数。'+ord)});
+    const r=rpnApply(t,a,b),rid='r'+k;vals[rid]=r;last=r;
+    const sym=t==='-'?'−':t==='*'?'×':t==='/'?'/':'+';
+    let line,msg,expr;
+    if(t!=='/'){
+      line=t==='+'?7:t==='-'?8:9;
+      expr=fmt(a)+' '+sym+' '+fmt(b)+' = '+fmt(r);
+      msg=T('op1 '+(t==='*'?'*':t)+' op2 = '+fmt(a)+' '+sym+' '+fmt(b)+' = <b>'+fmt(r)+'</b>.','op1 '+(t==='*'?'*':t)+' op2 = '+fmt(a)+' '+sym+' '+fmt(b)+' = <b>'+fmt(r)+'</b>。');
+    }else{
+      line=10;
+      const exact=a%b===0;
+      const qf=a/b;
+      const qs=exact?fmt(qf)+'.0':(Math.round(qf*1000)/1000<0?'−'+(-Math.round(qf*1000)/1000):''+Math.round(qf*1000)/1000)+(Math.abs(qf*1000-Math.round(qf*1000))>1e-9?'…':'');
+      expr='int('+fmt(a)+' / '+fmt(b)+') = '+fmt(r);
+      let why;
+      if(exact)why=T(' It divides evenly, so nothing is cut off.',' 正好整除，没有小数部分要截掉。');
+      else if(qf<0)why=T(' The fraction is dropped toward 0, so int('+qs+') = <b>'+fmt(r)+'</b>. Floor division would give a different answer: '+fmt(a)+' // '+fmt(b)+' = '+fmt(Math.floor(qf))+', because // always rounds <i>down</i>. LeetCode asks for truncation toward zero, which is why the code uses int(op1 / op2) and not //.',' 小数部分向 0 截掉，所以 int('+qs+') = <b>'+fmt(r)+'</b>。如果用整除会得到不同结果：'+fmt(a)+' // '+fmt(b)+' = '+fmt(Math.floor(qf))+'，因为 // 总是向<i>下</i>取整。题目要求向零截断，所以代码用 int(op1 / op2) 而不是 //。');
+      else why=T(' <b>int()</b> drops the fraction, truncating toward 0: int('+qs+') = <b>'+fmt(r)+'</b>.',' <b>int()</b> 去掉小数部分，向 0 截断：int('+qs+') = <b>'+fmt(r)+'</b>。');
+      const first=!seenDiv?T(' In Python, <b>/</b> always gives a float (a number with a fractional part), even for two integers.',' 在 Python 里，<b>/</b> 总是得到浮点数（带小数部分的数），即使两边都是整数。'):'';
+      seenDiv=true;
+      msg=T('op1 / op2 = '+fmt(a)+' / '+fmt(b)+' = '+qs+'.'+first+why,'op1 / op2 = '+fmt(a)+' / '+fmt(b)+' = '+qs+'。'+first+why);
+    }
+    push({line,tag:T('Compute','计算'),work:{op:t,op2:id2,op1:id1,res:rid},last:r,expr,msg});
+    stack=stack.concat([rid]);
+    gone=gone.concat([id1,id2]);
+    push({line:11,tag:T('Push result','结果入栈'),stack:stack.slice(),work:{op:t,op2:id2,op1:id1,done:true},fresh:rid,msg:T('<b>stack.append(result)</b> puts <b>'+fmt(r)+'</b> back on top, where it can be an operand of a later operator. The stack is now <b>'+showStack(stack)+'</b>.','<b>stack.append(result)</b> 把 <b>'+fmt(r)+'</b> 压回栈顶，它可以成为后面运算符的操作数。现在栈是 <b>'+showStack(stack)+'</b>。')});
+  }
+  const fin=stack[stack.length-1];
+  push({line:14,tag:T('Done','完成'),k:null,stack:[],work:{ret:fin},gone:gone.slice(),last:vals[fin],done:true,expr:'',msg:T('All tokens are used. A valid expression leaves exactly one number on the stack, and that is the answer: <b>stack.pop()</b> returns <b>'+fmt(vals[fin])+'</b>.','所有 token 都处理完了。有效的表达式最后只会在栈里剩下一个数，它就是答案：<b>stack.pop()</b> 返回 <b>'+fmt(vals[fin])+'</b>。')});
+  out.vals=vals;
+  return out;
+}
+
+/* Check a token list by simulation. Returns null if valid, otherwise an error message. */
+function rpnCheck(tokens){
+  if(tokens.length<1||tokens.length>15)return T('Enter 1 to 15 tokens.','请输入 1 到 15 个 token。');
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const st=[];
+  for(let k=0;k<tokens.length;k++){
+    const t=tokens[k];
+    if(RPN_OPS.includes(t)){
+      if(st.length<2)return T('Token '+(k+1)+' (\''+t+'\') needs two numbers before it.','第 '+(k+1)+' 个 token（\''+t+'\'）前面需要有两个数。');
+      const b=st.pop(),a=st.pop();
+      if(t==='/'&&b===0)return T('Token '+(k+1)+' divides by zero.','第 '+(k+1)+' 个 token 除以了零。');
+      const r=rpnApply(t,a,b);
+      if(Math.abs(r)>99999)return T('An intermediate result ('+fmt(r)+') is too large to draw. Keep every result between −99999 and 99999.','中间结果（'+fmt(r)+'）太大，无法显示。请让每个结果都在 −99999 到 99999 之间。');
+      st.push(r);
+    }else if(/^-?\d+$/.test(t)){
+      const v=parseInt(t,10);
+      if(Math.abs(v)>99)return T('Numbers must be between −99 and 99.','数字必须在 −99 到 99 之间。');
+      st.push(v);
+    }else return T('\''+t+'\' is not a number or one of + - * /.','\''+t+'\' 不是数字，也不是 + - * / 之一。');
+  }
+  if(st.length!==1)return T('This leaves '+st.length+' numbers on the stack. A valid expression leaves exactly one.','这样会在栈里留下 '+st.length+' 个数。有效的表达式最后只剩一个数。');
+  return null;
+}
+/* "2 1 +", "2, 1, +" or ["2","1","+"] → ['2','1','+'] (a Unicode minus counts as '-'). */
+function rpnParse(text){
+  const t=String(text).replace(/[−–]/g,'-').replace(/[\[\]"'“”‘’]/g,' ').trim();
+  if(!t)return [];
+  return t.split(/[\s,]+/).filter(Boolean);
+}
+
+function mountRpn(root){
+  const W=54,TX0=92,TY=26,BTOP=132,CH=52,BX=104,WX=276;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=RPN_TEMPLATE;
+  $q('code').innerHTML=RPN_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,tokens=[],tokEls=[],els={},SW=0,SH=0,binBottom=0,ops={},exprEl;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const WY=()=>BTOP+28;
+  const slotX={op1:WX,op2:WX+2*W+16,res:WX+4*W+32};
+
+  function setup(tk){
+    stop();
+    tokens=tk;steps=buildRpnSteps(tk);cur=0;
+    const vals=steps.vals;
+    let depth=0,mx=1;for(const t of tk){depth+=RPN_OPS.includes(t)?-1:1;mx=Math.max(mx,depth)}
+    const binH=mx*CH+12;binBottom=BTOP+binH;
+    SW=Math.max(TX0+tk.length*W+16,slotX.res+48+40);
+    SH=Math.max(binBottom+40,WY()+130);
+    let h='<div class="rowlabel" style="top:'+(TY+6)+'px">'+T('<b>tokens</b>left to right','<b>tokens</b>从左到右')+'</div>';
+    h+='<div class="stk" style="left:'+BX+'px;top:'+BTOP+'px;height:'+binH+'px"></div>';
+    h+='<div class="sqlab" style="left:'+(BX-8)+'px;width:80px;top:'+(binBottom+8)+'px"><b>stack</b></div>';
+    h+='<div class="rowlabel" style="top:'+(BTOP+6)+'px">'+T('<b>stack</b>top is up','<b>stack</b>栈顶在上')+'</div>';
+    stage.innerHTML=h;
+    tokEls=tk.map((t,k)=>{
+      const d=document.createElement('div');d.className='acell'+(t.length>3?' rpnsm':'');d.textContent=t;
+      d.style.transform='translate('+(TX0+k*W)+'px,'+TY+'px)';stage.appendChild(d);
+      const ix=document.createElement('div');ix.className='aidx';ix.textContent='['+k+']';
+      ix.style.left=(TX0+k*W)+'px';ix.style.top=(TY+54)+'px';stage.appendChild(ix);
+      return d;
+    });
+    ops={};
+    const mk=(cls,text,x,y,w)=>{const d=document.createElement('div');d.className=cls;d.textContent=text;d.style.left=x+'px';d.style.top=y+'px';if(w)d.style.width=w+'px';d.style.opacity=0;stage.appendChild(d);return d};
+    ops.sym=mk('rpnsym','',slotX.op1+48,WY()+8,slotX.op2-slotX.op1-48);
+    ops.eq=mk('rpnsym','=',slotX.op2+48,WY()+8,slotX.res-slotX.op2-48);
+    ops.l1=mk('sqlab','op1',slotX.op1,WY()+56,48);
+    ops.l2=mk('sqlab','op2',slotX.op2,WY()+56,48);
+    ops.lr=mk('sqlab','result',slotX.res-16,WY()+56,80);
+    exprEl=mk('rpnexpr','',slotX.op1-10,WY()+82,slotX.res-slotX.op1+70);
+    els={};
+    Object.keys(vals).forEach(id=>{
+      const d=document.createElement('div');const s=fmt(vals[id]);
+      d.className='acell';d.textContent=s;d.style.opacity=0;
+      if(s.length>4)d.classList.add('rpnsm');
+      stage.appendChild(d);els[id]=d;
+    });
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    tokEls.forEach((e,j)=>{
+      e.classList.toggle('act',s.k===j);
+      e.classList.toggle('dim',s.done||(s.k!==null&&j<s.k));
+    });
+    const place={};
+    s.stack.forEach((id,d)=>{place[id]={x:BX+8,y:binBottom-8-48-d*CH}});
+    const w=s.work||{};
+    if(w.op1)place[w.op1]={x:slotX.op1,y:WY(),c:w.done?'dim':'act'};
+    if(w.op2)place[w.op2]={x:slotX.op2,y:WY(),c:w.done?'dim':'act'};
+    if(w.res)place[w.res]={x:slotX.res,y:WY(),c:'ok'};
+    if(w.ret)place[w.ret]={x:slotX.res,y:WY(),c:'ok'};
+    Object.keys(els).forEach(id=>{
+      const e=els[id],p=place[id];
+      const kidx=+id.slice(1);
+      const fresh=s.fresh===id;
+      e.classList.remove('act','ok','dim','ring');
+      if(p){
+        e.style.opacity=1;e.style.transform='translate('+p.x+'px,'+p.y+'px)';
+        if(p.c)e.classList.add(p.c);
+        if(fresh)e.classList.add(id[0]==='r'?'ok':'ring');
+      }else if(s.gone.includes(id)){
+        e.style.opacity=0;
+      }else{
+        /* not created yet: wait at its token (numbers) or at the result slot (operator results) */
+        e.style.opacity=0;
+        e.style.transform=id[0]==='n'?'translate('+(TX0+kidx*W)+'px,'+TY+'px)':'translate('+slotX.res+'px,'+WY()+'px)';
+      }
+    });
+    const showOp=!!(w.op);
+    ops.sym.textContent=w.op?(w.op==='-'?'−':w.op==='*'?'×':w.op):'';
+    ops.sym.style.opacity=showOp?1:0;
+    ops.eq.style.opacity=(w.res||w.done)?1:0;
+    ops.l1.style.opacity=w.op1?1:0;ops.l2.style.opacity=w.op2?1:0;
+    ops.lr.style.opacity=(w.res||w.ret)?1:0;
+    ops.lr.textContent=w.ret?T('return','返回'):'result';
+    exprEl.textContent=s.expr||'';exprEl.style.opacity=s.expr?1:0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vtok').textContent=s.k===null?'–':tokens[s.k];
+    $q('vlen').textContent=k<1?'–':(s.done?0:s.stack.length);
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.last===null?'–':fmt(s.last);
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,600*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),['2','1','+','3','*']],
+    [T('Division','除法'),['4','13','5','/','+']],
+    [T('Order matters','顺序很重要'),['3','5','-']],
+    [T('Negative division','负数除法'),['-7','2','/']],
+    [T('Long example','长例子'),['10','6','9','3','+','-11','*','/','*','17','+','5','+']]
+  ];
+  function runInputs(){
+    const tk=rpnParse($q('tin').value);
+    const err=tk.length?rpnCheck(tk):T('Enter 1 to 15 tokens, such as 2 1 + 3 *.','请输入 1 到 15 个 token，例如 2 1 + 3 *。');
+    if(err){$q('err').textContent=err;return false}
+    $q('err').textContent='';setup(tk);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1].join(' ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountRpn(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
