@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space complexity · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='b-space';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K='<span class="kw">',N='<span class="nb">',C='<span class="cm"># ',E='</span>';
+/* One code listing per snippet. */
+const SPACE_CODE={
+ const:[
+  K+'def'+E+' total(n):',
+  '    s = '+N+'0'+E+'  '+C+T('one slot','一个槽位')+E,
+  '    '+K+'for'+E+' i '+K+'in'+E+' '+N+'range'+E+'('+N+'1'+E+', n + '+N+'1'+E+'):  '+C+T('i: one slot, reused','i：一个槽位，反复使用')+E,
+  '        s += i',
+  '    '+K+'return'+E+' s'],
+ list:[
+  K+'def'+E+' squares(n):',
+  '    out = []  '+C+T('the list grows','列表会变长')+E,
+  '    '+K+'for'+E+' i '+K+'in'+E+' '+N+'range'+E+'(n):',
+  '        out.append(i * i)  '+C+T('one new slot per item','每个元素一个新槽位')+E,
+  '    '+K+'return'+E+' out  '+C+T('the list goes back to the caller','列表交还给调用者')+E],
+ rec:[
+  K+'def'+E+' rsum(n):',
+  '    '+K+'if'+E+' n == '+N+'0'+E+':',
+  '        '+K+'return'+E+' '+N+'0'+E,
+  '    '+K+'return'+E+' n + rsum(n - '+N+'1'+E+')  '+C+T('waits for the smaller call','等待更小的那次调用')+E],
+ log:[
+  K+'def'+E+' halve(n):',
+  '    '+K+'if'+E+' n <= '+N+'1'+E+':',
+  '        '+K+'return'+E+' '+N+'0'+E,
+  '    '+K+'return'+E+' '+N+'1'+E+' + halve(n // '+N+'2'+E+')  '+C+T('n halves on every call','每次调用 n 减半')+E],
+ sq:[
+  K+'def'+E+' table(n):',
+  '    grid = [['+N+'0'+E+'] * n '+K+'for'+E+' _ '+K+'in'+E+' '+N+'range'+E+'(n)]  '+C+T('n rows of n cells','n 行，每行 n 格')+E,
+  '    '+K+'for'+E+' i '+K+'in'+E+' '+N+'range'+E+'(n):',
+  '        '+K+'for'+E+' j '+K+'in'+E+' '+N+'range'+E+'(n):',
+  '            grid[i][j] = i * j',
+  '    '+K+'return'+E+' grid']
+};
+/* Peak memory (in slots) of each snippet, used by the summary chart and the tests. */
+const SPACE_PEAK={const:n=>3,list:n=>n+2,rec:n=>n+1,log:n=>Math.floor(Math.log2(n))+1,sq:n=>n*n+3};
+const SPACE_BIG={const:'O(1)',list:'O(n)',rec:'O(n)',log:'O(log n)',sq:'O(n²)'};
+
+const SPACE_TEMPLATE=
+'<div class="eyebrow">'+T('Algorithm Basics','算法基础')+'</div>'+
+'<h1>'+T('Space complexity','空间复杂度')+'</h1>'+
+UI.statement(T('How much <b>extra memory</b> does a piece of code need as its input size <code>n</code> grows? Space complexity describes that growth in big-O terms, the same way time complexity describes running time.','随着输入规模 <code>n</code> 增大，一段代码需要多少<b>额外内存</b>？空间复杂度用大 O 记号描述这种增长，就像时间复杂度描述运行时间一样。'),
+  {input:'def f(n):\n    out = [0] * n\n    return out',output:'O(n)',explain:T('The list holds n numbers, so the memory grows in step with n.','列表存放 n 个数，所以内存随 n 同步增长。')})+
+UI.approach_(T('<b>Count what the code allocates.</b> Measure memory in <b>slots</b>: one per variable, one per list item, and one per call frame on the stack. The input itself is not counted. Track the <b>peak</b>, the most slots in use at one moment: freed memory gets reused, so it is not added up over time. Then keep only the fastest-growing term, so n + 2 slots is O(n). Recursion counts too: every call that has not returned yet holds a frame.','<b>数一数代码分配了什么。</b>用<b>槽位</b>衡量内存：每个变量一个、每个列表元素一个、调用栈上每个栈帧一个。输入本身不计。关注<b>峰值</b>，即同一时刻占用的最多槽位：释放的内存会被重复使用，不会随时间累加。最后只保留增长最快的项，所以 n + 2 个槽位就是 O(n)。递归也要算：每个还没返回的调用都占着一个栈帧。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = just allocated</span><span><b>Blue box</b> = a variable</span><span><b>Green</b> = list or table cells</span><span><b>Stack</b> = call frames, the dark one is running</span><span><b>Bar</b> = memory in use, <b>dashed line</b> = peak</span>','<span><b>橙色</b> = 刚分配</span><span><b>蓝色方块</b> = 一个变量</span><span><b>绿色</b> = 列表或表格的格子</span><span><b>栈</b> = 调用栈帧，深色的正在运行</span><span><b>柱</b> = 正在使用的内存，<b>虚线</b> = 峰值</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>'+T('memory','内存')+'</small><strong id="vmem">–</strong></div><div><small>'+T('peak','峰值')+'</small><strong id="vpeak">–</strong></div><div><small>n</small><strong id="vn">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:120px" value="5"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   kind is one of const, list, rec, log, sq. Each step records the frames on
+   the call stack, the variables, and the list or table, and push() derives
+   mem (slots in use now) and peak (most slots in use so far) from them. */
+function buildSpaceSteps(kind,n){
+  const out=[];
+  let st={line:0,tag:'',msg:'',frames:[],vars:[],list:null,grid:null,mem:0,peak:0,fresh:'',done:false};
+  const memOf=s=>s.frames.length+s.vars.length+(s.list?s.list.length:0)+(s.grid?s.grid.rows*s.grid.n:0);
+  const push=p=>{const s={...st,fresh:'',...p};s.mem=memOf(s);s.peak=Math.max(st.peak,s.mem);st=s;out.push(s)};
+  const setVar=(name,val)=>st.vars.some(v=>v.name===name)?st.vars.map(v=>v.name===name?{name,val}:v):st.vars.concat([{name,val}]);
+  const sl=k=>T(k+' slot'+(k===1?'':'s'),k+' 个槽位');
+  const tagQ=T('The question','问题'),tagCall=T('Call','调用'),tagAlloc=T('Allocate','分配'),tagReuse=T('Reuse','复用'),tagRet=T('Return','返回'),tagCheck=T('Check','检查');
+  const callMsg=f=>T('Calling <b>'+f+'</b> puts a frame on the call stack: 1 slot.','调用 <b>'+f+'</b> 会在调用栈上放一个栈帧：1 个槽位。');
+
+  if(kind==='const'){
+    push({line:0,tag:tagQ,msg:T('How much memory does <b>total('+n+')</b> need to add up 1 to '+n+'? Count slots: one per variable, list item, or call frame.','<b>total('+n+')</b> 计算 1 到 '+n+' 的和需要多少内存？数槽位：每个变量、列表元素或栈帧各一个。')});
+    push({line:0,tag:tagCall,frames:[{label:'total(n='+n+')'}],fresh:'f0',msg:callMsg('total('+n+')')});
+    push({line:1,tag:tagAlloc,vars:setVar('s',0),fresh:'v:s',msg:T('<b>s = 0</b> takes one slot.','<b>s = 0</b> 占一个槽位。')});
+    let s=0;
+    for(let i=1;i<=n;i++){
+      push({line:2,tag:i===1?tagAlloc:tagReuse,vars:setVar('i',i),fresh:i===1?'v:i':'',msg:i===1?T('<b>i = 1</b> takes one more slot.','<b>i = 1</b> 再占一个槽位。'):T('<b>i</b> becomes '+i+'. It reuses the same slot, so memory does not grow.','<b>i</b> 变为 '+i+'。它复用同一个槽位，内存不增加。')});
+      s+=i;
+      push({line:3,tag:tagReuse,vars:setVar('s',s),msg:T('<b>s</b> becomes '+s+'. Same slot, new value.','<b>s</b> 变为 '+s+'。同一个槽位，只是值变了。')});
+    }
+    push({line:4,tag:tagRet,frames:[],vars:[],msg:T('<b>return s</b> hands back '+s+'. The frame, s and i are all freed, so memory in use drops to 0. The peak stays at '+st.peak+'.','<b>return s</b> 返回 '+s+'。栈帧、s 和 i 全部释放，占用的内存降到 0，峰值仍是 '+st.peak+'。')});
+  }else if(kind==='list'){
+    push({line:0,tag:tagQ,msg:T('How much memory does <b>squares('+n+')</b> need to build the list of i² for i below '+n+'?','<b>squares('+n+')</b> 构建 i 小于 '+n+' 时的 i² 列表需要多少内存？')});
+    push({line:0,tag:tagCall,frames:[{label:'squares(n='+n+')'}],fresh:'f0',msg:callMsg('squares('+n+')')});
+    push({line:1,tag:tagAlloc,list:[],msg:T('<b>out = []</b> starts empty. Every item it will hold takes a slot.','<b>out = []</b> 一开始是空的，之后存入的每个元素都占一个槽位。')});
+    for(let i=0;i<n;i++){
+      push({line:2,tag:i===0?tagAlloc:tagReuse,vars:setVar('i',i),fresh:i===0?'v:i':'',msg:i===0?T('<b>i = 0</b> takes one slot.','<b>i = 0</b> 占一个槽位。'):T('<b>i</b> becomes '+i+', in the same slot.','<b>i</b> 变为 '+i+'，还是同一个槽位。')});
+      push({line:3,tag:tagAlloc,list:st.list.concat([i*i]),fresh:'l:'+i,msg:T('Append '+i+' × '+i+' = <b>'+(i*i)+'</b>: a new slot. The list now holds '+(i+1)+' item'+(i?'s':'')+'.','追加 '+i+' × '+i+' = <b>'+(i*i)+'</b>：一个新槽位。列表现在有 '+(i+1)+' 个元素。')});
+    }
+    push({line:4,tag:tagRet,frames:[],vars:[],msg:T('<b>return out</b>: the frame and i are freed, but the list of '+n+' item'+(n>1?'s':'')+' lives on with the caller.','<b>return out</b>：栈帧和 i 被释放，但这个有 '+n+' 个元素的列表交给了调用者，继续存在。')});
+  }else if(kind==='rec'||kind==='log'){
+    const f=kind==='rec'?'rsum':'halve';
+    const ns=[];
+    if(kind==='rec')for(let k=n;k>=0;k--)ns.push(k);
+    else{let m=n;ns.push(m);while(m>1){m=Math.floor(m/2);ns.push(m)}}
+    push({line:0,tag:tagQ,msg:kind==='rec'?T('How much memory does <b>rsum('+n+')</b> need to add up '+n+' down to 0? It never builds a list, so watch the call stack.','<b>rsum('+n+')</b> 从 '+n+' 加到 0 需要多少内存？它没有建列表，请留意调用栈。'):T('How much memory does <b>halve('+n+')</b> need to count how many times '+n+' can be halved? Watch the call stack.','<b>halve('+n+')</b> 计算 '+n+' 能被减半多少次，需要多少内存？请留意调用栈。')});
+    let frames=[];
+    ns.forEach((k,d)=>{
+      frames=frames.concat([{label:f+'(n='+k+')'}]);
+      push({line:d===0?0:3,tag:tagCall,frames,fresh:'f'+d,msg:d===0?callMsg(f+'('+k+')')+T(' The frame holds its own n = '+k+'.',' 栈帧里存着它自己的 n = '+k+'。'):T(f+'('+ns[d-1]+') calls <b>'+f+'('+k+')</b> and waits. A new frame with its own n = '+k+': the stack holds '+sl(d+1)+'.',f+'('+ns[d-1]+') 调用 <b>'+f+'('+k+')</b> 并等待。新栈帧存着自己的 n = '+k+'：栈上共有 '+sl(d+1)+'。')});
+      const base=kind==='rec'?k===0:k<=1;
+      push({line:1,tag:tagCheck,msg:base?T('n = '+k+(kind==='rec'?' is 0':' ≤ 1')+': the base case. No more calls.','n = '+k+(kind==='rec'?' 等于 0':' ≤ 1')+'：到达基本情况，不再调用。'):T('n = '+k+(kind==='rec'?' is not 0':' > 1')+', so it needs '+f+'('+(kind==='rec'?k-1:Math.floor(k/2))+') first.','n = '+k+(kind==='rec'?' 不是 0':' > 1')+'，所以要先算 '+f+'('+(kind==='rec'?k-1:Math.floor(k/2))+')。')});
+    });
+    const deep=frames.length;
+    let val=0;
+    frames=frames.slice(0,-1);
+    push({line:2,tag:tagRet,frames,msg:T('This is the deepest point: '+sl(deep)+' were on the stack at once. '+f+'('+ns[deep-1]+') returns 0 and its frame is freed.','这是最深处：同时有 '+sl(deep)+' 在栈上。'+f+'('+ns[deep-1]+') 返回 0，栈帧被释放。')});
+    for(let d=deep-2;d>=0;d--){
+      const k=ns[d],got=val;val=kind==='rec'?k+got:1+got;
+      frames=frames.slice(0,-1);
+      push({line:3,tag:tagRet,frames,msg:T(f+'('+k+') gets '+got+' back, returns '+(kind==='rec'?k:1)+' + '+got+' = <b>'+val+'</b>, and its frame is freed.',f+'('+k+') 拿到 '+got+'，返回 '+(kind==='rec'?k:1)+' + '+got+' = <b>'+val+'</b>，栈帧被释放。')});
+    }
+  }else{
+    push({line:0,tag:tagQ,msg:T('How much memory does <b>table('+n+')</b> need to build an '+n+' × '+n+' multiplication table?','<b>table('+n+')</b> 构建 '+n+' × '+n+' 的乘法表需要多少内存？')});
+    push({line:0,tag:tagCall,frames:[{label:'table(n='+n+')'}],fresh:'f0',msg:callMsg('table('+n+')')});
+    const chunk=Math.ceil(n/6);
+    for(let r=0;r<n;r+=chunk){
+      const to=Math.min(n,r+chunk);
+      push({line:1,tag:tagAlloc,grid:{rows:to,filled:0,n},fresh:'g:'+r+':'+to,msg:T((to-r===1?'Row '+r:'Rows '+r+'–'+(to-1))+': '+sl((to-r)*n)+' more. The table now holds '+to+' × '+n+' = <b>'+(to*n)+'</b>.',(to-r===1?'第 '+r+' 行':'第 '+r+'–'+(to-1)+' 行')+'：再加 '+sl((to-r)*n)+'。表格现在有 '+to+' × '+n+' = <b>'+(to*n)+'</b> 格。')});
+    }
+    push({line:2,tag:tagAlloc,vars:setVar('i',0),fresh:'v:i',msg:T('<b>i = 0</b> takes one slot.','<b>i = 0</b> 占一个槽位。')});
+    for(let i=0;i<n;i++){
+      push({line:4,tag:i===0?tagAlloc:tagReuse,vars:setVar('j',n-1).map(v=>v.name==='i'?{name:'i',val:i}:v),grid:{rows:n,filled:i+1,n},fresh:i===0?'v:j':'',msg:i===0?T('Fill row 0, writing grid[0][j] = 0 · j for every j. <b>j</b> takes one slot. Writing a value into an existing cell costs nothing new.','填写第 0 行：对每个 j 写入 grid[0][j] = 0 · j。<b>j</b> 占一个槽位。往已有的格子里写值不需要新内存。'):T('Fill row '+i+'. i and j reuse their slots, and the cells already exist, so memory stays the same.','填写第 '+i+' 行。i 和 j 复用自己的槽位，格子也早已存在，所以内存不变。')});
+    }
+    push({line:5,tag:tagRet,frames:[],vars:[],msg:T('<b>return grid</b>: the frame, i and j are freed, but the '+n+' × '+n+' table lives on with the caller.','<b>return grid</b>：栈帧、i 和 j 被释放，但 '+n+' × '+n+' 的表格交给了调用者，继续存在。')});
+  }
+  const P=st.peak;
+  const sum={
+    const:T('Peak memory: <b>'+P+' slots</b> (the frame, s and i), and it is 3 for any n. Constant space: <b>O(1)</b>.','峰值内存：<b>'+P+' 个槽位</b>（栈帧、s 和 i），无论 n 是多少都是 3。常数空间：<b>O(1)</b>。'),
+    list:T('Peak memory: <b>'+P+' slots</b> = n + 2 (n items, the frame and i). Drop the constant: <b>O(n)</b>.','峰值内存：<b>'+P+' 个槽位</b> = n + 2（n 个元素、栈帧和 i）。去掉常数：<b>O(n)</b>。'),
+    rec:T('Peak memory: <b>'+P+' slots</b> = n + 1 frames, all on the stack at the deepest call. No list was built, yet it is <b>O(n)</b>.','峰值内存：<b>'+P+' 个槽位</b> = n + 1 个栈帧，在最深的调用时全部同时在栈上。虽然没有建列表，仍然是 <b>O(n)</b>。'),
+    log:T('Peak memory: <b>'+sl(P)+'</b> = ⌊log₂ n⌋ + 1 frames, because n halves on every call. <b>O(log n)</b>.','峰值内存：<b>'+sl(P)+'</b> = ⌊log₂ n⌋ + 1 个栈帧，因为每次调用 n 都减半。<b>O(log n)</b>。'),
+    sq:T('Peak memory: <b>'+P+' slots</b> = n² + 3. The n × n table dominates: <b>O(n²)</b>.','峰值内存：<b>'+P+' 个槽位</b> = n² + 3。n × n 的表格占主导：<b>O(n²)</b>。')
+  }[kind];
+  push({line:-1,tag:T('Done','完成'),done:true,msg:sum+T(' The chart compares the peak of every snippet for n = 1 to 12.',' 图表比较了每段代码在 n = 1 到 12 时的峰值。')});
+  return out;
+}
+
+function mountSpace(root){
+  const SW=900,SH=370,MX=90,SX=640,MTOP=40,MH=280,MLEFT=812;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=SPACE_TEMPLATE;
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,kind='rec',n=5,maxPeak=1,memEl,stackEl,chartEl,barEl,peakEl,peakLab;
+  const NAMES={const:T('O(1) loop','O(1) 循环'),list:T('O(n) list','O(n) 列表'),rec:T('O(n) recursion','O(n) 递归'),log:T('O(log n) recursion','O(log n) 递归'),sq:T('O(n²) table','O(n²) 表格')};
+
+  function chartSVG(){
+    const x=k=>100+(k-1)*(420/11),YM=40,y=v=>320-v*(280/YM);
+    let h='<svg width="620" height="350" viewBox="0 0 620 350"><defs><clipPath id="scclip"><rect x="90" y="36" width="440" height="290"/></clipPath></defs>';
+    for(let v=0;v<=YM;v+=10)h+='<line class="scgridl" x1="100" x2="520" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="sctick" x="84" y="'+(y(v)+4)+'">'+v+'</text>';
+    h+='<line class="scax" x1="100" x2="520" y1="320" y2="320"/><line class="scax" x1="100" x2="100" y1="40" y2="320"/>';
+    for(let k=1;k<=12;k++)h+='<text class="sctick" x="'+x(k)+'" y="338">'+k+'</text>';
+    h+='<text class="sclab" x="100" y="24">'+T('peak slots','峰值槽位')+'</text><text class="sclab" x="528" y="338">n</text>';
+    const LAB={const:'O(1)',list:T('O(n) list','O(n) 列表'),rec:T('O(n) stack','O(n) 栈'),log:'O(log n)',sq:'O(n²)'};
+    const NUDGE={list:-5,rec:6};
+    Object.keys(SPACE_PEAK).forEach(kd=>{
+      const on=kd===kind?' on':'';
+      const pts=[];for(let k=1;k<=12;k++)pts.push(x(k)+','+y(SPACE_PEAK[kd](k)));
+      h+='<polyline clip-path="url(#scclip)" class="sccurve'+on+'" points="'+pts.join(' ')+'"/>';
+      const v12=SPACE_PEAK[kd](12);
+      h+='<text class="sclab'+on+'" x="'+(v12>YM?x(Math.sqrt(YM-3))+8:526)+'" y="'+(v12>YM?50:y(v12)+4+(NUDGE[kd]||0))+'">'+LAB[kd]+'</text>';
+    });
+    const P=SPACE_PEAK[kind](n);
+    if(P<=YM)h+='<circle class="scdot" cx="'+x(n)+'" cy="'+y(P)+'" r="6"/>';
+    else h+='<circle class="scdot" cx="'+x(n)+'" cy="40" r="6"/><text class="sclab on" x="'+(x(n)-8)+'" y="32" text-anchor="end">'+T('peak '+P+' ↑','峰值 '+P+' ↑')+'</text>';
+    return h+'</svg>';
+  }
+
+  function setup(){
+    stop();
+    steps=buildSpaceSteps(kind,n);cur=0;
+    maxPeak=Math.max(1,steps[steps.length-1].peak);
+    $q('code').innerHTML=SPACE_CODE[kind].map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+    stage.innerHTML=
+      '<div class="rowlabel" style="left:'+SX+'px;top:'+(SH-26)+'px;width:150px">'+T('Call stack','调用栈')+'</div>'+
+      '<div class="rowlabel" style="left:'+(MLEFT-14)+'px;top:8px;width:90px">'+T('Memory','内存')+'</div>';
+    memEl=document.createElement('div');memEl.id='scmem';stage.appendChild(memEl);
+    chartEl=document.createElement('div');chartEl.id='scchart';chartEl.innerHTML=chartSVG();chartEl.style.opacity=0;stage.appendChild(chartEl);
+    stackEl=document.createElement('div');stage.appendChild(stackEl);
+    const meter=document.createElement('div');meter.className='scmeter';meter.style.cssText='left:'+MLEFT+'px;top:'+MTOP+'px;height:'+MH+'px';
+    barEl=document.createElement('div');barEl.className='scbar';meter.appendChild(barEl);stage.appendChild(meter);
+    peakEl=document.createElement('div');peakEl.className='scpeak';peakEl.style.left=(MLEFT-7)+'px';stage.appendChild(peakEl);
+    peakLab=document.createElement('div');peakLab.className='scpl';peakLab.style.left=(MLEFT+36)+'px';stage.appendChild(peakLab);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    let h='';
+    if(kind==='rec'||kind==='log')h+='<div class="scnote" style="left:'+MX+'px;top:30px">'+T('No variables or lists here. Each call keeps its own n inside its frame on the call stack →','这里没有变量或列表。每次调用把自己的 n 存在调用栈的栈帧里 →')+'</div>';
+    else if(s.vars.length||s.list||s.grid)h+='<div class="rowlabel" style="top:40px">'+T('<b>Variables</b>','<b>变量</b>')+'</div>';
+    s.vars.forEach((v,q)=>{
+      const x=MX+q*70,nw=s.fresh==='v:'+v.name?' act scnew':'';
+      h+='<div class="scvl" style="left:'+x+'px;top:8px">'+v.name+'</div><div class="acell alt'+nw+'" style="left:'+x+'px;top:28px">'+v.val+'</div>';
+    });
+    if(s.list){
+      h+='<div class="rowlabel" style="top:122px">'+T('<b>List</b>out','<b>列表</b>out')+'</div>';
+      if(!s.list.length)h+='<div class="scnote" style="left:'+MX+'px;top:122px">'+T('[ ] empty','[ ] 空')+'</div>';
+      s.list.forEach((v,q)=>{
+        const x=MX+q*44,nw=s.fresh==='l:'+q?' act scnew':' ok';
+        h+='<div class="acell'+nw+'" style="left:'+x+'px;top:112px;width:40px;height:40px">'+v+'</div><div class="aidx" style="left:'+x+'px;top:160px;width:40px">['+q+']</div>';
+      });
+    }
+    if(s.grid){
+      h+='<div class="rowlabel" style="top:112px">'+T('<b>Table</b>grid','<b>表格</b>grid')+'</div>';
+      const fr=s.fresh.startsWith('g:')?s.fresh.slice(2).split(':').map(Number):null;
+      for(let r=0;r<s.grid.rows;r++)for(let c=0;c<s.grid.n;c++){
+        const nw=fr&&r>=fr[0]&&r<fr[1]?' n scnew':(r<s.grid.filled?' f':'');
+        h+='<div class="scg'+nw+'" style="left:'+(MX+c*20)+'px;top:'+(112+r*20)+'px"></div>';
+      }
+    }
+    memEl.innerHTML=h;
+    memEl.style.opacity=s.done?0:1;chartEl.style.opacity=s.done?1:0;
+    stackEl.innerHTML=s.frames.map((f,d)=>'<div class="scfr'+(d===s.frames.length-1?' top':'')+(s.fresh==='f'+d?' scnew':'')+'" style="left:'+SX+'px;top:'+(SH-56-d*24)+'px">'+f.label+'</div>').join('');
+    barEl.style.height=(s.mem/maxPeak*MH)+'px';
+    const py=MTOP+MH-s.peak/maxPeak*MH;
+    peakEl.style.top=(py-1)+'px';peakEl.style.opacity=s.peak?1:0;
+    peakLab.style.top=(py-7)+'px';peakLab.style.opacity=s.peak?1:0;
+    peakLab.textContent=T('peak ','峰值 ')+s.peak;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vmem').textContent=s.mem;
+    const vp=$q('vpeak');const prev=vp.textContent;vp.textContent=s.peak;
+    if(prev!==vp.textContent){vp.classList.add('pop');setTimeout(()=>vp.classList.remove('pop'),500)}
+    $q('vn').textContent=n;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  function parse(t){
+    if(!/^\s*\d+\s*$/.test(t))return null;
+    const v=parseInt(t,10);
+    return v>=1&&v<=12?v:null;
+  }
+  function runInputs(){
+    const v=parse($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number n from 1 to 12.','请输入 1 到 12 之间的整数 n。');return false}
+    $q('err').textContent='';n=v;setup();return true;
+  }
+  $q('run').onclick=runInputs;
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  ['const','list','rec','log','sq'].forEach(kd=>{
+    const b=document.createElement('button');b.textContent=NAMES[kd];if(kd===kind)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      kind=kd;runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountSpace(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

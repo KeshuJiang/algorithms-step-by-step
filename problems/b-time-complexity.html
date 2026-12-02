@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time complexity · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='b-time';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const OPC='  <span class="cm"># '+T('basic operation','基本操作')+'</span>';
+const KINDS={
+  c1:{big:'O(1)',name:T('Constant','常数'),code:[
+'<span class="kw">def</span> constant(n):',
+'    a = n + <span class="nb">1</span>  <span class="cm"># '+T('1 operation','1 次操作')+'</span>',
+'    b = a * <span class="nb">2</span>  <span class="cm"># '+T('1 operation','1 次操作')+'</span>',
+'    <span class="kw">return</span> b - n  <span class="cm"># '+T('1 operation','1 次操作')+'</span>']},
+  log:{big:'O(log n)',name:T('Logarithmic','对数'),code:[
+'<span class="kw">def</span> logarithmic(n):',
+'    i = <span class="nb">1</span>',
+'    <span class="kw">while</span> i < n:',
+'        i *= <span class="nb">2</span>'+OPC,
+'    <span class="kw">return</span> i']},
+  lin:{big:'O(n)',name:T('Linear','线性'),code:[
+'<span class="kw">def</span> linear(n):',
+'    total = <span class="nb">0</span>',
+'    <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(n):',
+'        total += i'+OPC,
+'    <span class="kw">return</span> total']},
+  nlog:{big:'O(n log n)',name:T('Linearithmic','线性对数'),code:[
+'<span class="kw">def</span> linearithmic(n):',
+'    total = <span class="nb">0</span>',
+'    <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(n):',
+'        j = <span class="nb">1</span>',
+'        <span class="kw">while</span> j < n:',
+'            total += <span class="nb">1</span>'+OPC,
+'            j *= <span class="nb">2</span>',
+'    <span class="kw">return</span> total']},
+  sq:{big:'O(n²)',name:T('Quadratic','平方'),code:[
+'<span class="kw">def</span> quadratic(n):',
+'    total = <span class="nb">0</span>',
+'    <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(n):',
+'        <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(n):',
+'            total += <span class="nb">1</span>'+OPC,
+'    <span class="kw">return</span> total']}
+};
+const ORDER=['c1','log','lin','nlog','sq'];
+const COLORS={c1:'#9b8672',log:'#6f93b5',lin:'#6f9a5a',nlog:'#9583bf',sq:'#c27d8b'};
+
+const TIME_TEMPLATE=
+'<div class="eyebrow">'+T('Algorithm Basics','算法基础')+'</div>'+
+'<h1>'+T('Time complexity','时间复杂度')+'</h1>'+
+UI.statement(T('How does the work a piece of code does grow as its input size <code>n</code> grows? Timing it in seconds depends on the machine, so instead count how many times its <b>basic operation</b> runs, as a function of <code>n</code>.','一段代码的工作量如何随输入规模 <code>n</code> 增长？用秒来计时取决于机器，所以我们改为数一数它的<b>基本操作</b>执行了多少次，并把它写成 <code>n</code> 的函数。'),
+  {input:'quadratic(n), n = 4',output:T('16 operations','16 次操作'),explain:T('The inner line sits inside two loops of n rounds each, so it runs 4 × 4 = 16 times.','最内层那一行套在两个各执行 n 轮的循环里，所以执行 4 × 4 = 16 次。')})+
+UI.approach_(T('<b>Count, then simplify.</b> Write the operation count as a function T(n). Keep only the fastest-growing term and drop constant factors: T(n) = 3n² + 5n + 2 is O(n²), because for large n the n² term dwarfs the rest. Big O is an <b>upper bound</b>: the work grows no faster than that. When the count also depends on the input itself, there are best, average, and worst cases. A linear search can stop at the first element (best case) or have to check every one (worst case). Unless stated otherwise, complexity means the worst case.','<b>先计数，再化简。</b>把操作次数写成函数 T(n)。只保留增长最快的项，并去掉常数系数：T(n) = 3n² + 5n + 2 是 O(n²)，因为 n 很大时 n² 项远远压过其余各项。大 O 是一个<b>上界</b>：工作量的增长不会比它更快。当次数还取决于输入本身时，就有最好、平均和最坏情况之分。线性查找可能在第一个元素就停下（最好情况），也可能要检查所有元素（最坏情况）。如无特别说明，复杂度指的是最坏情况。'))+
+'<div class="legend">'+T('<span><b>Dashed cell</b> = operation not run yet</span><span><b>Orange</b> = running now</span><span><b>Green</b> = already run</span><span><b>Chart</b>: bold curve = this snippet, dot = this n</span>','<span><b>虚线格</b> = 尚未执行的操作</span><span><b>橙色</b> = 正在执行</span><span><b>绿色</b> = 已经执行</span><span><b>图表</b>：粗线 = 当前代码，圆点 = 当前 n</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>n</small><strong id="vn">–</strong></div><div><small>'+T('loop vars','循环变量')+'</small><strong id="vvar">–</strong></div><div><small>ops</small><strong id="vops">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:90px" value="4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* How many times `while j < n: j *= 2` runs, starting from j = 1. */
+function doublings(n){let c=0;for(let j=1;j<n;j*=2)c++;return c}
+/* Exact operation count of each snippet. */
+function opCount(kind,n){
+  return kind==='c1'?3:kind==='log'?doublings(n):kind==='lin'?n:kind==='nlog'?n*doublings(n):n*n;
+}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Returns {layout, steps}. layout describes the cell grid (rows × cols) and its
+   labels; each step carries cls[k], the state class of cell k (row-major). */
+function buildTimeSteps(kind,n){
+  const L=doublings(n),K=KINDS[kind];
+  let rows=1,cols,label,rowLabels=[],colLabels=[],below=[];
+  if(kind==='c1'){cols=3;label=k=>k+1}
+  else if(kind==='log'){cols=n;label=k=>k+1}
+  else if(kind==='lin'){cols=n;label=k=>k+1;below=[...Array(n)].map((_,k)=>'i='+k)}
+  else if(kind==='nlog'){rows=n;cols=L;label=k=>k+1;rowLabels=[...Array(n)].map((_,r)=>'i = '+r);colLabels=[...Array(L)].map((_,c)=>'j='+(1<<c))}
+  else{rows=n;cols=n;label=k=>k+1;rowLabels=[...Array(n)].map((_,r)=>'i = '+r);colLabels=[...Array(n)].map((_,c)=>'j='+c)}
+  const total=rows*cols;
+  const layout={rows,cols,labels:[...Array(total)].map((_,k)=>''+label(k)),rowLabels,colLabels,below,strip:kind==='log'};
+  const out=[];
+  let st={line:0,tag:'',msg:'',cls:Array(total).fill(kind==='log'?'':'empty'),ops:0,vars:'–',ptr:null,chart:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const settle=()=>st.cls.map(c=>c==='act'?'ok':c);
+  const opsTxt=o=>T('ops = <b>'+o+'</b>.','ops = <b>'+o+'</b>。');
+  push({line:0,tag:T('The question','问题'),msg:T('Call <b>'+K.code[0].replace(/<[^>]+>/g,'').replace('def ','').replace(':','')+'</b> with n = <b>'+n+'</b>. Count every run of the basic operation and watch how the count depends on n.','以 n = <b>'+n+'</b> 调用 <b>'+K.code[0].replace(/<[^>]+>/g,'').replace('def ','').replace(':','')+'</b>。数一数基本操作执行了多少次，看看次数和 n 有什么关系。')});
+  let ops=0;
+  if(kind==='c1'){
+    const what=[T('a = n + 1','a = n + 1'),T('b = a * 2','b = a * 2'),T('return b − n','return b − n')];
+    for(let k=0;k<3;k++){
+      const c=settle();c[k]='act';ops++;
+      push({line:k+1,tag:T('Operation','操作'),cls:c,ops,msg:T('<b>'+what[k]+'</b> is one operation. There is no loop, so n does not matter. ','<b>'+what[k]+'</b> 是一次操作。这里没有循环，n 是多少都一样。')+opsTxt(ops)});
+    }
+  }else if(kind==='log'){
+    const c=st.cls.slice();c[0]='alt';
+    push({line:1,tag:T('Setup','初始化'),cls:c,ptr:1,vars:'i = 1',msg:T('<b>i</b> starts at 1.','<b>i</b> 从 1 开始。')});
+    let i=1;
+    while(i<n){
+      push({line:2,tag:T('Check','检查'),msg:T('Is i = '+i+' < n = '+n+'? <b>Yes</b>, so the loop runs again.','i = '+i+' < n = '+n+' 吗？<b>是</b>，循环继续。')});
+      i*=2;ops++;
+      const c=settle();if(i<=n)c[i-1]='act';
+      push({line:3,tag:T('Operation','操作'),cls:c,ptr:i,vars:'i = '+i,ops,msg:T('<b>i</b> doubles to <b>'+i+'</b>'+(i>n?', past the end of the strip':'')+'. Each step covers twice the distance of the one before, so it skips most of the strip. ','<b>i</b> 翻倍为 <b>'+i+'</b>'+(i>n?'，越过了数条的末端':'')+'。每一步跨过的距离是上一步的两倍，所以跳过了数条的大部分。')+opsTxt(ops)});
+    }
+    push({line:2,tag:T('Check','检查'),cls:settle(),msg:T('Is i = '+i+' < n = '+n+'? <b>No</b>, so the loop stops after <b>'+ops+'</b> doubling'+(ops===1?'':'s')+'.','i = '+i+' < n = '+n+' 吗？<b>否</b>，循环在翻倍 <b>'+ops+'</b> 次后结束。')});
+  }else if(kind==='lin'){
+    push({line:1,tag:T('Setup','初始化'),msg:T('<b>total</b> starts at 0. Setup like this runs once, so it does not change how the count grows.','<b>total</b> 初始为 0。这种初始化只执行一次，不影响次数的增长方式。')});
+    for(let i=0;i<n;i++){
+      const c=settle();c[i]='act';ops++;
+      push({line:3,tag:T('Operation','操作'),cls:c,ops,vars:'i = '+i,msg:T('i = '+i+': add i to total. One operation per value of i. ','i = '+i+'：把 i 加到 total 上。i 的每个取值对应一次操作。')+opsTxt(ops)});
+    }
+  }else{
+    const opLine=kind==='nlog'?5:4;
+    push({line:1,tag:T('Setup','初始化'),msg:T('<b>total</b> starts at 0. Setup like this runs once, so it does not change how the count grows.','<b>total</b> 初始为 0。这种初始化只执行一次，不影响次数的增长方式。')});
+    if(cols===0){
+      push({line:4,tag:T('Check','检查'),vars:'i = 0, j = 1',msg:T('i = 0: j = 1 is not < n = 1, so the inner loop never runs. With n = 1 there is nothing to double toward.','i = 0：j = 1 不小于 n = 1，所以内层循环一次也不执行。n = 1 时无需翻倍。')});
+    }else if(n<=6){
+      for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+        const k=r*cols+q,j=kind==='nlog'?1<<q:q,c=settle();c[k]='act';ops++;
+        const first=q===0?(kind==='nlog'?T('Row i = '+r+': j restarts at 1 and doubles while it is below n. ','第 i = '+r+' 行：j 重新从 1 开始，在小于 n 时不断翻倍。'):T('Row i = '+r+': j runs through all '+n+' values again. ','第 i = '+r+' 行：j 再次遍历全部 '+n+' 个取值。')):'';
+        push({line:opLine,tag:T('Operation','操作'),cls:c,ops,vars:r+', '+j,msg:first+T('i = '+r+', j = '+j+'. ','i = '+r+'，j = '+j+'。')+opsTxt(ops)});
+      }
+    }else{
+      for(let r=0;r<rows;r++){
+        const c=settle();for(let q=0;q<cols;q++)c[r*cols+q]='act';ops+=cols;
+        const js=kind==='nlog'?[...Array(cols)].map((_,q)=>1<<q).join(', '):'0 … '+(n-1);
+        push({line:opLine,tag:T('Row','整行'),cls:c,ops,vars:'i = '+r,msg:(r===0?T('With n = '+n+' there are many operations, so each step shows a whole row. ','n = '+n+' 时操作很多，所以每一步展示一整行。'):'')+T('i = '+r+': the inner loop runs <b>'+cols+'</b> times (j = '+js+'). ','i = '+r+'：内层循环执行 <b>'+cols+'</b> 次（j = '+js+'）。')+opsTxt(ops)});
+      }
+    }
+  }
+  const last=K.code.length-1;
+  let why;
+  if(kind==='c1')why=T('Exactly 3 operations, whatever n is. A constant count is <b>O(1)</b>: the 3 is a constant factor and is dropped.','无论 n 是多少，都恰好 3 次操作。常数次数就是 <b>O(1)</b>：3 是常数系数，可以去掉。');
+  else if(kind==='log')why=T('i doubles until it reaches n, so the loop runs ⌈log₂ n⌉ = <b>'+ops+'</b> times. Doubling n adds only one more operation: <b>O(log n)</b>.','i 不断翻倍直到达到 n，所以循环执行 ⌈log₂ n⌉ = <b>'+ops+'</b> 次。n 翻倍只多一次操作：<b>O(log n)</b>。');
+  else if(kind==='lin')why=T('One operation per value of i: n = <b>'+ops+'</b>. Doubling n doubles the work: <b>O(n)</b>.','i 的每个取值一次操作：共 n = <b>'+ops+'</b> 次。n 翻倍，工作量也翻倍：<b>O(n)</b>。');
+  else if(kind==='nlog')why=T('n rows × ⌈log₂ n⌉ operations per row = '+n+' × '+cols+' = <b>'+ops+'</b>: <b>O(n log n)</b>.','n 行 × 每行 ⌈log₂ n⌉ 次操作 = '+n+' × '+cols+' = <b>'+ops+'</b>：<b>O(n log n)</b>。');
+  else why=T('n rows × n operations per row = '+n+' × '+n+' = <b>'+ops+'</b>. Doubling n makes four times the work: <b>O(n²)</b>.','n 行 × 每行 n 次操作 = '+n+' × '+n+' = <b>'+ops+'</b>。n 翻倍，工作量变为四倍：<b>O(n²)</b>。');
+  push({line:last,tag:T('Count','计数'),cls:settle(),ptr:kind==='log'?st.ptr:null,msg:(kind==='c1'?'':T('Return. ','返回。'))+why});
+  const at16=ORDER.map(k=>opCount(k,16)).join(', ');
+  push({line:-1,tag:T('Compare','比较'),chart:true,vars:'–',msg:T('On the chart, the bold curve is this snippet\'s count for every n from 1 to 16, and the dot is n = '+n+' with <b>'+ops+'</b> operation'+(ops===1?'':'s')+'. At n = 16 the five snippets need '+at16+' operations: the gap between the classes keeps widening as n grows.','图中粗线是这段代码在 n = 1 到 16 时的操作次数，圆点是 n = '+n+'，共 <b>'+ops+'</b> 次操作。n = 16 时，五段代码分别需要 '+at16+' 次操作：随着 n 增大，各类之间的差距越拉越大。')});
+  return {layout,steps:out};
+}
+
+function mountTime(root){
+  const LEFT=70,TOP=40,CW=300,CHH=200,NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=TIME_TEMPLATE;
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,kind='sq',n=4,cellEls=[],ptr,curves={},labs={},mark,dot,val,S=52,SW=0,SH=0,X0=0,Y0=0;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+  const cx=v=>X0+(v-1)/15*CW;
+  const cyv=v=>Y0+CHH-(v<1?0:(Math.log2(v)+1)/9*CHH);
+
+  function setup(k,nn){
+    stop();
+    kind=k;n=nn;
+    const r=buildTimeSteps(kind,n),lay=r.layout;steps=r.steps;cur=0;
+    $q('code').innerHTML=KINDS[kind].code.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+    S=(lay.cols>10||lay.rows>6)?30:52;
+    const cs=S-4,small=S<40;
+    const gridW=Math.max(lay.cols*S,260);
+    X0=LEFT+gridW+70;Y0=30;
+    SW=X0+CW+60;
+    SH=Math.max(TOP+lay.rows*S+(lay.strip||lay.below.length?60:20),Y0+CHH+50);
+    let h='';
+    lay.colLabels.forEach((t,c)=>{h+='<span class="tcax" style="left:'+(LEFT+c*S)+'px;width:'+S+'px;top:'+(TOP-20)+'px'+(small?';font-size:9px':'')+'">'+t+'</span>'});
+    lay.rowLabels.forEach((t,q)=>{h+='<span class="tcax r" style="left:0;width:'+(LEFT-10)+'px;top:'+(TOP+q*S+S/2-9)+'px">'+t+'</span>'});
+    lay.below.forEach((t,c)=>{if(t)h+='<span class="tcax" style="left:'+(LEFT+c*S)+'px;width:'+S+'px;top:'+(TOP+S+4)+'px'+(small?';font-size:9px':'')+'">'+t+'</span>'});
+    if(lay.strip)h+='<span class="tcax" style="left:'+LEFT+'px;top:'+(TOP-22)+'px">'+T('values 1 … n','取值 1 … n')+'</span>';
+    if(lay.cols===0)h+='<div class="tcnote" style="left:'+LEFT+'px;top:'+TOP+'px">'+T('No basic operation runs for n = 1.','n = 1 时基本操作一次也不执行。')+'</div>';
+    stage.innerHTML=h;
+    cellEls=lay.labels.map((t,k)=>{
+      const d=document.createElement('div');
+      d.textContent=t;
+      d.style.transform='translate('+(LEFT+(k%lay.cols)*S+2)+'px,'+(TOP+Math.floor(k/lay.cols)*S+2)+'px)';
+      if(small){d.style.width=cs+'px';d.style.height=cs+'px';d.style.fontSize='10px';d.style.borderRadius='6px'}
+      stage.appendChild(d);return d;
+    });
+    ptr=document.createElement('div');ptr.className='ptr up';ptr.innerHTML='<span></span>';ptr.style.opacity=0;stage.appendChild(ptr);
+    // growth chart
+    const svg=el('svg',{id:'tcsvg',width:SW,height:SH});
+    const ttl=el('text',{class:'tcttl',x:X0,y:Y0-12});ttl.textContent=T('Operations (log scale) vs n','操作次数（对数刻度）与 n');svg.appendChild(ttl);
+    [0,1,4,16,64,256].forEach(v=>{
+      const y=cyv(v);
+      svg.appendChild(el('line',{class:'tcgrid',x1:X0,y1:y,x2:X0+CW,y2:y}));
+      const t=el('text',{class:'tctick e',x:X0-6,y:y+3.5});t.textContent=v;svg.appendChild(t);
+    });
+    [1,4,8,12,16].forEach(v=>{const t=el('text',{class:'tctick m',x:cx(v),y:Y0+CHH+15});t.textContent=v;svg.appendChild(t)});
+    const xl=el('text',{class:'tctick m',x:X0+CW/2,y:Y0+CHH+30});xl.textContent='n';svg.appendChild(xl);
+    svg.appendChild(el('line',{class:'tcaxis',x1:X0,y1:Y0,x2:X0,y2:Y0+CHH}));
+    svg.appendChild(el('line',{class:'tcaxis',x1:X0,y1:Y0+CHH,x2:X0+CW,y2:Y0+CHH}));
+    const nudge={c1:7,log:-3,lin:3,nlog:3,sq:3};
+    curves={};labs={};
+    ORDER.forEach(k=>{
+      const pts=[];for(let v=1;v<=16;v++)pts.push(cx(v)+' '+cyv(opCount(k,v)));
+      const p=el('path',{class:'tccurve',d:'M'+pts.join(' L'),stroke:COLORS[k]});svg.appendChild(p);curves[k]=p;
+      const t=el('text',{class:'tclab',x:X0+CW+6,y:cyv(opCount(k,16))+nudge[k],fill:COLORS[k]});t.textContent=KINDS[k].big;svg.appendChild(t);labs[k]=t;
+    });
+    mark=el('line',{class:'tcmark',x1:cx(n),y1:Y0,x2:cx(n),y2:Y0+CHH});svg.appendChild(mark);
+    dot=el('circle',{class:'tcdot',cx:cx(n),cy:cyv(opCount(kind,n)),r:6});svg.appendChild(dot);
+    val=el('text',{class:'tcval',x:cx(n)+(n>12?-10:10),y:cyv(opCount(kind,n))-10,'text-anchor':n>12?'end':'start'});val.textContent=opCount(kind,n)+' ops';svg.appendChild(val);
+    stage.appendChild(svg);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    cellEls.forEach((d,q)=>{d.className='acell'+(s.cls[q]?' '+s.cls[q]:'')});
+    if(s.ptr===null){ptr.style.opacity=0}else{
+      const slot=Math.min(s.ptr,n+1)-1;
+      ptr.style.opacity=1;ptr.classList.toggle('dim',s.ptr>n);
+      ptr.firstChild.textContent='i = '+s.ptr;
+      ptr.style.transform='translate('+(LEFT+slot*S+S/2-42)+'px,'+(TOP+S+22)+'px)';
+    }
+    ORDER.forEach(q=>{curves[q].setAttribute('class','tccurve'+(q===kind?' on':''));labs[q].setAttribute('class','tclab'+(q===kind?' on':''))});
+    [mark,dot,val].forEach(e=>e.style.opacity=s.chart?1:0);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vn').textContent=n;
+    $q('vvar').textContent=s.vars;
+    const vo=$q('vops');const prev=vo.textContent;vo.textContent=s.ops;
+    if(prev!==vo.textContent){vo.classList.add('pop');setTimeout(()=>vo.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  function parse(t){
+    if(!/^\s*\d+\s*$/.test(t))return null;
+    const v=parseInt(t,10);return v>=1&&v<=16?v:null;
+  }
+  function runInputs(){
+    const v=parse($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number n from 1 to 16.','请输入 1 到 16 之间的整数 n。');return false}
+    $q('err').textContent='';setup(kind,v);return true;
+  }
+  $q('run').onclick=runInputs;
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  ORDER.forEach(k=>{
+    const b=document.createElement('button');b.textContent=KINDS[k].big+' · '+KINDS[k].name;if(k===kind)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      kind=k;runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountTime(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

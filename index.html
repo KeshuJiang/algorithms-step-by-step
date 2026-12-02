@@ -39,7 +39,7 @@ const cards=document.getElementById('cards');
 Object.keys(Algo.FILES).forEach(id=>{
   const f=Algo.findItem(id);if(!f)return;
   const a=document.createElement('a');a.className='card pc';a.href=Algo.FILES[id];
-  a.innerHTML='<small>'+Algo.catName(f.cat)+' · '+f.it.tag+'</small><b>'+Algo.title(f.it)+'</b><span>'+T('Step-through animation','逐步动画')+'</span>';
+  a.innerHTML='<small>'+Algo.catName(f.cat)+(f.it.tag?' · '+f.it.tag:'')+'</small><b>'+Algo.title(f.it)+'</b><span>'+T('Step-through animation','逐步动画')+'</span>';
   cards.appendChild(a);
 });
 const total=Algo.CATEGORIES.reduce((n,c)=>n+c.items.filter(i=>i.tag).length,0);

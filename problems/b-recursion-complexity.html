@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complexity of recursion · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='b-recursion';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="nb">'+s+'</span>',CM=s=>'  <span class="cm"># '+s+'</span>';
+/* One listing per version. Line numbers are referenced by the step generator. */
+const POWER_CODE={
+ loop:[
+  K('def')+' power(x, n):',
+  '    result = '+N('1'),
+  '    '+K('for')+' i '+K('in')+' '+N('range')+'(n):',
+  '        result *= x'+CM(T('one multiplication per pass','每轮一次乘法')),
+  '    '+K('return')+' result'
+ ],
+ rec:[
+  K('def')+' power(x, n):',
+  '    '+K('if')+' n == '+N('0')+':',
+  '        '+K('return')+' '+N('1'),
+  '    '+K('return')+' power(x, n - '+N('1')+') * x'+CM(T('one smaller call','调用一次更小的问题'))
+ ],
+ split:[
+  K('def')+' power(x, n):',
+  '    '+K('if')+' n == '+N('0')+':',
+  '        '+K('return')+' '+N('1'),
+  '    '+K('if')+' n == '+N('1')+':',
+  '        '+K('return')+' x',
+  '    '+K('if')+' n % '+N('2')+' == '+N('1')+':',
+  '        '+K('return')+' power(x, n // '+N('2')+') * power(x, n // '+N('2')+') * x'+CM(T('two calls!','调用了两次！')),
+  '    '+K('return')+' power(x, n // '+N('2')+') * power(x, n // '+N('2')+')'
+ ],
+ half:[
+  K('def')+' power(x, n):',
+  '    '+K('if')+' n == '+N('0')+':',
+  '        '+K('return')+' '+N('1'),
+  '    t = power(x, n // '+N('2')+')'+CM(T('one call, result reused','只调用一次，结果复用')),
+  '    '+K('if')+' n % '+N('2')+' == '+N('1')+':',
+  '        '+K('return')+' t * t * x',
+  '    '+K('return')+' t * t'
+ ]
+};
+const VERSIONS=['loop','rec','split','half'];
+const VNAME={loop:T('Loop','循环'),rec:T('Simple recursion','简单递归'),split:T('Split, two calls','二分，调用两次'),half:T('Split, one call','二分，调用一次')};
+const BIGO={loop:['O(n)','O(1)'],rec:['O(n)','O(n)'],split:['O(n)','O(log n)'],half:['O(log n)','O(log n)']};
+
+const POWER_TEMPLATE=
+'<div class="eyebrow">'+T('Algorithm Basics','算法基础')+'</div>'+
+'<h1>'+T('Complexity of recursion','递归算法的复杂度')+'</h1>'+
+UI.statement(T('Compute <code>x</code> to the power <code>n</code>. There are several ways to write <code>power(x, n)</code>: a loop, a recursion that peels off one factor, and two recursions that halve <code>n</code>. They all return the same answer. How fast is each one, and how much memory does each use?','计算 <code>x</code> 的 <code>n</code> 次方。<code>power(x, n)</code> 有好几种写法：循环、每次剥掉一个因子的递归，以及两种把 <code>n</code> 减半的递归。它们的结果都一样。每种写法有多快？各占用多少内存？'),
+  {input:'x = 2, n = 16',output:'65536',explain:T('The loop does 16 multiplications. The simple recursion makes 17 calls. The two-call split makes 31 calls, but the one-call split makes only 6.','循环做 16 次乘法；简单递归调用 17 次；调用两次的二分写法调用 31 次，而只调用一次的二分写法只调用 6 次。')})+
+UI.approach_(T('<b>Count the recursion tree.</b> The time of a recursive algorithm is the <b>number of calls × the work in each call</b>. Draw every call as a node of a tree, with its own calls as children, and count the nodes. The space is the <b>deepest the call stack ever gets × the space per call</b>, which is the height of the tree. Halving <code>n</code> only helps if each call makes <i>one</i> recursive call: with two calls, the tree doubles at every level and has about 2n nodes.','<b>数一数递归树。</b>递归算法的时间复杂度 = <b>递归调用的次数 × 每次调用的工作量</b>。把每次调用画成树上的一个节点，它发出的调用作为子节点，然后数节点个数。空间复杂度 = <b>调用栈的最大深度 × 每次调用占用的空间</b>，也就是树的高度。只有每次调用只发出<i>一次</i>递归调用时，把 <code>n</code> 减半才有用：如果调用两次，树每一层都翻倍，总共约 2n 个节点。'))+
+'<div class="legend">'+T('<span><b>Each node</b> = one call, labeled with its n</span><span><b>Orange</b> = running now</span><span><b>Orange outline</b> = waiting on the stack</span><span><b>Green</b> = returned (value beside it)</span><span><b>Dashed outline</b> = repeated work</span>','<span><b>每个节点</b> = 一次调用，标注它的 n</span><span><b>橙色</b> = 正在运行</span><span><b>橙色描边</b> = 在栈中等待</span><span><b>绿色</b> = 已返回（旁边是返回值）</span><span><b>虚线描边</b> = 重复的工作</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="lwork">calls</small><strong id="vwork">–</strong></div><div><small>depth</small><strong id="vdepth">–</strong></div><div><small>max depth</small><strong id="vmax">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="xin">x</label><input id="xin" style="width:90px" value="2"></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:90px" value="16"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Exact counts for one version, used by the comparison step. */
+function powerStats(ver,n){
+  if(ver==='loop')return {calls:1,work:n,mults:n,depth:1};
+  const f=k=>{
+    if(ver==='rec'){if(k===0)return {calls:1,mults:0,depth:1};const c=f(k-1);return {calls:c.calls+1,mults:c.mults+1,depth:c.depth+1}}
+    if(ver==='split'){if(k<=1)return {calls:1,mults:0,depth:1};const c=f(k>>1);return {calls:2*c.calls+1,mults:2*c.mults+(k%2?2:1),depth:c.depth+1}}
+    if(k===0)return {calls:1,mults:0,depth:1};const c=f(k>>1);return {calls:c.calls+1,mults:c.mults+(k%2?2:1),depth:c.depth+1};
+  };
+  const r=f(n);r.work=r.calls;return r;
+}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Returns {nodes, steps}. nodes[id] = {k, parent, depth, rep} in call order;
+   rep marks calls that repeat work already done (the second call in 'split'). */
+function buildPowerSteps(ver,x,n){
+  const P=k=>'power('+x+', '+k+')';
+  const nodes=[],out=[];
+  let st={shown:0,active:null,onstack:[],vals:[],work:0,depth:0,maxDepth:0,mults:0,iter:null,loopRes:null,summary:null,line:0,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const intro={
+    loop:T('Multiply <b>x</b> into <b>result</b> n times. There is a single call and no recursion, so count the passes of the loop.','把 <b>x</b> 乘进 <b>result</b> 共 n 次。只有一次调用、没有递归，所以数循环的轮数。'),
+    rec:T('x<sup>n</sup> = x<sup>n−1</sup> · x. Each call makes <b>one</b> smaller call, until n reaches 0.','x<sup>n</sup> = x<sup>n−1</sup> · x。每次调用发出<b>一次</b>更小的调用，直到 n 变成 0。'),
+    split:T('x<sup>n</sup> = x<sup>n/2</sup> · x<sup>n/2</sup> (times x when n is odd). Halving n sounds like O(log n), but this code calls power(x, n // 2) <b>twice</b>. Watch the tree.','x<sup>n</sup> = x<sup>n/2</sup> · x<sup>n/2</sup>（n 为奇数时再乘 x）。把 n 减半听起来像 O(log n)，但这段代码调用了 <b>两次</b> power(x, n // 2)。看看递归树。'),
+    half:T('Same idea as the split, but call power(x, n // 2) <b>once</b>, keep the result in <b>t</b>, and reuse it.','和二分的思路一样，但只调用 <b>一次</b> power(x, n // 2)，把结果存进 <b>t</b> 再复用。')
+  }[ver];
+  push({line:0,tag:VNAME[ver],msg:T('Compute <b>'+P(n)+'</b>. ','计算 <b>'+P(n)+'</b>。')+intro});
+  let ans;
+  if(ver==='loop'){
+    let res=1;
+    push({line:1,work:0,depth:1,maxDepth:1,loopRes:1,onstack:['root'],msg:T('<b>result</b> starts at 1.','<b>result</b> 从 1 开始。')});
+    for(let i=0;i<n;i++){
+      res*=x;
+      push({line:3,iter:i,work:i+1,mults:i+1,loopRes:res,tag:T('Pass','循环'),msg:T('Pass i = <b>'+i+'</b>: result = '+(res/x)+' × '+x+' = <b>'+res+'</b>.','第 i = <b>'+i+'</b> 轮：result = '+(res/x)+' × '+x+' = <b>'+res+'</b>。')});
+    }
+    ans=res;
+    push({line:4,iter:n,depth:0,onstack:[],tag:T('Return','返回'),msg:(n===0?T('range(0) is empty, so the loop body never runs. ','range(0) 是空的，循环体一次都不执行。'):'')+T('Return <b>'+res+'</b> after '+n+' pass'+(n===1?'':'es')+' and '+n+' multiplication'+(n===1?'':'s')+'. Time grows with n: O(n). Only <b>result</b> and <b>i</b> are stored: O(1) space.','返回 <b>'+res+'</b>，共 '+n+' 轮、'+n+' 次乘法。时间随 n 增长：O(n)。只存了 <b>result</b> 和 <b>i</b>：O(1) 空间。')});
+  }else{
+    const call=(k,parent,second)=>{
+      const id=nodes.length,depth=parent===null?1:nodes[parent].depth+1;
+      nodes.push({k,parent,depth,rep:!!second||(parent!==null&&nodes[parent].rep)});
+      const onstack=st.onstack.concat([id]);
+      let why;
+      if(parent===null)why=T('Call <b>'+P(k)+'</b>. The stack holds 1 frame.','调用 <b>'+P(k)+'</b>，栈中有 1 帧。');
+      else if(ver==='split'&&second)why=T(P(nodes[parent].k)+' calls <b>'+P(k)+'</b> <b>again</b>. This second call redoes exactly the work the first one just finished.',P(nodes[parent].k)+' <b>再次</b>调用 <b>'+P(k)+'</b>。第二次调用把第一次刚做完的工作原样重做一遍。');
+      else if(ver==='split')why=T(P(nodes[parent].k)+' calls <b>'+P(k)+'</b> (the first of two calls). Depth '+depth+'.',P(nodes[parent].k)+' 调用 <b>'+P(k)+'</b>（两次调用中的第一次）。深度 '+depth+'。');
+      else why=T(P(nodes[parent].k)+' must wait for <b>'+P(k)+'</b>, so it calls it. The stack is now '+depth+' frame'+(depth>1?'s':'')+' deep.',P(nodes[parent].k)+' 要等 <b>'+P(k)+'</b> 的结果，所以调用它。现在栈深 '+depth+' 帧。');
+      push({line:0,tag:T('Call','调用'),shown:nodes.length,active:id,onstack,work:st.work+1,depth,maxDepth:Math.max(st.maxDepth,depth),msg:why});
+      let v,line,msg,m=0;
+      const pop=st.onstack.slice(0,-1);
+      if(k===0){v=1;line=2;msg=T('n = 0: return <b>1</b>. No more calls.','n = 0：返回 <b>1</b>，不再调用。');}
+      else if(ver==='split'&&k===1){v=x;line=4;msg=T('n = 1: return x = <b>'+x+'</b>. No more calls.','n = 1：返回 x = <b>'+x+'</b>，不再调用。');}
+      else if(ver==='rec'){
+        const a=call(k-1,id,false);v=a*x;m=1;line=3;
+        msg=T('Got '+P(k-1)+' = '+a+'. Multiply by x: return '+a+' × '+x+' = <b>'+v+'</b>.','得到 '+P(k-1)+' = '+a+'。再乘 x：返回 '+a+' × '+x+' = <b>'+v+'</b>。');
+      }else if(ver==='split'){
+        const a=call(k>>1,id,false),b=call(k>>1,id,true);
+        v=a*b*(k%2?x:1);m=k%2?2:1;line=k%2?6:7;
+        msg=T('Both calls returned '+a+'. Return '+a+' × '+b+(k%2?' × '+x:'')+' = <b>'+v+'</b>.','两次调用都返回 '+a+'。返回 '+a+' × '+b+(k%2?' × '+x:'')+' = <b>'+v+'</b>。');
+      }else{
+        const t=call(k>>1,id,false);
+        v=t*t*(k%2?x:1);m=k%2?2:1;line=k%2?5:6;
+        msg=T('t = '+P(k>>1)+' = '+t+'. n = '+k+' is '+(k%2?'odd':'even')+', so return t × t'+(k%2?' × x':'')+' = <b>'+v+'</b>.','t = '+P(k>>1)+' = '+t+'。n = '+k+' 是'+(k%2?'奇数':'偶数')+'，所以返回 t × t'+(k%2?' × x':'')+' = <b>'+v+'</b>。');
+      }
+      const vals=st.vals.slice();vals[id]=v;
+      const top=pop[pop.length-1];
+      const back=top===undefined?T(' That is the answer.','这就是答案。'):T(' Back in '+P(nodes[top].k)+'.',' 回到 '+P(nodes[top].k)+'。');
+      push({line,tag:T('Return','返回'),active:top===undefined?null:top,onstack:pop,vals,mults:st.mults+m,depth:pop.length,msg:msg+back});
+      return v;
+    };
+    ans=call(n,null,false);
+  }
+  const rows=VERSIONS.map(v=>({ver:v,...powerStats(v,n)}));
+  const me=rows.find(r=>r.ver===ver);
+  const sum=ver==='loop'
+    ?T('The loop made '+n+' pass'+(n===1?'':'es')+' with one multiplication each: <b>O(n)</b> time, <b>O(1)</b> space.','循环跑了 '+n+' 轮，每轮一次乘法：<b>O(n)</b> 时间，<b>O(1)</b> 空间。')
+    :T('The tree has <b>'+me.calls+'</b> node'+(me.calls>1?'s':'')+', so this version made '+me.calls+' call'+(me.calls>1?'s':'')+' doing O(1) work each: <b>'+BIGO[ver][0]+'</b> time. The stack was at most <b>'+me.depth+'</b> frame'+(me.depth>1?'s':'')+' deep: <b>'+BIGO[ver][1]+'</b> space.','递归树有 <b>'+me.calls+'</b> 个节点，所以这种写法调用了 '+me.calls+' 次，每次 O(1) 的工作：<b>'+BIGO[ver][0]+'</b> 时间。栈最深 <b>'+me.depth+'</b> 帧：<b>'+BIGO[ver][1]+'</b> 空间。');
+  push({line:null,tag:T('Compare','对比'),active:null,summary:rows,msg:T('All four versions return '+ans+'. ','四种写法都返回 '+ans+'。')+sum});
+  return {nodes,steps:out,answer:ans};
+}
+
+function mountPower(root){
+  const TL=30,CT=34,SWD=40,R=15;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=POWER_TEMPLATE;
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],nodes=[],cur=0,timer=null,ver='split',X=2,nV=16,SW=0,SH=0;
+  let nodeEls=[],edgeEls=[],valEls=[],cellEls=[],resEl,stackEl,sumEl;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+  const P=k=>'power('+X+', '+k+')';
+
+  function setup(v,x,n){
+    stop();
+    ver=v;X=x;nV=n;
+    const b=buildPowerSteps(v,x,n);steps=b.steps;nodes=b.nodes;cur=0;
+    $q('code').innerHTML=POWER_CODE[v].map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+    $q('lwork').textContent=v==='loop'?'passes':'calls';
+    stage.innerHTML='';nodeEls=[];edgeEls=[];valEls=[];cellEls=[];resEl=null;
+    let areaW,areaH;
+    if(v==='loop'){
+      areaW=Math.max(n,4)*56;areaH=170;
+      resEl=document.createElement('div');resEl.className='rcres';resEl.style.left=TL+'px';resEl.style.top=CT+'px';stage.appendChild(resEl);
+      for(let i=0;i<n;i++){
+        const c=document.createElement('div');c.className='acell';c.textContent='×'+x;
+        c.style.transform='translate('+(TL+i*56)+'px,'+(CT+52)+'px)';stage.appendChild(c);cellEls[i]=c;
+        const ix=document.createElement('div');ix.className='aidx';ix.textContent='i='+i;
+        ix.style.left=(TL+i*56)+'px';ix.style.top=(CT+110)+'px';stage.appendChild(ix);
+      }
+    }else{
+      const kids=nodes.map(()=>[]);nodes.forEach((nd,id)=>{if(nd.parent!==null)kids[nd.parent].push(id)});
+      const pos=[];let slot=0;
+      const lay=id=>{const c=kids[id];
+        if(c.length===0)pos[id]=slot++;
+        else if(c.length===1){pos[id]=slot++;lay(c[0])}
+        else{c.forEach(lay);pos[id]=(pos[c[0]]+pos[c[1]])/2}};
+      lay(0);
+      const maxD=Math.max(...nodes.map(nd=>nd.depth));
+      const LV=maxD>1?Math.min(62,380/(maxD-1)):62;
+      const stair=v!=='split';
+      const cx=id=>TL+pos[id]*SWD+SWD/2,cy=id=>CT+(nodes[id].depth-1)*LV;
+      areaW=slot*SWD;areaH=(maxD-1)*LV+58;
+      const svg=el('svg',{id:'rcsvg',width:TL+areaW,height:CT+areaH});
+      nodes.forEach((nd,id)=>{if(nd.parent!==null){const e=el('line',{class:'rcedge',x1:cx(nd.parent),y1:cy(nd.parent),x2:cx(id),y2:cy(id)});svg.appendChild(e);edgeEls[id]=e}});
+      nodes.forEach((nd,id)=>{
+        const g=el('g',{class:'rcn'});
+        g.appendChild(el('circle',{cx:cx(id),cy:cy(id),r:R}));
+        const t=el('text',{class:'num',x:cx(id),y:cy(id)+4.5});t.textContent=nd.k;g.appendChild(t);
+        svg.appendChild(g);nodeEls[id]=g;
+        const vt=stair?el('text',{class:'rcval',x:cx(id)-R-5,y:cy(id)+4,'text-anchor':'end'}):el('text',{class:'rcval',x:cx(id),y:cy(id)+R+13,'text-anchor':'middle'});
+        svg.appendChild(vt);valEls[id]=vt;
+      });
+      stage.appendChild(svg);
+    }
+    const SX=TL+areaW+40;
+    SW=Math.max(SX+160,660);SH=Math.max(CT+areaH+10,330);
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=SX+'px';stackEl.style.top='4px';stage.appendChild(stackEl);
+    sumEl=document.createElement('div');sumEl.className='rcsum';sumEl.style.width=SW+'px';sumEl.style.height=SH+'px';sumEl.style.opacity=0;stage.appendChild(sumEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function summaryHTML(rows){
+    const max=Math.max(1,...rows.map(r=>r.work));
+    return '<div class="hd">'+T('Same answer, different cost (n = '+nV+')','结果相同，代价不同（n = '+nV+'）')+'</div><table><tr><th>'+T('Version','写法')+'</th><th>'+T('Work','工作量')+'</th><th>'+T('Mults','乘法')+'</th><th>'+T('Max depth','最大深度')+'</th><th>'+T('Time','时间')+'</th><th>'+T('Space','空间')+'</th></tr>'+
+      rows.map(r=>'<tr'+(r.ver===ver?' class="me"':'')+'><td>'+VNAME[r.ver]+'</td><td class="mono"><span class="rcbar" style="width:'+Math.round(r.work/max*150)+'px"></span>'+(r.ver==='loop'?T(r.work+' passes',r.work+' 轮'):T(r.work+' calls',r.work+' 次调用'))+'</td><td class="mono">'+r.mults+'</td><td class="mono">'+r.depth+'</td><td class="mono">'+BIGO[r.ver][0]+'</td><td class="mono">'+BIGO[r.ver][1]+'</td></tr>').join('')+'</table>';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    nodeEls.forEach((g,id)=>{
+      const vis=id<s.shown,done=s.vals[id]!==undefined;
+      g.setAttribute('class','rcn'+(s.active===id?' act':done?' done':s.onstack.includes(id)?' wait':'')+(nodes[id].rep?' rep':''));
+      g.style.opacity=vis?1:0;
+      if(edgeEls[id])edgeEls[id].style.opacity=vis?1:0;
+      valEls[id].textContent=done?'→ '+s.vals[id]:'';
+      valEls[id].style.opacity=done?1:0;
+    });
+    cellEls.forEach((c,i)=>{c.className='acell'+(s.iter===i?' act':(s.iter!==null&&i<s.iter)?' ok':'')});
+    if(resEl)resEl.textContent=s.loopRes===null?'':'result = '+s.loopRes;
+    const MAX=7,fr=s.onstack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((id,q)=>{h+='<div class="fr'+(q===0?' top':'')+'">'+(id==='root'?P(nV):P(nodes[id].k))+'</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    h+='<div class="fr base">'+T('caller','调用者')+'</div>';
+    stackEl.innerHTML=h;
+    if(s.summary){sumEl.innerHTML=summaryHTML(s.summary);sumEl.style.opacity=1}else sumEl.style.opacity=0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const vw=$q('vwork');const prev=vw.textContent;vw.textContent=s.work;
+    if(prev!==vw.textContent){vw.classList.add('pop');setTimeout(()=>vw.classList.remove('pop'),500)}
+    $q('vdepth').textContent=s.depth;
+    $q('vmax').textContent=s.maxDepth;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  /* Presets pick the version; x and n come from the inputs. */
+  const DEFAULT=2;
+  let selVer=VERSIONS[DEFAULT];
+  const int=(t,lo,hi)=>/^\s*\d+\s*$/.test(t)&&+t>=lo&&+t<=hi?+t:null;
+  function runInputs(){
+    const x=int($q('xin').value,1,3),n=int($q('nin').value,0,16);
+    if(x===null||n===null){$q('err').textContent=T('Enter a whole number x from 1 to 3 and n from 0 to 16.','请输入 1 到 3 之间的整数 x，以及 0 到 16 之间的整数 n。');return false}
+    $q('err').textContent='';setup(selVer,x,n);return true;
+  }
+  $q('run').onclick=()=>runInputs();
+  $q('xin').addEventListener('input',()=>$q('err').textContent='');
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  VERSIONS.forEach((v,k)=>{
+    const b=document.createElement('button');b.textContent=(k+1)+'. '+VNAME[v];if(k===DEFAULT)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      selVer=v;runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountPower(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

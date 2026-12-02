@@ -19,6 +19,9 @@ python3 -m http.server 8000
 
 | # | Problem | Category | Page |
 |---|---------|----------|------|
+| – | Time complexity | Algorithm Basics | `problems/b-time-complexity.html` |
+| – | Space complexity | Algorithm Basics | `problems/b-space-complexity.html` |
+| – | Complexity of recursion | Algorithm Basics | `problems/b-recursion-complexity.html` |
 | 704 | Binary Search | Array | `problems/704-binary-search.html` |
 | 27 | Remove Element | Array | `problems/27-remove-element.html` |
 | 977 | Squares of a Sorted Array | Array | `problems/977-squares-of-a-sorted-array.html` |

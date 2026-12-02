@@ -168,6 +168,9 @@ const lcUrl=it=>SLUGS[it.id]?LC_BASE+SLUGS[it.id]+'/':null;
 
 /* id -> page file, relative to the folder that holds index.html */
 const FILES={
+  'b-time':'problems/b-time-complexity.html',
+  'b-space':'problems/b-space-complexity.html',
+  'b-recursion':'problems/b-recursion-complexity.html',
   '704':'problems/704-binary-search.html',
   '27':'problems/27-remove-element.html',
   '977':'problems/977-squares-of-a-sorted-array.html',
