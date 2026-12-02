@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse Words in a String · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='151';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const RW_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> reverseWords(self, s: <span class="nb">str</span>) -> <span class="nb">str</span>:',
+'        l = <span class="nb">list</span>(s)  <span class="cm"># '+T('strings cannot be changed, so edit a list of characters','字符串不能修改，所以改用字符列表')+'</span>',
+'        self.remove_spaces(l)  <span class="cm"># '+T('1 · trim spaces','1 · 去掉多余空格')+'</span>',
+'        self.reverse(l, <span class="nb">0</span>, <span class="nb">len</span>(l) - <span class="nb">1</span>)  <span class="cm"># '+T('2 · reverse the whole list','2 · 反转整个列表')+'</span>',
+'        start = <span class="nb">0</span>  <span class="cm"># '+T('where the current word begins','当前单词的起点')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(l) + <span class="nb">1</span>):  <span class="cm"># '+T('one step past the end on purpose','故意多走一步到末尾之后')+'</span>',
+'            <span class="kw">if</span> i == <span class="nb">len</span>(l) <span class="kw">or</span> l[i] == <span class="nb">\' \'</span>:  <span class="cm"># '+T('a word ends here','一个单词在这里结束')+'</span>',
+'                self.reverse(l, start, i - <span class="nb">1</span>)  <span class="cm"># '+T('3 · reverse that word','3 · 反转这个单词')+'</span>',
+'                start = i + <span class="nb">1</span>',
+'        <span class="kw">return</span> <span class="nb">\'\'</span>.join(l)  <span class="cm"># '+T('glue the characters back into a string','把字符拼回字符串')+'</span>',
+'',
+'    <span class="kw">def</span> remove_spaces(self, l):',
+'        slow = fast = <span class="nb">0</span>',
+'        <span class="kw">while</span> fast < <span class="nb">len</span>(l):',
+'            <span class="kw">if</span> l[fast] != <span class="nb">\' \'</span>:  <span class="cm"># '+T('a word starts here','一个单词从这里开始')+'</span>',
+'                <span class="kw">if</span> slow != <span class="nb">0</span>:',
+'                    l[slow] = <span class="nb">\' \'</span>  <span class="cm"># '+T('one space before every word but the first','除第一个单词外，每个单词前放一个空格')+'</span>',
+'                    slow += <span class="nb">1</span>',
+'                <span class="kw">while</span> fast < <span class="nb">len</span>(l) <span class="kw">and</span> l[fast] != <span class="nb">\' \'</span>:  <span class="cm"># '+T('copy the word','复制这个单词')+'</span>',
+'                    l[slow] = l[fast]',
+'                    slow += <span class="nb">1</span>',
+'                    fast += <span class="nb">1</span>',
+'            <span class="kw">else</span>:',
+'                fast += <span class="nb">1</span>  <span class="cm"># '+T('skip a space','跳过空格')+'</span>',
+'        <span class="kw">del</span> l[slow:]  <span class="cm"># '+T('delete everything from slow to the end','删除从 slow 到末尾的部分')+'</span>',
+'',
+'    <span class="kw">def</span> reverse(self, l, left, right):',
+'        <span class="kw">while</span> left < right:',
+'            l[left], l[right] = l[right], l[left]  <span class="cm"># '+T('swap','交换')+'</span>',
+'            left += <span class="nb">1</span>',
+'            right -= <span class="nb">1</span>'
+];
+
+const RW_TEMPLATE=
+'<div class="eyebrow">'+T('String','字符串')+' · LeetCode 151</div>'+
+'<h1>'+T('Reverse words in a string','反转字符串中的单词')+'</h1>'+
+UI.statement(T('Given a string <code>s</code>, reverse the order of its words. A word is a run of non-space characters, and words are separated by at least one space. Return the words in reverse order joined by single spaces. <code>s</code> may have spaces at the start or end, or several spaces between two words; the answer must have exactly one space between words and no extra spaces.','给你一个字符串 <code>s</code>，反转其中单词的顺序。单词是由非空格字符组成的一段，单词之间至少隔一个空格。返回把单词倒序后、用单个空格连接起来的结果。<code>s</code> 的开头或结尾可能有空格，两个单词之间也可能有多个空格；结果中单词之间只能有一个空格，不能有多余的空格。'),
+  {input:'s = "a good   example"',output:'"example good a"',explain:T('The three spaces between "good" and "example" become a single space.','"good" 和 "example" 之间的三个空格变成了一个空格。')})+
+UI.approach_(T('<b>Three passes, in place.</b> 1) <b>Trim:</b> a <b>fast</b> pointer reads every character and a <b>slow</b> pointer writes back only what we keep, with one space before each word after the first. 2) <b>Reverse the whole list:</b> the words come out in reverse order, but each one is spelled backward. 3) <b>Reverse each word</b> on its own to fix its spelling. Each pass is O(n), so the whole thing is O(n) time. In Python, <code>" ".join(reversed(s.split()))</code> gives the same answer in one line: <code>split()</code> breaks the string at runs of spaces and drops the empty pieces, <code>reversed()</code> flips the list of words, and <code>join()</code> glues them with single spaces. Interviewers usually ask for the in-place version, because it shows you can move the characters yourself. In a language with changeable strings, like C++, it needs only O(1) extra space; Python needs the one list copy.','<b>三遍处理，原地完成。</b>1) <b>去空格：</b><b>fast</b> 指针读取每个字符，<b>slow</b> 指针只把要保留的字符写回去，并在除第一个以外的每个单词前放一个空格。2) <b>反转整个列表：</b>单词的顺序反过来了，但每个单词都被倒着拼写。3) <b>逐个反转单词</b>，把拼写改回来。每一遍都是 O(n)，总时间 O(n)。在 Python 里，<code>" ".join(reversed(s.split()))</code> 一行就能得到同样的答案：<code>split()</code> 在连续空格处切开字符串并丢掉空片段，<code>reversed()</code> 把单词列表倒过来，<code>join()</code> 用单个空格把它们连起来。面试官通常要求原地版本，因为它能体现你亲手移动字符的能力。在字符串可修改的语言（比如 C++）里，它只需要 O(1) 的额外空间；Python 需要复制一次列表。'))+
+'<div class="legend">'+T('<span><b>␣</b> = space</span><span><b>Orange</b> = being read or swapped</span><span><b>Green</b> = kept / finished</span><span><b>Gray</b> = free to overwrite</span><span><b>Blue</b> = not reversed yet</span><span><b>Purple band</b> = word being reversed</span>','<span><b>␣</b> = 空格</span><span><b>橙色</b> = 正在读取或交换</span><span><b>绿色</b> = 已保留 / 已完成</span><span><b>灰色</b> = 可以覆盖</span><span><b>蓝色</b> = 尚未反转</span><span><b>紫色色带</b> = 正在反转的单词</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="k1">slow</small><strong id="v1">–</strong></div><div><small id="k2">fast</small><strong id="v2">–</strong></div><div><small id="k3">len(l)</small><strong id="v3">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="sin">s</label><input id="sin" style="width:380px" value="&quot;  hello world  &quot;"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Each character of s is a cell with a fixed id. txt[id] is the cell's
+   current character, ord lists the ids in list order (a deleted cell is not
+   in ord), and cls[id] is its color class. In phase 1 the list is edited by
+   slot, so there ord is the identity and ids equal slots. */
+function buildReverseWordsSteps(s){
+  const n=s.length;
+  const q=x=>'<span class="rwq">"'+x+'"</span>';
+  const ch=c=>c===' '?T('a space','空格'):'\''+c+'\'';
+  const out=[];
+  let st={phase:0,txt:s.split(''),ord:s.split('').map((_,i)=>i),cls:Array(n).fill(''),ring:null,arc:null,top:null,bot:null,bands:[],vars:[['slow',null],['fast',null],['len(l)',null]],line:1,tag:'',msg:''};
+  const push=p=>{st={...st,ring:null,arc:null,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Reverse the order of the words in '+q(s)+'. The answer needs exactly one space between words and none at either end.','把 '+q(s)+' 中单词的顺序反转。结果里单词之间只能有一个空格，两端不能有空格。')});
+  push({line:2,tag:T('Setup','初始化'),vars:[['slow',null],['fast',null],['len(l)',n]],msg:T('Python strings are <b>immutable</b>: you cannot change a character inside one. <b>list(s)</b> copies the '+n+' characters into a list, which we can edit in place.','Python 的字符串是<b>不可变的</b>：不能直接修改其中的字符。<b>list(s)</b> 把这 '+n+' 个字符复制到一个列表里，列表可以原地修改。')});
+
+  /* ---- phase 1: remove_spaces ---- */
+  const l=s.split('');
+  let slow=0,fast=0;
+  const c1=read=>{const c=Array(n).fill('');for(let j=0;j<n;j++){if(j<slow)c[j]='ok';else if(j<fast)c[j]='dim'}if(read!==null)c[read]='act';return c};
+  const P1=()=>({top:{slot:slow,label:'slow = '+slow},bot:{slot:fast,label:'fast = '+fast},vars:[['slow',slow],['fast',fast],['len(l)',l.length]]});
+  push({line:3,phase:1,tag:T('Phase 1','第 1 步'),msg:T('<b>Phase 1 · trim spaces.</b> remove_spaces drops the spaces at both ends and squeezes every run of spaces down to one.','<b>第 1 步 · 去掉多余空格。</b>remove_spaces 删除两端的空格，并把连续的多个空格压缩成一个。')});
+  push({line:13,tag:T('Pointers','指针'),...P1(),cls:c1(null),msg:T('<b>fast</b> reads every character. <b>slow</b> marks where the next character we keep is written. Both start at 0.','<b>fast</b> 依次读取每个字符，<b>slow</b> 指向下一个要保留的字符写入的位置。两者都从 0 开始。')});
+  while(fast<n){
+    if(l[fast]!==' '){
+      push({line:15,tag:T('Word','单词'),...P1(),cls:c1(fast),msg:T('l['+fast+'] = '+ch(l[fast])+' is not a space, so a word starts here.','l['+fast+'] = '+ch(l[fast])+' 不是空格，这里是一个单词的开头。')});
+      if(slow!==0){
+        const w=slow;l[w]=' ';slow++;
+        push({line:17,tag:T('One space','一个空格'),txt:l.slice(),...P1(),cls:c1(null),ring:w,msg:T('slow is not 0, so a word was already written. Put exactly one space at l['+w+'] to separate the two words, then slow moves to '+slow+'.','slow 不为 0，说明前面已经写过单词。在 l['+w+'] 写入一个空格来分隔两个单词，然后 slow 移到 '+slow+'。')});
+      }
+      while(fast<n&&l[fast]!==' '){
+        const w=slow,r=fast,c=l[r];l[w]=c;slow++;fast++;
+        push({line:20,tag:T('Copy','复制'),txt:l.slice(),...P1(),cls:c1(r),ring:w,arc:w!==r?{from:r,to:w}:null,msg:w===r
+          ?T('Copy l['+r+'] = '+ch(c)+' onto itself: slow and fast are on the same cell, so nothing moves yet. Both pointers step right.','把 l['+r+'] = '+ch(c)+' 复制到它自己：slow 和 fast 在同一格，所以暂时没有变化。两个指针都右移。')
+          :T('Copy '+ch(c)+' from l['+r+'] to l['+w+']. Both pointers step right.','把 '+ch(c)+' 从 l['+r+'] 复制到 l['+w+']。两个指针都右移。')});
+      }
+    }else{
+      const r=fast;fast++;
+      push({line:24,tag:T('Skip','跳过'),...P1(),cls:c1(r),msg:T('l['+r+'] is a space. Only fast moves on, so this space is not copied.','l['+r+'] 是空格。只有 fast 右移，所以这个空格不会被复制。')});
+    }
+  }
+  const m=slow;
+  const trimmed=l.slice(0,m).join('');
+  const keep=Array.from({length:m},(_,j)=>j);
+  push({line:25,tag:T('Delete the rest','删除剩余部分'),ord:keep,top:{slot:m,label:'slow = '+m},bot:null,vars:[['slow',m],['fast',fast],['len(l)',m]],cls:Array(n).fill('ok'),msg:m<n
+    ?T('fast has read everything. The slots from slow = '+m+' on hold leftovers, so <b>del l['+m+':]</b> deletes them. (<b>l[a:]</b> is a <b>slice</b>, every item from index a to the end, and <b>del</b> removes it from the list.) The list is now '+q(trimmed)+', '+m+' characters.','fast 已经读完所有字符。从 slow = '+m+' 开始的格子都是残留内容，所以 <b>del l['+m+':]</b> 把它们删掉。（<b>l[a:]</b> 是<b>切片</b>，表示从下标 a 到末尾的所有元素；<b>del</b> 把它们从列表中删除。）列表现在是 '+q(trimmed)+'，共 '+m+' 个字符。')
+    :T('fast has read everything. slow = '+m+' = len(l), so there was nothing extra: <b>del l['+m+':]</b> deletes an empty slice and changes nothing. (<b>l[a:]</b> is a <b>slice</b>, every item from index a to the end.)','fast 已经读完所有字符。slow = '+m+' = len(l)，说明没有多余的空格：<b>del l['+m+':]</b> 删除的是空切片，什么都不变。（<b>l[a:]</b> 是<b>切片</b>，表示从下标 a 到末尾的所有元素。）')});
+  const txt=st.txt;
+  let ord=keep.slice();
+
+  /* ---- shared reverse(l, left, right) ---- */
+  let toldSwap=false;
+  const bySlot=f=>{const c=Array(n).fill('');ord.forEach((id,j)=>{c[id]=f(j)});return c};
+  function reverse(L,R,mk,tag){
+    let left=L,right=R;
+    while(left<right){
+      const a=ord[left],b=ord[right];
+      ord=ord.slice();ord[left]=b;ord[right]=a;
+      push({line:29,tag,ord,top:{slot:left,label:'left = '+left},bot:{slot:right,label:'right = '+right},vars:[['left',left],['right',right],['len(l)',m]],cls:mk(left,right),
+        msg:T('Swap '+ch(txt[a])+' at l['+left+'] with '+ch(txt[b])+' at l['+right+'].'+(toldSwap?'':' (In Python, <b>a, b = b, a</b> swaps two values in one line.)')+' Then left steps right and right steps left.','交换 l['+left+'] 的 '+ch(txt[a])+' 和 l['+right+'] 的 '+ch(txt[b])+'。'+(toldSwap?'':'（在 Python 里，<b>a, b = b, a</b> 一行就能交换两个值。）')+'然后 left 右移，right 左移。')});
+      toldSwap=true;left++;right--;
+    }
+    return [left,right];
+  }
+  const now=()=>ord.map(id=>txt[id]).join('');
+
+  /* ---- phase 2: reverse everything ---- */
+  push({line:4,phase:2,tag:T('Phase 2','第 2 步'),top:{slot:0,label:'left = 0'},bot:{slot:m-1,label:'right = '+(m-1)},vars:[['left',0],['right',m-1],['len(l)',m]],cls:bySlot(()=>'alt'),msg:T('<b>Phase 2 · reverse the whole list.</b> reverse(l, 0, '+(m-1)+') swaps the two ends and walks inward. Afterward the words are in reverse order, but each one is spelled backward.','<b>第 2 步 · 反转整个列表。</b>reverse(l, 0, '+(m-1)+') 交换两端的字符，然后向中间靠拢。完成后单词的顺序反过来了，但每个单词都是倒着拼的。')});
+  const [l2,r2]=reverse(0,m-1,(a,b)=>bySlot(j=>j===a||j===b?'act':(j<a||j>b?'ok':'alt')),T('Reverse all','反转整体'));
+  push({line:28,tag:T('Stop','停止'),top:{slot:Math.min(l2,m-1),label:'left = '+l2},bot:{slot:Math.max(r2,0),label:'right = '+r2},vars:[['left',l2],['right',r2],['len(l)',m]],cls:bySlot(()=>'ok'),msg:(m===1
+    ?T('left = 0 is not less than right = 0: one character is its own reverse, so there is nothing to swap.','left = 0 不小于 right = 0：单个字符反转后还是自己，不需要交换。')
+    :T('left = '+l2+' is no longer less than right = '+r2+': the pointers met in the middle. The list is now '+q(now())+'.','left = '+l2+' 不再小于 right = '+r2+'：两个指针在中间相遇。列表现在是 '+q(now())+'。'))});
+
+  /* ---- phase 3: reverse each word ---- */
+  const done=[];
+  const bands=cur=>done.map(([a,b])=>({from:a,to:b,k:'done'})).concat(cur?[{from:cur[0],to:cur[1],k:'cur'}]:[]);
+  const inDone=j=>done.some(([a,b])=>j>=a&&j<=b);
+  push({line:5,phase:3,tag:T('Phase 3','第 3 步'),top:{slot:0,label:'start = 0'},bot:null,vars:[['start',0],['i',null],['len(l)',m]],cls:bySlot(()=>''),msg:T('<b>Phase 3 · reverse each word.</b> Every word is spelled backward now, so reverse each one on its own to fix it. <b>start</b> marks where the current word begins.','<b>第 3 步 · 逐个反转单词。</b>现在每个单词都是倒着拼的，把它们各自反转一次就能改正。<b>start</b> 标记当前单词的起点。')});
+  let start=0;
+  for(let i=0;i<=m;i++){
+    const cur=now();
+    if(i<m&&cur[i]!==' ')continue;
+    const word=cur.slice(start,i);
+    const S=start,E=i-1;
+    push({line:7,tag:T('Word end','单词结尾'),top:{slot:S,label:'start = '+S},bot:{slot:i,label:'i = '+i},vars:[['start',S],['i',i],['len(l)',m]],bands:bands([S,E]),cls:bySlot(j=>inDone(j)?'ok':(j>=S&&j<=E?'win':'')),msg:i===m
+      ?T('i = '+i+' = len(l), the end of the list, so the last word runs from start = '+S+' to i − 1 = '+E+': '+q(word)+'. That is why the loop uses range(len(l) + 1): the last word has no space after it, so the extra step past the end is what finishes it.','i = '+i+' = len(l)，到了列表末尾，所以最后一个单词是从 start = '+S+' 到 i − 1 = '+E+' 的 '+q(word)+'。这就是循环用 range(len(l) + 1) 的原因：最后一个单词后面没有空格，多走的这一步正好把它收尾。')
+      :T('l['+i+'] is a space, so the word from start = '+S+' to i − 1 = '+E+' is complete: '+q(word)+'.','l['+i+'] 是空格，所以从 start = '+S+' 到 i − 1 = '+E+' 的单词 '+q(word)+' 结束了。')});
+    reverse(S,E,(a,b)=>bySlot(j=>inDone(j)?'ok':(j===a||j===b?'act':(j>=S&&j<=E?'win':''))),T('Reverse word','反转单词'));
+    done.push([S,E]);
+    start=i+1;
+    const fixed=now().slice(S,i);
+    push({line:9,tag:T('Next word','下一个单词'),top:i<m?{slot:start,label:'start = '+start}:null,bot:null,vars:[['start',start],['i',i],['len(l)',m]],bands:bands(null),cls:bySlot(j=>inDone(j)?'ok':''),msg:(E===S?T('A one-letter word is its own reverse. ','只有一个字母的单词反转后不变。'):'')+(i<m
+      ?T('The word now reads '+q(fixed)+'. start = i + 1 = '+start+', the first letter of the next word.','这个单词现在是 '+q(fixed)+'。start = i + 1 = '+start+'，即下一个单词的第一个字母。')
+      :T('The word now reads '+q(fixed)+'. start = i + 1 = '+start+' is past the end, and the loop is over.','这个单词现在是 '+q(fixed)+'。start = i + 1 = '+start+' 已经超出末尾，循环结束。'))});
+  }
+  const res=now();
+  push({line:10,tag:T('Done','完成'),top:null,bot:null,bands:bands(null),cls:bySlot(()=>'ok'),done:true,msg:T('<b>\'\'.join(l)</b> glues the list back into one string. (join puts the string it is called on, here the empty string \'\', between the items.) Return '+q(res)+'.','<b>\'\'.join(l)</b> 把列表重新拼成一个字符串。（join 会把调用它的字符串，这里是空字符串 \'\'，放在各个元素之间。）返回 '+q(res)+'。')});
+  out.result=res;
+  return out;
+}
+
+function mountReverseWords(root){
+  const LEFT=88,W=46,CY=84,SH=CY+98;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=RW_TEMPLATE;
+  $q('code').innerHTML=RW_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,n=0,cellEls=[],idxEls=[],bandEls=[],chips=[],arc,ptrTop,ptrBot,SW=0;
+  const cx=slot=>LEFT+slot*W+23;
+
+  function setup(s){
+    stop();
+    n=s.length;steps=buildReverseWordsSteps(s);cur=0;
+    SW=Math.max(LEFT+(n+1)*W+10,520);
+    stage.innerHTML='<div class="rowlabel" style="top:'+(CY+4)+'px">'+T('<b>l</b>characters','<b>l</b>字符列表')+'</div>';
+    const ph=document.createElement('div');ph.className='rwphase';ph.style.left=LEFT+'px';
+    ph.innerHTML='<span>'+T('1 · trim spaces','1 · 去掉多余空格')+'</span><span>'+T('2 · reverse all','2 · 反转整体')+'</span><span>'+T('3 · reverse each word','3 · 逐个反转单词')+'</span>';
+    stage.appendChild(ph);chips=[...ph.children];
+    bandEls=[];
+    for(let k=0;k<11;k++){const b=document.createElement('div');b.className='rwband';b.style.opacity=0;stage.appendChild(b);bandEls.push(b)}
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs><marker id="rwhd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d9825a"/></marker></defs>';
+    arc=document.createElementNS(NS,'path');arc.setAttribute('class','rwarc');arc.setAttribute('marker-end','url(#rwhd)');arc.style.opacity=0;svg.appendChild(arc);
+    stage.appendChild(svg);
+    cellEls=[];idxEls=[];
+    for(let j=0;j<n;j++){
+      const x=document.createElement('div');x.className='aidx rwi';x.style.left=(LEFT+j*W+3)+'px';x.style.top=(CY+48)+'px';x.textContent=j;stage.appendChild(x);idxEls.push(x);
+    }
+    for(let id=0;id<n;id++){const c=document.createElement('div');c.className='acell rwc';stage.appendChild(c);cellEls.push(c)}
+    ptrTop=document.createElement('div');ptrTop.className='ptr down';ptrTop.innerHTML='<span></span>';stage.appendChild(ptrTop);
+    ptrBot=document.createElement('div');ptrBot.className='ptr up';ptrBot.innerHTML='<span></span>';stage.appendChild(ptrBot);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function placePtr(el,p,y){
+    if(!p){el.style.opacity=0;return}
+    el.style.opacity=1;el.firstChild.textContent=p.label;
+    el.style.transform='translate('+(cx(p.slot)-42)+'px,'+y+'px)';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    for(let id=0;id<n;id++){
+      const e=cellEls[id],pos=s.ord.indexOf(id),gone=pos<0,slot=gone?id:pos,c=s.txt[id];
+      e.style.transform='translate('+(LEFT+slot*W+3)+'px,'+(CY+(gone?30:0))+'px)';
+      e.style.opacity=gone?0:'';
+      e.style.zIndex=s.cls[id]==='act'?2:'';
+      e.textContent=c===' '?'␣':c;
+      e.className='acell rwc'+(s.cls[id]?' '+s.cls[id]:'')+(c===' '?' rwsp':'')+(s.ring===id?' ring':'');
+    }
+    idxEls.forEach((x,j)=>{x.style.opacity=j<s.ord.length?1:0});
+    bandEls.forEach((b,j)=>{
+      const d=s.bands[j];
+      if(!d){b.style.opacity=0;return}
+      b.style.opacity=1;b.className='rwband '+d.k;
+      b.style.width=((d.to-d.from+1)*W)+'px';
+      b.style.transform='translate('+(LEFT+d.from*W)+'px,'+(CY-6)+'px)';
+    });
+    if(s.arc){
+      const x1=cx(s.arc.from),x2=cx(s.arc.to),y=CY-3;
+      arc.setAttribute('d','M'+x1+' '+y+' C'+x1+' '+(y-26)+' '+x2+' '+(y-26)+' '+x2+' '+y);
+      arc.style.opacity=1;
+    }else arc.style.opacity=0;
+    placePtr(ptrTop,s.top,34);
+    placePtr(ptrBot,s.bot,CY+66);
+    chips.forEach((c,j)=>{c.className=j+1===s.phase?'on':(j+1<s.phase?'past':'')});
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    s.vars.forEach(([name,val],j)=>{
+      $q('k'+(j+1)).textContent=name;
+      const v=$q('v'+(j+1)),prev=v.textContent;v.textContent=val===null?'–':val;
+      if(prev!==v.textContent&&k>0){v.classList.add('pop');setTimeout(()=>v.classList.remove('pop'),500)}
+    });
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Spaces at both ends','两端有空格'),'  hello world  '],
+    [T('Classic','经典'),'the sky is blue'],
+    [T('Spaces in a row','连续空格'),'a good   example'],
+    [T('Single word','单个单词'),'hello']
+  ];
+  /* Spaces matter, so the box is not trimmed. Surrounding quotes are optional. */
+  function parse(t){
+    const m=t.match(/^"(.*)"$/)||t.match(/^'(.*)'$/);
+    if(m)t=m[1];
+    return t.length>=1&&t.length<=20&&/^[A-Za-z0-9 ]+$/.test(t)&&/[^ ]/.test(t)?t:null;
+  }
+  function runInputs(){
+    const s=parse($q('sin').value);
+    if(!s){$q('err').textContent=T('Enter 1 to 20 letters, digits, and spaces, with at least one word. Quotes around it are optional.','请输入 1 到 20 个字母、数字或空格，至少包含一个单词。两边的引号可加可不加。');return false}
+    $q('err').textContent='';setup(s);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('sin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('sin').value='"'+p[1]+'"';runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountReverseWords(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

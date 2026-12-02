@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse String II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='541';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const REV2_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> reverseStr(self, s: <span class="nb">str</span>, k: <span class="nb">int</span>) -> <span class="nb">str</span>:',
+'        <span class="kw">def</span> reverse_substring(text):  <span class="cm"># '+T('reverse a list with two pointers','用双指针反转一个列表')+'</span>',
+'            left, right = <span class="nb">0</span>, <span class="nb">len</span>(text) - <span class="nb">1</span>',
+'            <span class="kw">while</span> left < right:',
+'                text[left], text[right] = text[right], text[left]  <span class="cm"># '+T('swap both at once','同时交换两个值')+'</span>',
+'                left += <span class="nb">1</span>',
+'                right -= <span class="nb">1</span>',
+'            <span class="kw">return</span> text',
+'        res = <span class="nb">list</span>(s)  <span class="cm"># '+T('a str cannot be changed; a list of characters can','str 不能修改，字符列表可以')+'</span>',
+'        <span class="kw">for</span> cur <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">0</span>, <span class="nb">len</span>(s), <span class="nb">2</span> * k):  <span class="cm"># '+T('cur = 0, 2k, 4k, …','cur = 0, 2k, 4k, …')+'</span>',
+'            res[cur: cur + k] = reverse_substring(res[cur: cur + k])  <span class="cm"># '+T('a slice stops at the end','切片到末尾就停')+'</span>',
+'        <span class="kw">return</span> <span class="nb">\'\'</span>.join(res)  <span class="cm"># '+T('glue the characters back into a string','把字符拼回字符串')+'</span>'
+];
+
+const REV2_TEMPLATE=
+'<div class="eyebrow">'+T('String','字符串')+' · LeetCode 541</div>'+
+'<h1>'+T('Reverse string II','反转字符串 II')+'</h1>'+
+UI.statement(T('Given a string <code>s</code> and an integer <code>k</code>, reverse the first <code>k</code> characters of every block of <code>2k</code> characters, counting from the start of the string. If fewer than <code>k</code> characters are left, reverse all of them. If at least <code>k</code> but fewer than <code>2k</code> are left, reverse the first <code>k</code> and leave the rest as they are.','给定字符串 <code>s</code> 和整数 <code>k</code>，从字符串开头算起，每数到 <code>2k</code> 个字符，就反转这 <code>2k</code> 个字符中的前 <code>k</code> 个。如果剩下的字符少于 <code>k</code> 个，就全部反转；如果剩下的字符不少于 <code>k</code> 个但少于 <code>2k</code> 个，就反转前 <code>k</code> 个，其余保持不变。'),
+  {input:'s = "abcdefg", k = 2',output:'"bacdfeg"',explain:T('Blocks of 2k = 4: "abcd" becomes "bacd", then the last 3 characters "efg" become "feg".','每块 2k = 4 个：“abcd” 变成 “bacd”，最后剩下的 3 个字符 “efg” 变成 “feg”。')})+
+UI.approach_(T('<b>Jump 2k at a time.</b> Let <b>cur</b> jump straight to the start of each block with <b>range(0, len(s), 2 * k)</b>, where the third argument is the step: 0, 2k, 4k, … At each block, reverse the slice <b>res[cur : cur + k]</b> with a two-pointer helper. A slice that runs past the end of a list simply stops at the end, so the "fewer than k left: reverse them all" rule needs no extra code. O(n) time; O(n) extra space for the list, because a Python string cannot be changed in place.','<b>每次跳 2k。</b>用 <b>range(0, len(s), 2 * k)</b> 让 <b>cur</b> 直接跳到每块的开头，第三个参数是步长：0、2k、4k、…… 在每一块，用双指针辅助函数反转切片 <b>res[cur : cur + k]</b>。切片超出列表末尾时会自动停在末尾，所以“剩下不足 k 个就全部反转”这条规则不需要额外代码。时间 O(n)；由于 Python 字符串不能原地修改，需要 O(n) 额外空间存放列表。'))+
+'<div class="legend">'+T('<span><b>Orange band</b> = first k of the block, to reverse</span><span><b>Blue band</b> = second k, kept</span><span><b>Orange cells</b> = being swapped</span><span><b>Green</b> = reversed</span><span><b>Blue</b> = left as is</span>','<span><b>橙色框</b> = 本块前 k 个，要反转</span><span><b>蓝色框</b> = 后 k 个，保持不变</span><span><b>橙色格</b> = 正在交换</span><span><b>绿色</b> = 已反转</span><span><b>蓝色</b> = 保持原样</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>cur</small><strong id="vcur">–</strong></div><div><small>chunk</small><strong id="vchunk">–</strong></div><div><small>k</small><strong id="vk">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="sin">s</label><input id="sin" style="width:260px" value="abcdefg"></div>'+
+ '<div><label for="kin">k</label><input id="kin" style="width:90px" value="2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   arr[p] = id of the character at position p (ids index into s, so moves animate).
+   lo..hi = slice being reversed, hi..keepHi = part kept as is, left/right are
+   positions inside the slice (the helper's own indices). */
+function buildReverse2Steps(s,k){
+  const n=s.length,ch=id=>s[id],q=c=>'\''+c+'\'';
+  const out=[];
+  let st={arr:[...Array(n).keys()],cur:null,lo:null,hi:null,keepHi:null,left:null,right:null,swap:null,done:[],kept:[],line:1,tag:'',msg:''};
+  const push=p=>{st={...st,swap:null,...p};out.push(st)};
+  const text=(a,b)=>st.arr.slice(a,b).map(ch).join('');
+  const starts=[];for(let c=0;c<n;c+=2*k)starts.push(c);
+  push({line:1,tag:T('The problem','题目'),msg:T('<b>s</b> has '+n+' character'+(n>1?'s':'')+' and k = <b>'+k+'</b>. In every block of 2k = <b>'+(2*k)+'</b> characters, reverse the first '+k+' and keep the next '+k+'.','<b>s</b> 有 '+n+' 个字符，k = <b>'+k+'</b>。每 2k = <b>'+(2*k)+'</b> 个字符为一块，反转前 '+k+' 个，保留后 '+k+' 个。')});
+  push({line:9,tag:T('Setup','初始化'),msg:T('A Python <b>str</b> cannot be changed in place, so <b>list(s)</b> copies it into a list of single characters that we can swap: ['+[...s].map(q).join(', ')+'].','Python 的 <b>str</b> 不能原地修改，所以用 <b>list(s)</b> 把它拆成单个字符的列表，方便交换：['+[...s].map(q).join(', ')+']。')});
+  starts.forEach((cur,b)=>{
+    const end=Math.min(cur+k,n),kend=Math.min(cur+2*k,n),m=end-cur;
+    const intro=b===0?T('<b>range(0, len(s), 2 * k)</b> counts from 0 up to (not including) '+n+' in steps of '+(2*k)+', so cur takes the values '+starts.join(', ')+'. ','<b>range(0, len(s), 2 * k)</b> 从 0 数到 '+n+'（不含），步长为 '+(2*k)+'，所以 cur 依次取 '+starts.join('、')+'。'):'';
+    push({line:10,tag:T('Next block','下一块'),cur,lo:cur,hi:end,keepHi:kend,left:null,right:null,msg:intro+T('cur = <b>'+cur+'</b>: this block is positions '+cur+' to '+(kend-1)+'.','cur = <b>'+cur+'</b>：这一块是位置 '+cur+' 到 '+(kend-1)+'。')});
+    const sl=T('<b>res['+cur+' : '+(cur+k)+']</b> means the items from index '+cur+' up to, but not including, '+(cur+k)+'. ','<b>res['+cur+' : '+(cur+k)+']</b> 表示从下标 '+cur+' 到 '+(cur+k)+'（不含）的元素。');
+    const past=cur+k>n?T('cur + k = '+(cur+k)+' is past the end, but a slice just stops at the end of the list, so it holds only the <b>'+m+'</b> character'+(m>1?'s':'')+' left. That is how "fewer than k left: reverse them all" is handled for free. ','cur + k = '+(cur+k)+' 超出了末尾，但切片会自动停在列表末尾，所以只包含剩下的 <b>'+m+'</b> 个字符。“剩下不足 k 个就全部反转”就这样自然处理了。'):'';
+    if(m<2){
+      push({line:11,tag:T('Slice','切片'),msg:sl+past+T('The slice is just '+q(text(cur,end))+', and one character reversed is itself: nothing to swap.','切片只有 '+q(text(cur,end))+'，一个字符反转后还是它自己：不用交换。')});
+    }else{
+      push({line:11,tag:T('Slice','切片'),msg:sl+past+T('The slice is <b>'+q(text(cur,end))+'</b>. Pass it to <b>reverse_substring</b>.','切片是 <b>'+q(text(cur,end))+'</b>，把它交给 <b>reverse_substring</b>。')});
+      let l=0,r=m-1;
+      push({line:3,tag:T('Two pointers','双指针'),left:l,right:r,msg:T('Inside the helper, <b>text</b> is the slice, with its own indices 0 to '+(m-1)+'. left = <b>0</b> starts at its first character and right = <b>'+r+'</b> at its last.','在辅助函数里，<b>text</b> 就是这段切片，下标从 0 到 '+(m-1)+'。left = <b>0</b> 指向第一个字符，right = <b>'+r+'</b> 指向最后一个。')});
+      let first=true;
+      while(l<r){
+        const a=cur+l,c=cur+r,ca=ch(st.arr[a]),cc=ch(st.arr[c]);
+        const arr=st.arr.slice();[arr[a],arr[c]]=[arr[c],arr[a]];
+        push({line:5,tag:T('Swap','交换'),arr,swap:[a,c],msg:T('left = '+l+' < right = '+r+', so swap text['+l+'] = '+q(ca)+' and text['+r+'] = '+q(cc)+'.'+(first?' In Python, <b>a, b = b, a</b> swaps two values in one line: the right side is worked out first, then assigned.':''),'left = '+l+' < right = '+r+'，交换 text['+l+'] = '+q(ca)+' 和 text['+r+'] = '+q(cc)+'。'+(first?'在 Python 里，<b>a, b = b, a</b> 一行就能交换两个值：先算出右边，再一起赋给左边。':''))});
+        first=false;l++;r--;
+        push({line:6,tag:T('Move in','向中间移动'),left:l,right:r,msg:T('left moves right to <b>'+l+'</b> and right moves left to <b>'+r+'</b>, toward the middle.','left 右移到 <b>'+l+'</b>，right 左移到 <b>'+r+'</b>，向中间靠拢。')});
+      }
+      push({line:4,tag:T('Stop','停止'),msg:T('left = '+l+' '+(l===r?'=':'>')+' right = '+r+': the pointers '+(l===r?'meet on the middle character, which stays put':'have crossed')+'. The slice is reversed: <b>'+q(text(cur,end))+'</b>.','left = '+l+' '+(l===r?'=':'>')+' right = '+r+'：两个指针'+(l===r?'相遇在中间字符上，它不用动':'已经交错')+'。切片反转完成：<b>'+q(text(cur,end))+'</b>。')});
+    }
+    const keptTxt=text(end,kend);
+    push({line:11,tag:T('Write back','写回'),left:null,right:null,done:st.done.concat(st.arr.slice(cur,end)),kept:st.kept.concat(st.arr.slice(end,kend)),msg:T('Assigning to the slice <b>res['+cur+' : '+(cur+k)+']</b> puts '+q(text(cur,end))+' back into those positions. '+(keptTxt?'The next '+keptTxt.length+' character'+(keptTxt.length>1?'s':'')+', '+q(keptTxt)+', stay'+(keptTxt.length>1?'':'s')+' as '+(keptTxt.length>1?'they are':'it is')+'.':'There is nothing left to keep in this block.'),'给切片 <b>res['+cur+' : '+(cur+k)+']</b> 赋值，把 '+q(text(cur,end))+' 放回这些位置。'+(keptTxt?'后面的 '+keptTxt.length+' 个字符 '+q(keptTxt)+' 保持不变。':'这一块没有需要保留的部分。'))});
+  });
+  const res=text(0,n);
+  push({line:12,tag:T('Done','完成'),cur:null,lo:null,hi:null,keepHi:null,done:st.done,msg:T('<b>\'\'.join(res)</b> glues the characters back together with nothing between them. Return <b>"'+res+'"</b>.','<b>\'\'.join(res)</b> 把这些字符直接拼接起来（中间不加任何东西）。返回 <b>"'+res+'"</b>。')});
+  return out;
+}
+
+function mountReverse2(root){
+  const LEFT=90,W=56,CT=64,SH=CT+112;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=REV2_TEMPLATE;
+  $q('code').innerHTML=REV2_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,str='',n=0,K=1,cellEls=[],bandRev,bandKeep,labRev,labKeep,pL,pR,SW=0;
+  const cx=p=>LEFT+p*W+W/2;
+
+  function setup(s,k){
+    stop();
+    str=s;n=s.length;K=k;steps=buildReverse2Steps(s,k);cur=0;
+    SW=LEFT+Math.max(n,4)*W+10;
+    let h='<div class="rowlabel" style="top:'+(CT+6)+'px">'+T('<b>res</b>list(s)','<b>res</b>list(s)')+'</div>';
+    for(let p=0;p<n;p++)h+='<span class="aidx" style="left:'+(cx(p)-24)+'px;top:'+(CT+56)+'px">['+p+']</span>';
+    stage.innerHTML=h;
+    const mk=(cls,txt)=>{const d=document.createElement('div');d.className=cls;if(txt!==undefined)d.textContent=txt;stage.appendChild(d);return d};
+    bandRev=mk('r2band rev');bandKeep=mk('r2band keep');
+    labRev=mk('r2lab',T('reverse','反转'));labKeep=mk('r2lab',T('keep','保留'));
+    cellEls=[];
+    for(let id=0;id<n;id++){const d=mk('acell',s[id]);cellEls[id]=d}
+    pL=mk('ptr down');pL.innerHTML='<span></span>';
+    pR=mk('ptr up');pR.innerHTML='<span></span>';
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function band(el,lab,a,b){
+    if(a===null||b<=a){el.style.opacity=0;lab.style.opacity=0;return}
+    const x=LEFT+a*W+2,w=(b-a)*W-4;
+    el.style.opacity=1;el.style.left=x+'px';el.style.width=w+'px';el.style.top='4px';el.style.height=(CT+70)+'px';
+    lab.style.opacity=1;lab.style.left=x+'px';lab.style.width=w+'px';lab.style.top='9px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    s.arr.forEach((id,p)=>{
+      const d=cellEls[id];
+      d.style.transform='translate('+(cx(p)-24)+'px,'+CT+'px)';
+      let c='acell';
+      if(s.swap&&(p===s.swap[0]||p===s.swap[1]))c+=' act';
+      else if(s.done.includes(id))c+=' ok';
+      else if(s.kept.includes(id))c+=' alt';
+      else if(s.lo!==null&&p>=s.lo&&p<s.hi)c+=' win';
+      if(s.left!==null&&(p===s.lo+s.left||p===s.lo+s.right))c+=' ring';
+      d.className=c;
+    });
+    band(bandRev,labRev,s.lo,s.hi);
+    band(bandKeep,labKeep,s.hi,s.keepHi);
+    if(s.left===null){pL.style.opacity=0;pR.style.opacity=0}else{
+      pL.style.opacity=1;pL.firstChild.textContent='left = '+s.left;
+      pL.style.transform='translate('+(cx(s.lo+s.left)-42)+'px,'+(CT-34)+'px)';
+      pR.style.opacity=1;pR.firstChild.textContent='right = '+s.right;
+      pR.style.transform='translate('+(cx(s.lo+s.right)-42)+'px,'+(CT+76)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vcur').textContent=s.cur===null?'–':s.cur;
+    const chunk=s.lo===null?'':s.arr.slice(s.lo,s.hi).map(id=>str[id]).join('');
+    const vc=$q('vchunk');vc.textContent=chunk?'\''+chunk+'\'':'–';
+    vc.style.fontSize=chunk.length>4?(chunk.length>6?'20px':'26px'):'';
+    $q('vk').textContent=K;
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'abcdefg',2],
+    [T('Exact blocks','整块'),'abcd',2],
+    [T('Long string','长字符串'),'abcdefghijklmnop',3],
+    [T('k bigger than s','k 比 s 长'),'abc',4],
+    [T('k = 1','k = 1'),'hello',1]
+  ];
+  function parseS(t){t=t.trim().replace(/^["']|["']$/g,'');return /^[a-z]{1,16}$/.test(t)?t:null}
+  function parseK(t){t=t.trim();return /^\d+$/.test(t)&&+t>=1&&+t<=8?+t:null}
+  function runInputs(){
+    const s=parseS($q('sin').value),k=parseK($q('kin').value);
+    if(!s){$q('err').textContent=T('Enter 1 to 16 lowercase letters (a–z) for s.','s 请输入 1 到 16 个小写字母（a–z）。');return false}
+    if(!k){$q('err').textContent=T('Enter a whole number k from 1 to 8.','k 请输入 1 到 8 之间的整数。');return false}
+    $q('err').textContent='';setup(s,k);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['sin','kin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,i)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(i===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('sin').value=p[1];$q('kin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountReverse2(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

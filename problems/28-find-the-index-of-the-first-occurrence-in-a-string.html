@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Index of the First Occurrence · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='28';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const KMP_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> getNext(self, next, s):  <span class="cm"># '+T('next[k] = longest proper prefix of s[0..k] that is also its suffix','next[k] = s[0..k] 中既是真前缀又是后缀的最长长度')+'</span>',
+'        j = <span class="nb">0</span>  <span class="cm"># '+T('length of the current prefix','当前前缀的长度')+'</span>',
+'        next[<span class="nb">0</span>] = <span class="nb">0</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(s)):  <span class="cm"># '+T('range(1, m) gives i = 1, 2, …, m − 1','range(1, m) 依次给出 i = 1, 2, …, m − 1')+'</span>',
+'            <span class="kw">while</span> j > <span class="nb">0</span> <span class="kw">and</span> s[i] != s[j]:',
+'                j = next[j - <span class="nb">1</span>]  <span class="cm"># '+T('fall back to a shorter prefix','退回到更短的前缀')+'</span>',
+'            <span class="kw">if</span> s[i] == s[j]:',
+'                j += <span class="nb">1</span>',
+'            next[i] = j',
+'',
+'    <span class="kw">def</span> strStr(self, haystack, needle):',
+'        <span class="kw">if not</span> needle:  <span class="cm"># '+T('not "" is True: an empty needle matches at 0','not "" 为 True：空串在位置 0 匹配')+'</span>',
+'            <span class="kw">return</span> <span class="nb">0</span>',
+'        next = [<span class="nb">0</span>] * <span class="nb">len</span>(needle)  <span class="cm"># '+T('[0] * m is a list of m zeros','[0] * m 是由 m 个 0 组成的列表')+'</span>',
+'        self.getNext(next, needle)',
+'        j = <span class="nb">0</span>  <span class="cm"># '+T('how many needle characters match','已匹配的 needle 字符数')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(haystack)):',
+'            <span class="kw">while</span> j > <span class="nb">0</span> <span class="kw">and</span> haystack[i] != needle[j]:',
+'                j = next[j - <span class="nb">1</span>]  <span class="cm"># '+T('slide the needle, keep i','滑动 needle，i 不动')+'</span>',
+'            <span class="kw">if</span> haystack[i] == needle[j]:',
+'                j += <span class="nb">1</span>',
+'            <span class="kw">if</span> j == <span class="nb">len</span>(needle):',
+'                <span class="kw">return</span> i - <span class="nb">len</span>(needle) + <span class="nb">1</span>',
+'        <span class="kw">return</span> -<span class="nb">1</span>'
+];
+
+const KMP_TEMPLATE=
+'<div class="eyebrow">'+T('String','字符串')+' · LeetCode 28</div>'+
+'<h1>'+T('Find the first occurrence','找出字符串中第一个匹配项的下标')+'</h1>'+
+UI.statement(T('Given two strings <code>haystack</code> and <code>needle</code>, return the index of the first occurrence of <code>needle</code> in <code>haystack</code>, or <code>-1</code> if <code>needle</code> does not appear in it.','给你两个字符串 <code>haystack</code> 和 <code>needle</code>，返回 <code>needle</code> 在 <code>haystack</code> 中第一次出现的下标；如果 <code>needle</code> 不是 <code>haystack</code> 的一部分，返回 <code>-1</code>。'),
+  {input:'haystack = "sadbutsad", needle = "sad"',output:'0',explain:T('"sad" appears at index 0 and at index 6. The first occurrence is at 0.','"sad" 出现在下标 0 和 6，第一次出现在 0。')})+
+UI.approach_(T('<b>KMP.</b> After matching j characters and then hitting a mismatch, brute force shifts the needle by one and compares everything again. KMP first builds <b>next</b>: for each position, the length of the longest proper prefix of the needle that is also a suffix there ("proper" means shorter than the whole piece). On a mismatch, that prefix is already known to match the haystack, so the needle <b>slides right</b> until the prefix lines up (j = next[j − 1]) and the comparison continues at the same i. i never moves backwards, and j can only fall back as often as it grew, so building next takes O(m) and matching takes O(n): O(n + m) in total.','<b>KMP。</b>匹配了 j 个字符后遇到不匹配，暴力解法会把 needle 右移一位、全部重新比较。KMP 先构建 <b>next</b> 数组：每个位置上，needle 既是真前缀又是后缀的最长长度（"真"表示比整段短）。不匹配时，这个前缀已经确定和 haystack 对得上，所以 needle <b>向右滑动</b>，让这个前缀对齐（j = next[j − 1]），并在同一个 i 处继续比较。i 从不后退，j 回退的次数不超过它增长的次数，所以构建 next 是 O(m)，匹配是 O(n)，总共 O(n + m)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = being compared</span><span><b>Green</b> = matched</span><span><b>Red</b> = mismatch</span><span><b>Purple ring</b> = next value used to slide</span><span><b>Dashed</b> = next not computed yet</span>','<span><b>橙色</b> = 正在比较</span><span><b>绿色</b> = 已匹配</span><span><b>红色</b> = 不匹配</span><span><b>紫色圈</b> = 滑动时用到的 next 值</span><span><b>虚线</b> = next 尚未计算</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>j</small><strong id="vj">–</strong></div><div><small>next[j−1]</small><strong id="vn">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="hin">haystack</label><input id="hin" style="width:260px" value="aabaabaaf"></div>'+
+ '<div><label for="nin">needle</label><input id="nin" value="aabaaf"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   phase 1 compares the needle with a shifted copy of itself to build next;
+   phase 2 compares the haystack with the needle. In both, the lower row sits at
+   offset `off`, so lower[k] lines up with upper[off + k]. */
+function buildKmpSteps(h,nd){
+  const n=h.length,m=nd.length;
+  const q=s=>'"'+s+'"';
+  const out=[];
+  let st={phase:0,i:null,j:null,off:0,nx:Array(m).fill(null),cmp:null,used:null,set:null,found:null,done:false,line:11,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:11,tag:T('The problem','题目'),msg:T('Find the first index where <b>'+q(nd)+'</b> appears in <b>'+q(h)+'</b>. Brute force restarts the needle after every mismatch. KMP remembers what already matched, so it never re-reads the haystack.','找出 <b>'+q(nd)+'</b> 在 <b>'+q(h)+'</b> 中第一次出现的下标。暴力解法每次不匹配都让 needle 从头再来；KMP 记住已经匹配的部分，所以从不重读 haystack。')});
+  push({line:12,tag:T('Check','检查'),msg:T('needle is not empty (<b>not needle</b> is False), so keep going.','needle 不为空（<b>not needle</b> 为 False），继续。')});
+  push({line:14,phase:1,tag:T('Phase 1','阶段 1'),msg:T('Phase 1 builds <b>next</b>. <b>[0] * '+m+'</b> makes a list of '+m+' zeros; the dashed cells are entries not computed yet. next[k] will be the length of the longest proper prefix of needle[0..k] that is also its suffix.','阶段 1 构建 <b>next</b>。<b>[0] * '+m+'</b> 生成 '+m+' 个 0 组成的列表；虚线格表示尚未计算的值。next[k] 是 needle[0..k] 中既是真前缀又是后缀的最长长度。')});
+  push({line:15,tag:T('Phase 1','阶段 1'),msg:T('Call getNext. It slides a copy of the needle (the lower row) along the needle itself.','调用 getNext。它让 needle 的副本（下面一行）沿着 needle 本身滑动。')});
+  let j=0;
+  push({line:2,j:0,tag:T('Phase 1','阶段 1'),msg:T('j = 0: no prefix matched yet.','j = 0：还没有匹配任何前缀。')});
+  let nx=st.nx.slice();nx[0]=0;
+  push({line:3,nx,set:0,tag:T('Phase 1','阶段 1'),msg:T('next[0] = 0. A single character has no proper prefix.','next[0] = 0。单个字符没有真前缀。')});
+  for(let i=1;i<m;i++){
+    push({line:4,i,off:i-j,cmp:null,used:null,set:null,tag:T('Build next','构建 next'),msg:T('i = '+i+'. Compare s['+i+'] = \''+nd[i]+'\' with s['+j+'] = \''+nd[j]+'\', the character right after the current prefix of length '+j+'.','i = '+i+'。比较 s['+i+'] = \''+nd[i]+'\' 和 s['+j+'] = \''+nd[j]+'\'，即长度为 '+j+' 的当前前缀后面的字符。')});
+    while(j>0&&nd[i]!==nd[j]){
+      push({line:5,cmp:'ne',tag:T('Mismatch','不匹配'),msg:T('\''+nd[i]+'\' ≠ \''+nd[j]+'\' and j = '+j+' > 0: the prefix of length '+j+' cannot grow here.','\''+nd[i]+'\' ≠ \''+nd[j]+'\' 且 j = '+j+' > 0：长度为 '+j+' 的前缀在这里无法延长。')});
+      const nj=st.nx[j-1];
+      push({line:6,j:nj,off:i-nj,cmp:null,used:j-1,tag:T('Fall back','回退'),msg:T('j = next['+(j-1)+'] = <b>'+nj+'</b>. The copy slides right by '+(j-nj)+'. Its first '+nj+' character'+(nj===1?'':'s')+' still match, so they are not compared again.','j = next['+(j-1)+'] = <b>'+nj+'</b>。副本向右滑动 '+(j-nj)+' 格，它的前 '+nj+' 个字符仍然匹配，不用再比较。')});
+      j=nj;
+    }
+    if(nd[i]===nd[j]){
+      push({line:7,cmp:'eq',tag:T('Match','匹配'),msg:T('\''+nd[i]+'\' = \''+nd[j]+'\': the prefix grows by one.','\''+nd[i]+'\' = \''+nd[j]+'\'：前缀增长一位。')});
+      j++;
+      push({line:8,j,cmp:null,used:null,tag:T('Match','匹配'),msg:T('j += 1 → <b>'+j+'</b>.','j += 1 → <b>'+j+'</b>。')});
+    }else{
+      push({line:7,cmp:'ne',tag:T('Mismatch','不匹配'),msg:T('\''+nd[i]+'\' ≠ \''+nd[j]+'\' and j = 0: no prefix ends at i.','\''+nd[i]+'\' ≠ \''+nd[j]+'\' 且 j = 0：没有前缀在 i 处结束。')});
+    }
+    nx=st.nx.slice();nx[i]=j;
+    const piece=nd.slice(0,i+1);
+    push({line:9,nx,set:i,cmp:null,used:null,tag:T('Record','记录'),msg:j?T('next['+i+'] = <b>'+j+'</b>: <b>'+q(nd.slice(0,j))+'</b> is both a prefix and a suffix of '+q(piece)+' (green, top and bottom).','next['+i+'] = <b>'+j+'</b>：<b>'+q(nd.slice(0,j))+'</b> 既是 '+q(piece)+' 的前缀也是它的后缀（上下两行的绿色部分）。'):T('next['+i+'] = <b>0</b>: no proper prefix of '+q(piece)+' is also its suffix.','next['+i+'] = <b>0</b>：'+q(piece)+' 没有既是真前缀又是后缀的部分。')});
+  }
+  push({line:15,i:null,cmp:null,used:null,set:null,tag:T('Phase 1 done','阶段 1 完成'),msg:T('next = <b>['+st.nx.join(', ')+']</b>.','next = <b>['+st.nx.join(', ')+']</b>。')});
+  j=0;
+  push({line:16,phase:2,i:null,j:0,off:0,tag:T('Phase 2','阶段 2'),msg:T('Phase 2 matches against the haystack. j = 0 matched characters; the needle starts under haystack[0].','阶段 2 在 haystack 上匹配。已匹配 j = 0 个字符，needle 从 haystack[0] 下方开始。')});
+  for(let i=0;i<n;i++){
+    push({line:17,i,off:i-j,cmp:null,used:null,tag:T('Match','匹配'),msg:T('i = '+i+'. Compare haystack['+i+'] = \''+h[i]+'\' with needle['+j+'] = \''+nd[j]+'\'.','i = '+i+'。比较 haystack['+i+'] = \''+h[i]+'\' 和 needle['+j+'] = \''+nd[j]+'\'。')});
+    while(j>0&&h[i]!==nd[j]){
+      push({line:18,cmp:'ne',tag:T('Mismatch','不匹配'),msg:T('\''+h[i]+'\' ≠ \''+nd[j]+'\' after '+j+' matched character'+(j===1?'':'s')+'.','匹配了 '+j+' 个字符后，\''+h[i]+'\' ≠ \''+nd[j]+'\'。')});
+      const nj=st.nx[j-1];
+      push({line:19,j:nj,off:i-nj,cmp:null,used:j-1,tag:T('Slide','滑动'),msg:T('j = next['+(j-1)+'] = <b>'+nj+'</b>. The needle slides right by '+(j-nj)+' and i stays at '+i+': haystack['+(i-nj)+'..'+i+') already equals needle[0..'+nj+'), so it is not read again.','j = next['+(j-1)+'] = <b>'+nj+'</b>。needle 向右滑动 '+(j-nj)+' 格，i 仍是 '+i+'：haystack['+(i-nj)+'..'+i+') 已经等于 needle[0..'+nj+')，不用再读。')});
+      j=nj;
+    }
+    if(h[i]===nd[j]){
+      push({line:20,cmp:'eq',tag:T('Match','匹配'),msg:T('\''+h[i]+'\' = \''+nd[j]+'\'.','\''+h[i]+'\' = \''+nd[j]+'\'。')});
+      j++;
+      push({line:21,j,cmp:null,used:null,tag:T('Match','匹配'),msg:T('j += 1 → <b>'+j+'</b> of '+m+' matched.','j += 1 → 已匹配 <b>'+j+'</b> / '+m+'。')});
+    }else{
+      push({line:20,cmp:'ne',tag:T('Mismatch','不匹配'),msg:T('\''+h[i]+'\' ≠ \''+nd[0]+'\' and j = 0: the needle cannot start here. Move on to the next i.','\''+h[i]+'\' ≠ \''+nd[0]+'\' 且 j = 0：needle 不能从这里开始，继续下一个 i。')});
+    }
+    if(j===m){
+      const f=i-m+1;
+      push({line:23,found:f,done:true,cmp:null,used:null,tag:T('Done','完成'),msg:T('j == len(needle): all '+m+' characters matched. Return i − '+m+' + 1 = <b>'+f+'</b>.','j == len(needle)：'+m+' 个字符全部匹配。返回 i − '+m+' + 1 = <b>'+f+'</b>。')});
+      return out;
+    }
+  }
+  push({line:24,i:null,cmp:null,used:null,found:-1,done:true,tag:T('Done','完成'),msg:T('The scan reached the end of the haystack without matching all '+m+' characters. Return <b>−1</b>.','扫描到 haystack 末尾也没有匹配全部 '+m+' 个字符。返回 <b>−1</b>。')});
+  return out;
+}
+
+function mountKmp(root){
+  const LEFT=90,W=52,PI=26,AY=60,NTY=134,BY=196,NBY=268,PJ2=310,SH=PJ2+36;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=KMP_TEMPLATE;
+  $q('code').innerHTML=KMP_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,h='',nd='',SW=0,A=[],AI=[],NT=[],B=[],BI=[],NB=[],pI,pJ,ban,lab={};
+  const x=k=>LEFT+k*W;
+  const mk=(cls,parent)=>{const d=document.createElement('div');d.className=cls;(parent||stage).appendChild(d);return d};
+
+  function setup(hs,ns){
+    stop();
+    h=hs;nd=ns;steps=buildKmpSteps(h,nd);cur=0;
+    const m=nd.length;
+    let slots=Math.max(h.length,m);
+    steps.forEach(s=>{if(s.i!==null)slots=Math.max(slots,s.off+m)});
+    SW=x(slots)+16;
+    stage.innerHTML='';
+    ban=mk('kmpban');ban.style.left=LEFT+'px';
+    lab.a=mk('rowlabel kmplab');lab.a.style.top=(AY+6)+'px';
+    lab.nt=mk('rowlabel kmplab');lab.nt.style.top=(NTY+8)+'px';lab.nt.innerHTML='<b>next</b>';
+    lab.b=mk('rowlabel kmplab');lab.b.style.top=(BY+6)+'px';
+    lab.nb=mk('rowlabel kmplab');lab.nb.style.top=(NBY+8)+'px';lab.nb.innerHTML='<b>next</b>';
+    const top=Math.max(h.length,m);
+    A=[];AI=[];NT=[];B=[];BI=[];NB=[];
+    for(let c=0;c<top;c++){
+      A[c]=mk('acell');A[c].style.transform='translate('+x(c)+'px,'+AY+'px)';
+      AI[c]=mk('aidx');AI[c].style.left=x(c)+'px';AI[c].style.top=(AY+54)+'px';AI[c].textContent=c;
+    }
+    for(let c=0;c<m;c++){
+      NT[c]=mk('acell kmpsm');NT[c].style.transform='translate('+x(c)+'px,'+NTY+'px)';
+      B[c]=mk('acell');B[c].textContent=nd[c];
+      BI[c]=mk('aidx');BI[c].textContent=c;BI[c].style.transition='transform .45s cubic-bezier(.5,0,.2,1),opacity .3s';BI[c].style.left='0px';
+      NB[c]=mk('acell kmpsm');
+    }
+    pI=mk('ptr down');pI.innerHTML='<span></span>';
+    pJ=mk('ptr up');pJ.innerHTML='<span></span>';
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const m=nd.length,v1=s.phase===1,top=v1?nd:h;
+    const cmpCls=s.cmp==='eq'?'ok ring':s.cmp==='ne'?'kmpbad ring':'act';
+    const bVisible=s.phase===0||s.phase===2||s.i!==null;
+    ban.textContent=s.phase===1?T('Phase 1 · build next','阶段 1 · 构建 next'):s.phase===2?T('Phase 2 · match the haystack','阶段 2 · 在 haystack 上匹配'):'';
+    lab.a.innerHTML=v1?'<b>needle</b>s':'<b>haystack</b>';
+    lab.b.innerHTML=v1?T('<b>copy</b>shifted','<b>副本</b>已平移'):'<b>needle</b>';
+    lab.nt.style.opacity=v1?1:0;lab.nb.style.opacity=s.phase===2?1:0;lab.b.style.opacity=bVisible?1:0;
+    A.forEach((e,c)=>{
+      const on=c<top.length;
+      e.style.opacity=on?'':0;AI[c].style.opacity=on?1:0;
+      if(!on)return;
+      e.textContent=top[c];
+      let cls='acell';
+      const inFound=s.found!==null&&s.found>=0&&c>=s.found&&c<s.found+m;
+      if(inFound)cls+=' ok';
+      else if(s.i!==null&&c===s.i&&s.cmp!==null)cls+=' '+cmpCls;
+      else if(s.i!==null&&c>=s.off&&c<s.off+s.j)cls+=' ok';
+      else if(s.i!==null&&c===s.i)cls+=' act';
+      e.className=cls;
+    });
+    NT.forEach((e,c)=>{
+      const v=s.nx[c];
+      e.style.opacity=v1?'':0;
+      e.textContent=v===null?'':v;
+      e.className='acell kmpsm'+(v===null?' empty':c===s.set?' ok ring':(v1&&c===s.used)?' win ring':'');
+    });
+    B.forEach((e,c)=>{
+      const sx=x(s.off+c);
+      e.style.transform='translate('+sx+'px,'+BY+'px)';
+      BI[c].style.transform='translate('+sx+'px,'+(BY+54)+'px)';
+      e.style.opacity=bVisible?'':0;BI[c].style.opacity=bVisible?1:0;
+      let cls='acell';
+      if(s.found!==null&&s.found>=0)cls+=' ok';
+      else if(s.i!==null&&c===s.j&&s.cmp!==null)cls+=' '+cmpCls;
+      else if(c<s.j&&s.i!==null)cls+=' ok';
+      else if(s.i!==null&&c===s.j)cls+=' act';
+      else if(s.i!==null&&s.off+c>=top.length)cls+=' dim';
+      e.className=cls;
+      const ne=NB[c],v=s.nx[c];
+      ne.style.transform='translate('+sx+'px,'+NBY+'px)';
+      ne.style.opacity=s.phase===2?'':0;
+      ne.textContent=v===null?'':v;
+      ne.className='acell kmpsm'+(s.phase===2&&c===s.used?' win ring':'');
+    });
+    if(s.i===null){pI.style.opacity=0}else{
+      pI.style.opacity=1;pI.firstChild.textContent='i = '+s.i;
+      pI.style.transform='translate('+(x(s.i)+24-42)+'px,'+PI+'px)';
+    }
+    if(s.j===null||!bVisible||s.found!==null){pJ.style.opacity=0}else{
+      pJ.style.opacity=1;pJ.firstChild.textContent='j = '+s.j;
+      pJ.style.transform='translate('+(x(s.off+Math.min(s.j,m-1))+24-42)+'px,'+(v1?NBY:PJ2)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vj').textContent=s.j===null?'–':s.j;
+    const vn=$q('vn');const prev=vn.textContent;vn.textContent=s.used===null?'–':s.nx[s.used];
+    if(prev!==vn.textContent&&s.used!==null){vn.classList.add('pop');setTimeout(()=>vn.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Slide','滑动'),'aabaabaaf','aabaaf'],
+    [T('Found at 0','在 0 处找到'),'sadbutsad','sad'],
+    [T('Not found','找不到'),'leetcode','leeto'],
+    [T('Overlapping','重叠前缀'),'abababc','ababc']
+  ];
+  const clean=t=>t.trim().replace(/^["']|["']$/g,'');
+  function runInputs(){
+    const hs=clean($q('hin').value),ns=clean($q('nin').value);
+    if(!/^[a-z]{1,16}$/.test(hs)||!/^[a-z]{1,8}$/.test(ns)){$q('err').textContent=T('Use lowercase letters only: haystack 1 to 16 letters, needle 1 to 8.','只能使用小写字母：haystack 1 到 16 个，needle 1 到 8 个。');return false}
+    $q('err').textContent='';setup(hs,ns);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('hin').addEventListener('input',()=>$q('err').textContent='');
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('hin').value=p[1];$q('nin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountKmp(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

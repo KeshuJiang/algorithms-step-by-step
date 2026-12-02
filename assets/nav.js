@@ -187,6 +187,11 @@ const FILES={
   '202':'problems/202-happy-number.html',
   '1':'problems/1-two-sum.html',
   '454':'problems/454-4sum-ii.html',
+  '344':'problems/344-reverse-string.html',
+  '541':'problems/541-reverse-string-ii.html',
+  '151':'problems/151-reverse-words-in-a-string.html',
+  '28':'problems/28-find-the-index-of-the-first-occurrence-in-a-string.html',
+  '459':'problems/459-repeated-substring-pattern.html',
   '455':'problems/455-assign-cookies.html',
   '376':'problems/376-wiggle-subsequence.html',
   '56':'problems/56-merge-intervals.html',
@@ -204,32 +209,81 @@ const activeId=window.PROBLEM_ID||null;
 const found=activeId?findItem(activeId):null;
 if(found)openCats.add(found.cat.id);
 
+/* Sidebar search: matches the problem number, the English and Chinese titles, and the category name. */
+let query='';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=t=>String(t).toLowerCase().replace(/\s+/g,' ').trim();
+const hay=(c,i)=>norm([i.tag,i.title,ZH[i.id]||'',c.name,ZH[c.id]||''].join(' | '));
+function mark(text,q){
+  if(!q)return esc(text);
+  const k=String(text).toLowerCase().indexOf(q);
+  if(k<0)return esc(text);
+  return esc(text.slice(0,k))+'<mark>'+esc(text.slice(k,k+q.length))+'</mark>'+esc(text.slice(k+q.length));
+}
+
 function buildNav(){
   const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>';
+  const icon='<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg>';
   nav.innerHTML='<a class="brand" href="'+ROOT+'index.html"><b>'+T('Algorithms','算法')+'</b><span>'+T('step by step','逐步图解')+'</span></a>'+
+   '<div class="nsearch" role="search">'+icon+
+    '<input id="navq" type="text" autocomplete="off" spellcheck="false" placeholder="'+T('Search problems','搜索题目')+'" aria-label="'+T('Search problems by number or name','按题号或名称搜索题目')+'">'+
+    '<kbd aria-hidden="true">/</kbd><button type="button" class="clr" aria-label="'+T('Clear search','清除搜索')+'">×</button></div>'+
    CATEGORIES.map(c=>{
      const live=c.items.filter(i=>FILES[i.id]).length;
      return '<div class="cat'+(live?' has-live':'')+'" data-cat="'+c.id+'">'+
-      '<button type="button" aria-expanded="false">'+chev+'<span class="cname">'+catName(c)+'</span><span class="cnt">'+(live?live+'/':'')+c.items.length+'</span></button>'+
+      '<button type="button" aria-expanded="false">'+chev+'<span class="cname">'+esc(catName(c))+'</span><span class="cnt">'+(live?live+'/':'')+c.items.length+'</span></button>'+
       '<div class="list">'+c.items.map(i=>{
-        const inner='<span class="n">'+(i.tag||'·')+'</span><span class="t">'+title(i)+'</span>';
+        const inner='<span class="n">'+(i.tag||'·')+'</span><span class="t">'+esc(title(i))+'</span>';
         return FILES[i.id]
           ? '<a class="it live" data-id="'+i.id+'" href="'+ROOT+FILES[i.id]+'">'+inner+'</a>'
           : '<span class="it soon" data-id="'+i.id+'" title="'+T('No animation yet','暂无动画')+'">'+inner+'</span>';
       }).join('')+'</div></div>';
-   }).join('');
+   }).join('')+
+   '<div class="nores" hidden>'+T('No problems match.','没有匹配的题目。')+'</div>';
   nav.querySelectorAll('.cat>button').forEach(b=>b.addEventListener('click',()=>{
+    if(query)return;
     const id=b.parentElement.dataset.cat;
     if(openCats.has(id))openCats.delete(id);else openCats.add(id);
     sync();
   }));
+  const box=nav.querySelector('.nsearch'),inp=box.querySelector('input');
+  inp.addEventListener('input',()=>{query=norm(inp.value);sync()});
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){inp.value='';query='';sync();inp.blur()}
+    else if(e.key==='Enter'){const a=nav.querySelector('.it.live:not(.hide)');if(a)location.href=a.href}
+  });
+  box.querySelector('.clr').addEventListener('click',()=>{inp.value='';query='';sync();inp.focus()});
+  document.addEventListener('keydown',e=>{
+    const tg=e.target.tagName;
+    if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&tg!=='INPUT'&&tg!=='TEXTAREA'&&tg!=='SELECT'){
+      /* On narrow screens the sidebar is a drawer; only jump to the box when it is open. */
+      if(window.matchMedia('(max-width:860px)').matches&&!nav.classList.contains('open'))return;
+      e.preventDefault();inp.focus();inp.select();
+    }
+  });
 }
 function sync(){
+  const q=query;
+  nav.querySelector('.nsearch').classList.toggle('has',!!q);
+  let total=0;
   nav.querySelectorAll('.cat').forEach(el=>{
-    const open=openCats.has(el.dataset.cat);
+    const c=CATEGORIES.find(x=>x.id===el.dataset.cat);
+    let hits=0;
+    el.querySelectorAll('.it').forEach(itEl=>{
+      const i=c.items.find(x=>x.id===itEl.dataset.id);
+      const ok=!q||hay(c,i).includes(q);
+      if(ok)hits++;
+      itEl.classList.toggle('hide',!ok);
+      itEl.querySelector('.t').innerHTML=mark(title(i),q);
+      itEl.querySelector('.n').innerHTML=i.tag?mark(i.tag,q):'·';
+    });
+    total+=hits;
+    const open=q?hits>0:openCats.has(el.dataset.cat);
+    el.classList.toggle('hide',!!q&&hits===0);
     el.classList.toggle('open',open);
     el.querySelector('button').setAttribute('aria-expanded',open);
   });
+  nav.querySelector('.nores').hidden=!q||total>0;
   nav.querySelectorAll('.it').forEach(el=>el.classList.toggle('active',el.dataset.id===activeId));
 }
 function openDrawer(){nav.classList.add('open');document.getElementById('scrim').classList.add('show')}

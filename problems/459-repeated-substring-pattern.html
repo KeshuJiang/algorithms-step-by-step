@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeated Substring Pattern · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='459';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const REPEAT_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> repeatedSubstringPattern(self, s: <span class="nb">str</span>) -> <span class="nb">bool</span>:',
+'        <span class="kw">if</span> <span class="nb">len</span>(s) == <span class="nb">0</span>:',
+'            <span class="kw">return</span> <span class="kw">False</span>',
+'        nxt = [<span class="nb">0</span>] * <span class="nb">len</span>(s)  <span class="cm"># '+T('a list of len(s) zeros','长度为 len(s) 的全 0 列表')+'</span>',
+'        self.getNext(nxt, s)  <span class="cm"># '+T('nxt[i] = longest prefix that is also a suffix of s[0..i]','nxt[i] = s[0..i] 中既是前缀又是后缀的最长长度')+'</span>',
+'        <span class="kw">if</span> nxt[-<span class="nb">1</span>] != <span class="nb">0</span> <span class="kw">and</span> <span class="nb">len</span>(s) % (<span class="nb">len</span>(s) - nxt[-<span class="nb">1</span>]) == <span class="nb">0</span>:',
+'            <span class="kw">return</span> <span class="kw">True</span>  <span class="cm"># '+T('nxt[-1] is the last entry; % is the remainder','nxt[-1] 是最后一项；% 是取余数')+'</span>',
+'        <span class="kw">return</span> <span class="kw">False</span>',
+'',
+'    <span class="kw">def</span> getNext(self, nxt, s):',
+'        nxt[<span class="nb">0</span>] = <span class="nb">0</span>',
+'        j = <span class="nb">0</span>  <span class="cm"># '+T('length of the prefix matched so far','目前已匹配的前缀长度')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(s)):  <span class="cm"># '+T('i = 1 … len(s) − 1','i = 1 … len(s) − 1')+'</span>',
+'            <span class="kw">while</span> j > <span class="nb">0</span> <span class="kw">and</span> s[i] != s[j]:',
+'                j = nxt[j - <span class="nb">1</span>]  <span class="cm"># '+T('fall back to a shorter prefix','退回到更短的前缀')+'</span>',
+'            <span class="kw">if</span> s[i] == s[j]:',
+'                j += <span class="nb">1</span>',
+'            nxt[i] = j',
+'        <span class="kw">return</span> nxt'
+];
+
+const REPEAT_TEMPLATE=
+'<div class="eyebrow">'+T('String','字符串')+' · LeetCode 459</div>'+
+'<h1>'+T('Repeated substring pattern','重复的子字符串')+'</h1>'+
+UI.statement(T('Given a string <code>s</code>, check whether it can be built by taking a substring of it and appending several copies of that substring together.','给定一个字符串 <code>s</code>，判断它能否由它的某个子串重复多次拼接而成。'),
+  {input:'s = "abab"',output:'true',explain:T('It is "ab" twice.','它是 "ab" 重复两次。')})+
+UI.approach_(T('<b>KMP prefix table.</b> For every position i, <b>nxt[i]</b> is the length of the longest <i>proper</i> prefix of s[0..i] that is also a suffix of it (proper means not the whole string). If s is made of copies of a unit, the longest prefix of s that is also a suffix is s minus one copy, so <b>n − nxt[n−1]</b> is the length of the unit. The prefix and the suffix overlap shifted by that length, so s repeats every n − nxt[n−1] letters; it is a whole number of copies exactly when that length divides n. Building nxt is O(n) time and O(n) space. (A one-line alternative: s is repeated exactly when s appears inside (s + s)[1:-1], s doubled with its first and last letters removed.)','<b>KMP 前缀表。</b>对每个位置 i，<b>nxt[i]</b> 是 s[0..i] 中既是前缀又是后缀的最长<i>真</i>前缀的长度（真前缀指不等于整个字符串）。如果 s 由某个单元重复构成，那么 s 的最长相等前后缀就是 s 去掉一个单元，所以 <b>n − nxt[n−1]</b> 就是单元的长度。前缀和后缀错开这个长度后完全重合，所以 s 每隔 n − nxt[n−1] 个字母重复一次；当这个长度能整除 n 时，s 恰好由整数个单元组成。构建 nxt 需要 O(n) 时间和 O(n) 空间。（一行写法：s 是重复串，当且仅当 s 出现在 (s + s)[1:-1] 中，即把 s 拼两遍再去掉首尾各一个字母。）'))+
+'<div class="legend">'+T('<span><b>Orange</b> = s[i], the new letter</span><span><b>Ring</b> = s[j], the letter it is compared with</span><span><b>Purple / blue band</b> = the matching prefix / suffix</span><span><b>nxt row</b> = the prefix table being built</span><span><b>Green / blue letters</b> = copies of the unit</span>','<span><b>橙色</b> = s[i]，新加入的字母</span><span><b>圆圈</b> = s[j]，与之比较的字母</span><span><b>紫色 / 蓝色条</b> = 相等的前缀 / 后缀</span><span><b>nxt 行</b> = 正在构建的前缀表</span><span><b>绿 / 蓝字母</b> = 单元的各个副本</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="l1">i</small><strong id="v1">–</strong></div><div><small id="l2">j</small><strong id="v2">–</strong></div><div><small id="l3">nxt[i]</small><strong id="v3">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="sin">s</label><input id="sin" style="width:300px" value="abab"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   nxt[k] is null until getNext writes it. cmp = {a, b, res} compares s[a] with s[b].
+   bands = {pre, suf, len}: prefix s[0..len) and suffix s[suf..suf+len). */
+function buildRepeatSteps(s){
+  const n=s.length;
+  const q=c=>'\''+c+'\'';
+  const out=[];
+  let st={phase:1,i:null,j:null,cmp:null,nxt:Array(n).fill(null),cur:null,bands:null,unit:null,units:false,result:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const setN=(k,v)=>{const a=st.nxt.slice();a[k]=v;return a};
+  push({line:1,tag:T('The problem','题目'),msg:T('Is <b>"'+s+'"</b> ('+n+' letter'+(n>1?'s':'')+') a smaller string repeated several times? KMP\'s prefix table answers this in one pass.','<b>"'+s+'"</b>（'+n+' 个字母）是不是某个更短的字符串重复多次得到的？用 KMP 的前缀表扫一遍就能回答。')});
+  push({line:2,tag:T('Check','检查'),msg:T('len(s) = <b>'+n+'</b>, not empty, so keep going.','len(s) = <b>'+n+'</b>，不为空，继续。')});
+  push({line:4,tag:T('Setup','初始化'),msg:T('<b>nxt = [0] * len(s)</b> makes a list of '+n+' zeros (multiplying a list repeats it). getNext will fill it in.','<b>nxt = [0] * len(s)</b> 生成一个含 '+n+' 个 0 的列表（列表乘以整数表示重复）。getNext 会把它填好。')});
+  push({line:5,tag:T('Call','调用'),msg:T('Call <b>getNext</b>. nxt[i] will hold the length of the longest proper prefix of s[0..i] that is also a suffix of s[0..i].','调用 <b>getNext</b>。nxt[i] 将存放 s[0..i] 中既是前缀又是后缀的最长真前缀的长度。')});
+  push({line:11,tag:T('Setup','初始化'),nxt:setN(0,0),cur:0,msg:T('<b>nxt[0] = 0</b>. A single letter has no proper prefix (one that is shorter than the whole string).','<b>nxt[0] = 0</b>。单个字母没有真前缀（比整个字符串短的前缀）。')});
+  push({line:12,tag:T('Setup','初始化'),j:0,cur:null,msg:T('<b>j = 0</b>. j is the length of the prefix matched so far, and also the index of the next prefix letter to compare.','<b>j = 0</b>。j 是目前已匹配的前缀长度，也是下一个要比较的前缀字母的下标。')});
+  const nx=Array(n).fill(0);let j=0;
+  for(let i=1;i<n;i++){
+    push({line:13,tag:T('Next letter','下一个字母'),i,j,bands:null,cur:null,cmp:{a:i,b:j,res:null},msg:T((i===1?'range(1, len(s)) gives i = 1, 2, …, '+(n-1)+'. ':'')+'<b>i = '+i+'</b>. Try to extend the matched prefix: compare s['+i+'] = '+q(s[i])+' with s['+j+'] = '+q(s[j])+'.',(i===1?'range(1, len(s)) 依次给出 i = 1, 2, …, '+(n-1)+'。':'')+'<b>i = '+i+'</b>。尝试延长已匹配的前缀：比较 s['+i+'] = '+q(s[i])+' 和 s['+j+'] = '+q(s[j])+'。')});
+    while(j>0&&s[i]!==s[j]){
+      push({line:14,tag:T('Mismatch','不匹配'),cmp:{a:i,b:j,res:'ne'},msg:T(q(s[i])+' ≠ '+q(s[j])+' and j = '+j+' > 0, so the prefix of length '+j+' cannot grow by this letter.',q(s[i])+' ≠ '+q(s[j])+' 且 j = '+j+' > 0，所以长度为 '+j+' 的前缀无法用这个字母延长。')});
+      const nj=nx[j-1];
+      push({line:15,tag:T('Fall back','回退'),j:nj,cur:j-1,cmp:{a:i,b:nj,res:null},msg:T('Fall back: <b>j = nxt['+(j-1)+'] = '+nj+'</b>, the next shorter prefix that is also a suffix of what we matched. Now compare s['+i+'] = '+q(s[i])+' with s['+nj+'] = '+q(s[nj])+'.','回退：<b>j = nxt['+(j-1)+'] = '+nj+'</b>，即已匹配部分中次长的相等前后缀。现在比较 s['+i+'] = '+q(s[i])+' 和 s['+nj+'] = '+q(s[nj])+'。')});
+      j=nj;
+    }
+    if(s[i]===s[j]){
+      push({line:16,tag:T('Match','匹配'),cur:null,cmp:{a:i,b:j,res:'eq'},msg:T(q(s[i])+' = '+q(s[j])+': the prefix grows by one letter.',q(s[i])+' = '+q(s[j])+'：前缀延长一个字母。')});
+      j++;
+      push({line:17,tag:T('Extend','延长'),j,msg:T('<b>j</b> becomes <b>'+j+'</b>.','<b>j</b> 变为 <b>'+j+'</b>。')});
+    }else{
+      push({line:16,tag:T('No match','不匹配'),cur:null,cmp:{a:i,b:j,res:'ne'},msg:T(q(s[i])+' ≠ '+q(s[j])+' and j is 0, so there is nothing shorter to fall back to. j stays 0.',q(s[i])+' ≠ '+q(s[j])+' 且 j 为 0，没有更短的前缀可以回退。j 保持 0。')});
+    }
+    nx[i]=j;
+    push({line:18,tag:T('Record','记录'),nxt:setN(i,j),cur:i,cmp:null,bands:j>0?{pre:0,suf:i-j+1,len:j}:null,msg:j>0?T('<b>nxt['+i+'] = '+j+'</b>: s[0..'+i+'] starts and ends with "'+s.slice(0,j)+'".','<b>nxt['+i+'] = '+j+'</b>：s[0..'+i+'] 以 "'+s.slice(0,j)+'" 开头，也以它结尾。'):T('<b>nxt['+i+'] = 0</b>: no proper prefix of s[0..'+i+'] is also a suffix.','<b>nxt['+i+'] = 0</b>：s[0..'+i+'] 没有相等的前后缀。')});
+  }
+  push({line:19,tag:T('Return','返回'),i:null,j:null,cmp:null,cur:null,bands:null,msg:T('The prefix table is complete: nxt = ['+nx.join(', ')+'].','前缀表构建完成：nxt = ['+nx.join(', ')+']。')});
+  const L=nx[n-1];
+  const last=T('nxt[-1] (index −1 means the last element) is <b>'+L+'</b>','nxt[-1]（下标 −1 表示最后一个元素）是 <b>'+L+'</b>');
+  if(L===0){
+    push({line:6,phase:2,tag:T('Check','检查'),cur:n-1,msg:T('Back in repeatedSubstringPattern. '+last+': no proper prefix of s is also a suffix. A string built from copies of a unit always starts and ends with that unit, so s cannot be one.','回到 repeatedSubstringPattern。'+last+'：s 没有相等的前后缀。由单元重复构成的字符串一定以该单元开头并结尾，所以 s 不是。')});
+    push({line:8,tag:T('Done','完成'),result:false,done:true,msg:T('Return <b>False</b>.','返回 <b>False</b>。')});
+    return out;
+  }
+  const u=n-L,r=n%u;
+  push({line:6,phase:2,tag:T('Check','检查'),cur:n-1,bands:{pre:0,suf:u,len:L},msg:T('Back in repeatedSubstringPattern. '+last+': s starts and ends with "'+s.slice(0,L)+'".','回到 repeatedSubstringPattern。'+last+'：s 以 "'+s.slice(0,L)+'" 开头，也以它结尾。')});
+  push({line:6,tag:T('Unit','单元'),unit:u,msg:T('The suffix is the prefix shifted right by <b>n − nxt[-1] = '+n+' − '+L+' = '+u+'</b>, so s[k] = s[k + '+u+'] everywhere: s repeats every '+u+' letter'+(u>1?'s':'')+'. Is that a whole number of copies? n % '+u+' (the remainder of '+n+' ÷ '+u+') = <b>'+r+'</b>.','后缀就是前缀向右错开 <b>n − nxt[-1] = '+n+' − '+L+' = '+u+'</b>，所以处处有 s[k] = s[k + '+u+']：s 每 '+u+' 个字母重复一次。是不是整数个单元？n % '+u+'（'+n+' ÷ '+u+' 的余数）= <b>'+r+'</b>。')});
+  if(r===0){
+    push({line:7,tag:T('Done','完成'),units:true,bands:null,result:true,done:true,msg:T(u+' divides '+n+', so s is <b>'+(n/u)+' copies of "'+s.slice(0,u)+'"</b>. Return <b>True</b>.',u+' 能整除 '+n+'，所以 s 是 <b>"'+s.slice(0,u)+'" 重复 '+(n/u)+' 次</b>。返回 <b>True</b>。')});
+  }else{
+    push({line:8,tag:T('Done','完成'),result:false,done:true,msg:T(u+' does not divide '+n+': the pattern "'+s.slice(0,u)+'" repeats, but the last copy is cut off. Return <b>False</b>.',u+' 不能整除 '+n+'：模式 "'+s.slice(0,u)+'" 在重复，但最后一份被截断了。返回 <b>False</b>。')});
+  }
+  return out;
+}
+
+function mountRepeat(root){
+  const LEFT=90,W=64,YS=40,YB1=118,YB2=134,YN=160,YU=222,SH=268;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=REPEAT_TEMPLATE;
+  $q('code').innerHTML=REPEAT_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,s='',n=0,sEls=[],nEls=[],pI,pJ,bPre,bSuf,unitEl,SW=0;
+  const cx=k=>LEFT+k*W+W/2;
+
+  function setup(str){
+    stop();
+    s=str;n=s.length;steps=buildRepeatSteps(s);cur=0;
+    SW=LEFT+Math.max(n,4)*W+20;
+    let h='<div class="rowlabel" style="top:'+(YS+14)+'px">s</div>'+
+      '<div class="rplab" style="top:'+YB1+'px">'+T('prefix','前缀')+'</div>'+
+      '<div class="rplab" style="top:'+YB2+'px">'+T('suffix','后缀')+'</div>'+
+      '<div class="rowlabel" style="top:'+(YN+14)+'px">nxt</div>';
+    for(let k=0;k<n;k++)h+='<span class="aidx" style="left:'+(cx(k)-24)+'px;top:'+(YS+56)+'px">'+k+'</span>';
+    stage.innerHTML=h;
+    sEls=[];nEls=[];
+    for(let k=0;k<n;k++){
+      const a=document.createElement('div');a.className='acell';a.textContent=s[k];
+      a.style.transform='translate('+(cx(k)-24)+'px,'+YS+'px)';stage.appendChild(a);sEls[k]=a;
+      const b=document.createElement('div');b.className='acell empty';
+      b.style.transform='translate('+(cx(k)-24)+'px,'+YN+'px)';stage.appendChild(b);nEls[k]=b;
+    }
+    bPre=document.createElement('div');bPre.className='rpband pre';stage.appendChild(bPre);
+    bSuf=document.createElement('div');bSuf.className='rpband suf';stage.appendChild(bSuf);
+    unitEl=document.createElement('div');unitEl.className='rpunit';unitEl.innerHTML='<span></span>';stage.appendChild(unitEl);
+    pI=document.createElement('div');pI.className='ptr down';pI.innerHTML='<span></span>';stage.appendChild(pI);
+    pJ=document.createElement('div');pJ.className='ptr down rpj';pJ.innerHTML='<span></span>';stage.appendChild(pJ);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function band(el,start,len,y){
+    if(len>0){el.style.opacity=1;el.style.width=(len*W-8)+'px';el.style.transform='translate('+(LEFT+start*W+4)+'px,'+y+'px)'}
+    else el.style.opacity=0;
+  }
+
+  function render(k){
+    const st=steps[k];cur=k;
+    for(let a=0;a<n;a++){
+      let c='acell';
+      if(st.units)c+=Math.floor(a/st.unit)%2?' alt':' ok';
+      else if(st.cmp){
+        if(a===st.cmp.a)c+=st.cmp.res==='eq'?' ok':' act';
+        if(a===st.cmp.b)c+=(st.cmp.res==='eq'?' ok':'')+' ring';
+      }
+      sEls[a].className=c;
+      const v=st.nxt[a];
+      nEls[a].className='acell'+(v===null?' empty':v>0?' win':'')+(st.cur===a?' ring':'');
+      nEls[a].textContent=v===null?'':v;
+    }
+    if(st.bands){band(bPre,st.bands.pre,st.bands.len,YB1);band(bSuf,st.bands.suf,st.bands.len,YB2)}
+    else{bPre.style.opacity=0;bSuf.style.opacity=0}
+    if(st.unit){unitEl.style.opacity=1;unitEl.style.width=(st.unit*W-8)+'px';unitEl.style.transform='translate('+(LEFT+4)+'px,'+YU+'px)';
+      unitEl.firstChild.textContent=T('unit = n − nxt[-1] = '+st.unit,'单元 = n − nxt[-1] = '+st.unit)}
+    else unitEl.style.opacity=0;
+    const ptr=(el,v,lab)=>{if(v===null){el.style.opacity=0;return}el.style.opacity=1;el.firstChild.textContent=lab+' = '+v;el.style.transform='translate('+(cx(v)-42)+'px,4px)'};
+    ptr(pI,st.i,'i');ptr(pJ,st.phase===1?st.j:null,'j');
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===st.line));
+    const set=(id,lab,val)=>{$q('l'+id).textContent=lab;const e=$q('v'+id);const p=e.textContent;e.textContent=val;if(p!==val){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),500)}};
+    if(st.phase===1){
+      set(1,'i',st.i===null?'–':''+st.i);set(2,'j',st.j===null?'–':''+st.j);
+      set(3,'nxt[i]',st.i===null||st.nxt[st.i]===null?'–':''+st.nxt[st.i]);
+    }else{
+      const L=st.nxt[n-1];
+      set(1,'n',''+n);set(2,'nxt[-1]',''+L);set(3,'n − nxt[-1]',L?''+(n-L):'–');
+    }
+    $q('say').innerHTML='<span class="tag">'+st.tag+'</span>'+st.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'abab'],
+    [T('Not repeated','不重复'),'aba'],
+    [T('Four copies','重复四次'),'abcabcabcabc'],
+    [T('Period does not divide','周期不整除'),'abaabaab'],
+    [T('Single letter','单个字母'),'a']
+  ];
+  function parse(t){
+    t=t.trim().replace(/^["']|["']$/g,'');
+    return /^[a-z]{1,16}$/.test(t)?t:null;
+  }
+  function runInputs(){
+    const v=parse($q('sin').value);
+    if(!v){$q('err').textContent=T('Enter 1 to 16 lowercase letters (a–z).','请输入 1 到 16 个小写字母（a–z）。');return false}
+    $q('err').textContent='';setup(v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('sin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('sin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountRepeat(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

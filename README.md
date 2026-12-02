@@ -38,6 +38,11 @@ python3 -m http.server 8000
 | 202 | Happy Number | Hash Table | `problems/202-happy-number.html` |
 | 1 | Two Sum | Hash Table | `problems/1-two-sum.html` |
 | 454 | 4Sum II | Hash Table | `problems/454-4sum-ii.html` |
+| 344 | Reverse String | String | `problems/344-reverse-string.html` |
+| 541 | Reverse String II | String | `problems/541-reverse-string-ii.html` |
+| 151 | Reverse Words in a String | String | `problems/151-reverse-words-in-a-string.html` |
+| 28 | Find the Index of the First Occurrence | String | `problems/28-find-the-index-of-the-first-occurrence-in-a-string.html` |
+| 459 | Repeated Substring Pattern | String | `problems/459-repeated-substring-pattern.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |

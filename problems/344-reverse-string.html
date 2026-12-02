@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse String · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='344';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const REV_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> reverseString(self, s: List[<span class="nb">str</span>]) -> <span class="kw">None</span>:',
+'        left, right = <span class="nb">0</span>, <span class="nb">len</span>(s) - <span class="nb">1</span>  <span class="cm"># '+T('one pointer at each end','两端各放一个指针')+'</span>',
+'        <span class="kw">while</span> left < right:  <span class="cm"># '+T('stop when they meet or cross','相遇或交错时停止')+'</span>',
+'            s[left], s[right] = s[right], s[left]  <span class="cm"># '+T('swap in one line, no temp variable','一行完成交换，不需要临时变量')+'</span>',
+'            left += <span class="nb">1</span>',
+'            right -= <span class="nb">1</span>'
+];
+
+const REV_TEMPLATE=
+'<div class="eyebrow">'+T('String','字符串')+' · LeetCode 344</div>'+
+'<h1>'+T('Reverse string','反转字符串')+'</h1>'+
+UI.statement(T('Write a function that reverses a string. The input is given as an array of characters <code>s</code>. You must do it <b>in place</b>, by modifying the input array with O(1) extra memory.','编写一个函数，把字符串反转过来。输入以字符数组 <code>s</code> 的形式给出。必须<b>原地</b>修改输入数组，只使用 O(1) 的额外空间。'),
+  {input:'s = ["h","e","l","l","o"]',output:'["o","l","l","e","h"]'})+
+UI.approach_(T('<b>Two pointers.</b> Put <b>left</b> on the first character and <b>right</b> on the last. Swap them, then move both pointers one step toward the middle, and repeat until they meet. Each swap puts two characters in their final place, so there are ⌊n/2⌋ swaps: O(n) time. Only two index variables are used, so the extra space is O(1). The swap uses Python\'s tuple assignment <code>a, b = b, a</code>: the right side is evaluated first into a pair, then unpacked into the left side, so no temporary variable is needed.','<b>双指针。</b>让 <b>left</b> 指向第一个字符，<b>right</b> 指向最后一个字符。交换它们，再把两个指针各向中间移动一步，重复直到相遇。每次交换都让两个字符到达最终位置，共 ⌊n/2⌋ 次交换：时间 O(n)。只用了两个下标变量，额外空间 O(1)。交换用的是 Python 的元组赋值 <code>a, b = b, a</code>：先计算右边得到一对值，再拆开赋给左边，所以不需要临时变量。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = being swapped</span><span><b>Green</b> = in its final place</span><span><b>␣</b> = a space</span>','<span><b>橙色</b> = 正在交换</span><span><b>绿色</b> = 已到最终位置</span><span><b>␣</b> = 空格</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>left</small><strong id="vl">–</strong></div><div><small>right</small><strong id="vr">–</strong></div><div><small>'+T('swaps','交换次数')+'</small><strong id="vs">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="sin">s</label><input id="sin" style="width:300px" value="hello"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* HTML-safe display of one character; a space is shown as ␣. */
+function revShow(c){return c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   chars = array of single characters. order[slot] = id of the character
+   (its original index) that sits in that slot. fin = slots already final. */
+function buildRevSteps(chars){
+  const n=chars.length,Q=c=>'\''+revShow(c)+'\'';
+  const out=[];
+  let st={order:chars.map((_,i)=>i),left:null,right:null,swaps:null,fin:[],act:[],lift:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Reverse these <b>'+n+'</b> character'+(n>1?'s':'')+' in place: rearrange the same list, without building a new one.','原地反转这 <b>'+n+'</b> 个字符：直接调整原来的列表，不新建列表。')});
+  let l=0,r=n-1,sw=0,order=st.order.slice();
+  push({line:2,tag:T('Setup','初始化'),left:l,right:r,swaps:0,msg:T('<b>left</b> = 0 points at the first character and <b>right</b> = '+r+' at the last. (Python can set two variables at once: <code>left, right = 0, '+r+'</code>.)','<b>left</b> = 0 指向第一个字符，<b>right</b> = '+r+' 指向最后一个字符。（Python 可以一次给两个变量赋值：<code>left, right = 0, '+r+'</code>。）')});
+  while(l<r){
+    const a=chars[order[l]],b=chars[order[r]];
+    push({line:3,tag:T('Check','检查'),act:[],lift:null,msg:T('Is left '+l+' &lt; right '+r+'? <b>Yes</b>, so there is still a pair to swap.','left '+l+' &lt; right '+r+' 吗？<b>是</b>，还有一对要交换。')});
+    const idL=order[l],idR=order[r];
+    order=order.slice();order[l]=idR;order[r]=idL;sw++;
+    const first=sw===1?T(' Python builds the pair (s['+r+'], s['+l+']) from the right side first, then unpacks it into s['+l+'] and s['+r+'], so both old values are read before either is overwritten.',' Python 先计算右边，得到一对值 (s['+r+'], s['+l+'])，再把它拆开赋给 s['+l+'] 和 s['+r+']。两个旧值都先被读出，再被覆盖，所以不会丢失。'):'';
+    const same=a===b?T(' Both are '+Q(a)+', so the text looks the same, but the swap still runs.',' 两个都是 '+Q(a)+'，看起来没变，但交换照常执行。'):'';
+    push({line:4,tag:T('Swap','交换'),order,swaps:sw,act:[l,r],lift:{up:idL,down:idR},msg:T('Swap s['+l+'] = '+Q(a)+' and s['+r+'] = '+Q(b)+'.'+first+same,'交换 s['+l+'] = '+Q(a)+' 和 s['+r+'] = '+Q(b)+'。'+first+same)});
+    const fin=st.fin.concat([l,r]);
+    l++;
+    push({line:5,tag:T('Move','移动'),left:l,act:[],lift:null,fin,msg:T('Slots '+(l-1)+' and '+r+' are now final. Move <b>left</b> one step right, to '+l+'.','位置 '+(l-1)+' 和 '+r+' 已是最终结果。<b>left</b> 右移一步，到 '+l+'。')});
+    r--;
+    push({line:6,tag:T('Move','移动'),right:r,msg:T('Move <b>right</b> one step left, to '+r+'.','<b>right</b> 左移一步，到 '+r+'。')});
+  }
+  const res=order.map(id=>chars[id]);
+  const resStr='['+res.map(c=>'"'+revShow(c)+'"').join(',')+']';
+  let why,fin=st.fin;
+  if(l===r){why=T('left = right = '+l+': both pointers sit on the middle character '+Q(chars[order[l]])+', which is already in place.','left = right = '+l+'：两个指针都停在中间的字符 '+Q(chars[order[l]])+' 上，它已经在正确位置。');fin=fin.concat([l])}
+  else why=T('left = '+l+' and right = '+r+' have crossed, so every pair has been swapped.','left = '+l+'，right = '+r+'，两个指针已经交错，每一对都交换过了。');
+  push({line:3,tag:T('Done','完成'),act:[],lift:null,fin,done:true,msg:T('Is left &lt; right? <b>No.</b> '+why+' The function returns nothing (None); the list itself is now '+resStr+', after '+sw+' swap'+(sw===1?'':'s')+'.','left &lt; right 吗？<b>否。</b>'+why+'函数不返回值（None）；列表本身已变为 '+resStr+'，共交换 '+sw+' 次。')});
+  return out;
+}
+
+function mountReverseString(root){
+  const LEFT=90,W=56,YC=62,SHIFT=22;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=REV_TEMPLATE;
+  $q('code').innerHTML=REV_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,cellEls=[],pL,pR,SW=0;
+  const SH=YC+48+66;
+  const sx=slot=>LEFT+slot*W;
+
+  function setup(chars){
+    stop();
+    steps=buildRevSteps(chars);cur=0;
+    const n=chars.length;
+    SW=LEFT+Math.max(n,6)*W+20;
+    let h='<div class="rowlabel" style="top:'+(YC+6)+'px"><b>s</b>'+T('characters','字符')+'</div>';
+    for(let k=0;k<n;k++)h+='<span class="aidx" style="left:'+sx(k)+'px;top:'+(YC+56)+'px">'+k+'</span>';
+    stage.innerHTML=h;
+    cellEls=chars.map(c=>{
+      const d=document.createElement('div');d.className='acell';
+      if(c===' ')d.innerHTML='<span class="rssp">␣</span>';else d.textContent=c;
+      stage.appendChild(d);return d;
+    });
+    pL=document.createElement('div');pL.className='ptr down';pL.innerHTML='<span></span>';stage.appendChild(pL);
+    pR=document.createElement('div');pR.className='ptr up';pR.innerHTML='<span></span>';stage.appendChild(pR);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    s.order.forEach((id,slot)=>{
+      const e=cellEls[id];
+      const dy=s.lift?(s.lift.up===id?-SHIFT:s.lift.down===id?SHIFT:0):0;
+      e.style.transform='translate('+sx(slot)+'px,'+(YC+dy)+'px)';
+      e.style.zIndex=dy?2:1;
+      e.className='acell'+(s.act.includes(slot)?' act':s.fin.includes(slot)?' ok':'');
+    });
+    const ptr=(p,v,label,y)=>{
+      if(v===null||v<0||v>=s.order.length){p.style.opacity=0;return}
+      p.style.opacity=1;p.firstChild.textContent=label+' = '+v;
+      p.style.transform='translate('+(sx(v)+24-42)+'px,'+y+'px)';
+    };
+    ptr(pL,s.left,'left',YC-34-SHIFT+4);
+    ptr(pR,s.right,'right',YC+48+30);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vl').textContent=s.left===null?'–':s.left;
+    $q('vr').textContent=s.right===null?'–':s.right;
+    const vs=$q('vs');const prev=vs.textContent;vs.textContent=s.swaps===null?'–':s.swaps;
+    if(prev!==vs.textContent){vs.classList.add('pop');setTimeout(()=>vs.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Odd length','奇数长度'),'hello'],
+    [T('Even length','偶数长度'),'Hannah'],
+    [T('With spaces','带空格'),'a b c!'],
+    [T('Two characters','两个字符'),'ab'],
+    [T('Single character','单个字符'),'x']
+  ];
+  function parse(t){
+    const m=t.trim();let a;
+    if(m.startsWith('[')&&m.endsWith(']')){
+      const re=/"((?:\\.|[^"\\])+?)"|'((?:\\.|[^'\\])+?)'/g;
+      const inner=m.slice(1,-1);
+      if(inner.replace(re,'').replace(/[\s,]/g,'')!=='')return null;
+      a=[...inner.matchAll(re)].map(x=>(x[1]!==undefined?x[1]:x[2]).replace(/^\\(.)$/,'$1'));
+      if(a.some(c=>[...c].length!==1))return null;
+    }else if(m.length>=2&&(m[0]==='"'&&m[m.length-1]==='"'||m[0]==='\''&&m[m.length-1]==='\''))a=[...m.slice(1,-1)];
+    else a=[...t];
+    return a.length>=1&&a.length<=14&&a.every(c=>c>=' '&&c!=='\u007f')?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('sin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 14 characters, like hello, or a list like ["h","i"].','请输入 1 到 14 个字符，例如 hello，或列表形式 ["h","i"]。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('sin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('sin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountReverseString(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
