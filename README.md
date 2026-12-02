@@ -43,6 +43,10 @@ python3 -m http.server 8000
 | 151 | Reverse Words in a String | String | `problems/151-reverse-words-in-a-string.html` |
 | 28 | Find the Index of the First Occurrence | String | `problems/28-find-the-index-of-the-first-occurrence-in-a-string.html` |
 | 459 | Repeated Substring Pattern | String | `problems/459-repeated-substring-pattern.html` |
+| 283 | Move Zeroes | Two Pointers | `problems/283-move-zeroes.html` |
+| 11 | Container With Most Water | Two Pointers | `problems/11-container-with-most-water.html` |
+| 15 | 3Sum | Two Pointers | `problems/15-3sum.html` |
+| 18 | 4Sum | Two Pointers | `problems/18-4sum.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Sum · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='15';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const T3_CODE=[
+K('class')+' Solution:',
+'    '+K('def')+' threeSum(self, nums):',
+'        result = []'+C(T('an empty list; each answer is appended to it','空列表，找到的答案都追加进来')),
+'        nums.sort()'+C(T('sort in place, smallest first','原地排序，从小到大')),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('len')+'(nums)):'+C(T('i = 0, 1, …, len(nums) − 1','i = 0, 1, …, len(nums) − 1')),
+'            '+K('if')+' nums[i] > '+N('0')+':'+C(T('the smallest of the three is already positive','三个数里最小的已经是正数')),
+'                '+K('return')+' result',
+'            '+K('if')+' i > '+N('0')+' '+K('and')+' nums[i] == nums[i - '+N('1')+']:'+C(T('same first number as last time','第一个数和上一次相同')),
+'                '+K('continue')+C(T('skip to the next i','跳到下一个 i')),
+'            left = i + '+N('1'),
+'            right = '+N('len')+'(nums) - '+N('1'),
+'            '+K('while')+' right > left:',
+'                sum_ = nums[i] + nums[left] + nums[right]',
+'                '+K('if')+' sum_ < '+N('0')+':',
+'                    left += '+N('1')+C(T('too small: take a bigger number','太小：换一个更大的数')),
+'                '+K('elif')+' sum_ > '+N('0')+':',
+'                    right -= '+N('1')+C(T('too big: take a smaller number','太大：换一个更小的数')),
+'                '+K('else')+':',
+'                    result.append([nums[i], nums[left], nums[right]])',
+'                    '+K('while')+' right > left '+K('and')+' nums[right] == nums[right - '+N('1')+']:',
+'                        right -= '+N('1')+C(T('skip copies of nums[right]','跳过 nums[right] 的重复值')),
+'                    '+K('while')+' right > left '+K('and')+' nums[left] == nums[left + '+N('1')+']:',
+'                        left += '+N('1')+C(T('skip copies of nums[left]','跳过 nums[left] 的重复值')),
+'                    right -= '+N('1'),
+'                    left += '+N('1'),
+'        '+K('return')+' result'
+];
+
+const T3_TEMPLATE=
+'<div class="eyebrow">'+T('Two Pointers','双指针')+' · LeetCode 15</div>'+
+'<h1>'+T('3Sum','三数之和')+'</h1>'+
+UI.statement(T('Given an integer array <code>nums</code>, return every triple <code>[nums[i], nums[j], nums[k]]</code> with <code>i</code>, <code>j</code>, <code>k</code> all different and <code>nums[i] + nums[j] + nums[k] == 0</code>. The answer must not contain the same triple twice.','给你一个整数数组 <code>nums</code>，返回所有满足 <code>i</code>、<code>j</code>、<code>k</code> 互不相同且 <code>nums[i] + nums[j] + nums[k] == 0</code> 的三元组 <code>[nums[i], nums[j], nums[k]]</code>。答案中不能包含重复的三元组。'),
+  {input:'nums = [-1,0,1,2,-1,-4]',output:'[[-1,-1,2],[-1,0,1]]',explain:T('−1 + 0 + 1 = 0 and −1 + −1 + 2 = 0. The triple [−1, 0, 1] can be made from either −1, but it is listed only once.','−1 + 0 + 1 = 0，−1 + −1 + 2 = 0。三元组 [−1, 0, 1] 用哪一个 −1 都能组成，但只列出一次。')})+
+UI.approach_(T('<b>Sort, then two pointers.</b> After sorting, fix the first number <b>nums[i]</b> and look for a pair after it that adds up to −nums[i]. Put <b>left</b> just after <b>i</b> and <b>right</b> at the end. Because the list is sorted, moving <b>left</b> right can only make the sum bigger, and moving <b>right</b> left can only make it smaller, so each comparison rules out one number for good. That makes each <b>i</b> O(n), and the whole search O(n²). Duplicates are skipped in three places: a first number equal to the previous one, and copies of <b>nums[left]</b> or <b>nums[right]</b> right after a triple is found.','<b>先排序，再用双指针。</b>排序后，固定第一个数 <b>nums[i]</b>，在它后面找和为 −nums[i] 的一对数。<b>left</b> 放在 <b>i</b> 的后一位，<b>right</b> 放在末尾。因为数组有序，<b>left</b> 右移只会让和变大，<b>right</b> 左移只会让和变小，所以每次比较都能永久排除一个数。这样每个 <b>i</b> 只需 O(n)，整体是 O(n²)。去重发生在三个地方：第一个数与上一个相同时，以及找到三元组后 <b>nums[left]</b> 或 <b>nums[right]</b> 的重复值。'))+
+'<div class="legend">'+T('<span><b>Blue</b> = nums[i], the fixed first number</span><span><b>Orange</b> = nums[left] and nums[right] being added</span><span><b>Green</b> = a triple that sums to 0</span><span><b>Gray</b> = ruled out</span><span><b>Orange ring</b> = duplicate being skipped</span>','<span><b>蓝色</b> = nums[i]，固定的第一个数</span><span><b>橙色</b> = 正在相加的 nums[left] 和 nums[right]</span><span><b>绿色</b> = 和为 0 的三元组</span><span><b>灰色</b> = 已排除</span><span><b>橙色圈</b> = 正在跳过的重复值</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>left</small><strong id="vl">–</strong></div><div><small>right</small><strong id="vr">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:380px" value="-1, 0, 1, 2, -1, -4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   order[slot] = original id of the number in that slot (it changes once, at the sort).
+   i, l, r are slots in the sorted list; res holds the triples found so far.
+   found = the three slots of a triple just found; flash = slots of duplicates being skipped. */
+function buildThreeSumSteps(input){
+  const n=input.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const L=arr=>'['+arr.map(fmt).join(', ')+']';
+  const ids=input.map((v,id)=>({v,id}));
+  const sorted=[...ids].sort((x,y)=>x.v-y.v||x.id-y.id);
+  const a=sorted.map(x=>x.v);
+  const out=[];
+  let st={order:ids.map(x=>x.id),sorted:false,i:null,l:null,r:null,eq:'',sum:null,res:[],found:null,flash:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,flash:null,newRes:false,...p};out.push(st)};
+  const fromTo=(x,y)=>x+' → '+y;
+
+  push({line:1,tag:T('The problem','题目'),msg:T('Find every set of three numbers in <b>'+L(input)+'</b> that adds up to 0. Each position can be used once per triple, and the same three values must not be reported twice.','在 <b>'+L(input)+'</b> 中找出所有和为 0 的三个数。每个三元组中每个位置只能用一次，相同的三个值不能重复报告。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>result = []</b> makes an empty list. Each triple we find is added to it as a list of three numbers.','<b>result = []</b> 创建一个空列表。找到的每个三元组都以「三个数组成的列表」的形式加进去。')});
+  push({line:3,tag:T('Sort','排序'),order:sorted.map(x=>x.id),sorted:true,msg:T('<b>nums.sort()</b> sorts the list in place, smallest first: '+L(input)+' becomes <b>'+L(a)+'</b>. Sorting is what makes two pointers work: moving right gives bigger numbers, moving left gives smaller ones. It also puts equal numbers next to each other, which makes duplicates easy to skip.','<b>nums.sort()</b> 原地排序，从小到大：'+L(input)+' 变成 <b>'+L(a)+'</b>。正是排序让双指针可行：往右数越来越大，往左数越来越小。排序还让相等的数挨在一起，方便跳过重复。')});
+  let res=[],firstSum=true;
+  for(let i=0;i<n;i++){
+    const intro=i===0?T('<b>range(len(nums))</b> gives i = 0, 1, …, '+(n-1)+', so i visits every index. ','<b>range(len(nums))</b> 依次给出 i = 0, 1, …, '+(n-1)+'，所以 i 会访问每个下标。'):'';
+    push({line:4,tag:T('Next i','下一个 i'),i,l:null,r:null,eq:'',sum:null,found:null,msg:intro+T('i = <b>'+i+'</b>, so the first number of the triple is nums['+i+'] = <b>'+fmt(a[i])+'</b>.','i = <b>'+i+'</b>，三元组的第一个数是 nums['+i+'] = <b>'+fmt(a[i])+'</b>。')});
+    if(a[i]>0){
+      push({line:5,tag:T('Early exit','提前结束'),msg:T('nums['+i+'] = <b>'+fmt(a[i])+'</b> > 0. The list is sorted, so every number after it is at least '+fmt(a[i])+' too. Three positive numbers can never add up to 0, so there is nothing left to find.','nums['+i+'] = <b>'+fmt(a[i])+'</b> > 0。数组有序，它后面的数都不小于 '+fmt(a[i])+'。三个正数的和不可能是 0，所以后面不会再有答案。')});
+      push({line:6,tag:T('Done','完成'),i:null,done:true,msg:T('<b>return result</b> leaves the function right away with <b>'+(res.length?'['+res.map(L).join(', ')+']':'[]')+'</b>'+(res.length?': '+res.length+' triple'+(res.length>1?'s':'')+'.':': no triple adds up to 0.'),'<b>return result</b> 立刻结束函数，返回 <b>'+(res.length?'['+res.map(L).join(', ')+']':'[]')+'</b>'+(res.length?'：共 '+res.length+' 个三元组。':'：没有和为 0 的三元组。'))});
+      return out;
+    }
+    if(i>0&&a[i]===a[i-1]){
+      push({line:8,tag:T('Skip duplicate','跳过重复'),flash:[i-1,i],msg:T('nums['+i+'] == nums['+(i-1)+'] (both <b>'+fmt(a[i])+'</b>). Every triple that starts with '+fmt(a[i])+' was already found when i was '+(i-1)+', so <b>continue</b> jumps straight to the next i. The <b>i > 0</b> check comes first so that, when i = 0, we never read nums[−1], which in Python means the <i>last</i> element.','nums['+i+'] == nums['+(i-1)+']（都是 <b>'+fmt(a[i])+'</b>）。以 '+fmt(a[i])+' 开头的三元组在 i = '+(i-1)+' 时已经找过了，所以 <b>continue</b> 直接跳到下一个 i。先检查 <b>i > 0</b>，是为了 i = 0 时不去读 nums[−1]：在 Python 里它表示<i>最后一个</i>元素。')});
+      continue;
+    }
+    let l=i+1,r=n-1;
+    push({line:9,tag:T('Pointers','指针'),l,r,msg:l<=n-1?T('<b>left</b> = i + 1 = <b>'+l+'</b> starts just after i, and <b>right</b> = len(nums) − 1 = <b>'+r+'</b> starts at the last index. We need nums[left] + nums[right] = <b>'+fmt(-a[i])+'</b>.','<b>left</b> = i + 1 = <b>'+l+'</b> 从 i 的后一位开始，<b>right</b> = len(nums) − 1 = <b>'+r+'</b> 从最后一个下标开始。需要 nums[left] + nums[right] = <b>'+fmt(-a[i])+'</b>。'):T('<b>left</b> = i + 1 = <b>'+l+'</b> is already past the end, and <b>right</b> = <b>'+r+'</b>. There are no two numbers after i.','<b>left</b> = i + 1 = <b>'+l+'</b> 已经越过末尾，<b>right</b> = <b>'+r+'</b>。i 后面不足两个数。')});
+    while(r>l){
+      const sum=a[i]+a[l]+a[r];
+      const eq='sum_ = '+fmt(a[i])+' + '+fmt(a[l])+' + '+fmt(a[r])+' = '+fmt(sum);
+      const note=firstSum?T(' (The underscore in <b>sum_</b> keeps the name from hiding Python\'s built-in <b>sum</b> function.)','（<b>sum_</b> 末尾的下划线是为了不覆盖 Python 内置的 <b>sum</b> 函数。）'):'';
+      firstSum=false;
+      const verdict=sum<0?T('Less than 0: too small.','小于 0：太小了。'):sum>0?T('More than 0: too big.','大于 0：太大了。'):T('Exactly 0: a triple!','正好是 0：找到一个三元组！');
+      push({line:12,tag:T('Add','求和'),eq,sum,msg:T('nums['+i+'] + nums['+l+'] + nums['+r+'] = '+fmt(a[i])+' + '+fmt(a[l])+' + '+fmt(a[r])+' = <b>'+fmt(sum)+'</b>. ','nums['+i+'] + nums['+l+'] + nums['+r+'] = '+fmt(a[i])+' + '+fmt(a[l])+' + '+fmt(a[r])+' = <b>'+fmt(sum)+'</b>。')+verdict+note});
+      if(sum<0){
+        const l0=l;l++;
+        push({line:14,tag:T('Move left','移动 left'),l,eq:'',sum:null,msg:T('To make the sum bigger, we need a bigger number. nums['+r+'] is already the biggest one left, so pairing it with anything else from the left side would still be too small. <b>left += 1</b> ('+fromTo(l0,l)+').','要让和变大，需要更大的数。nums['+r+'] 已经是剩下最大的，把它和左边别的数配对仍然太小。<b>left += 1</b>（'+fromTo(l0,l)+'）。')});
+      }else if(sum>0){
+        const r0=r;r--;
+        push({line:16,tag:T('Move right','移动 right'),r,eq:'',sum:null,msg:T('To make the sum smaller, we need a smaller number. nums['+l+'] is already the smallest one left, so nums['+r0+'] is too big with any partner. <b>right -= 1</b> ('+fromTo(r0,r)+').','要让和变小，需要更小的数。nums['+l+'] 已经是剩下最小的，nums['+r0+'] 和谁配对都太大。<b>right -= 1</b>（'+fromTo(r0,r)+'）。')});
+      }else{
+        const tri=[a[i],a[l],a[r]];res=res.concat([tri]);
+        push({line:18,tag:T('Found','找到'),res,newRes:true,found:[i,l,r],msg:T('Found <b>'+L(tri)+'</b>. <b>result.append([…])</b> adds this three-number list as <i>one</i> item at the end of result, which now holds '+res.length+' triple'+(res.length>1?'s':'')+'.','找到 <b>'+L(tri)+'</b>。<b>result.append([…])</b> 把这个三个数的列表作为<i>一个</i>元素追加到 result 末尾，result 现在有 '+res.length+' 个三元组。')});
+        if(r>l&&a[r]===a[r-1]){
+          const r0=r;while(r>l&&a[r]===a[r-1])r--;
+          const fl=[];for(let k=r;k<=r0;k++)fl.push(k);
+          push({line:20,tag:T('Skip duplicates','跳过重复'),r,flash:fl,msg:T('nums[right] == nums[right − 1]: another <b>'+fmt(a[r0])+'</b> sits just left of right. Pairing '+fmt(a[i])+' and '+fmt(a[l])+' with it would give '+L(tri)+' again, so right steps over the copies ('+fromTo(r0,r)+'). The loop checks <b>right > left</b> first, and <b>and</b> only reads nums[right − 1] when that is true, so right never runs past left.','nums[right] == nums[right − 1]：right 左边紧挨着另一个 <b>'+fmt(a[r0])+'</b>。用它和 '+fmt(a[i])+'、'+fmt(a[l])+' 配对又会得到 '+L(tri)+'，所以 right 跳过这些重复值（'+fromTo(r0,r)+'）。循环先检查 <b>right > left</b>，只有它成立时 <b>and</b> 才会去读 nums[right − 1]，所以 right 不会越过 left。')});
+        }
+        if(r>l&&a[l]===a[l+1]){
+          const l0=l;while(r>l&&a[l]===a[l+1])l++;
+          const fl=[];for(let k=l0;k<=l;k++)fl.push(k);
+          push({line:22,tag:T('Skip duplicates','跳过重复'),l,flash:fl,msg:T('nums[left] == nums[left + 1]: another <b>'+fmt(a[l0])+'</b> sits just right of left. It would only repeat '+L(tri)+', so left steps over the copies ('+fromTo(l0,l)+').','nums[left] == nums[left + 1]：left 右边紧挨着另一个 <b>'+fmt(a[l0])+'</b>。它只会重复 '+L(tri)+'，所以 left 跳过这些重复值（'+fromTo(l0,l)+'）。')});
+        }
+        const l0=l,r0=r;r--;l++;
+        push({line:23,tag:T('Move both','同时移动'),l,r,found:null,eq:'',sum:null,msg:T('Now move both inward: <b>right -= 1</b> ('+fromTo(r0,r)+') and <b>left += 1</b> ('+fromTo(l0,l)+'). Keeping either one would need the same partner value again, which would repeat the triple we just found.','现在两个都向内移动：<b>right -= 1</b>（'+fromTo(r0,r)+'），<b>left += 1</b>（'+fromTo(l0,l)+'）。只保留其中一个的话，需要的搭档值不变，只会重复刚找到的三元组。')});
+      }
+    }
+    push({line:11,tag:T('Pair search done','配对结束'),eq:'',sum:null,found:null,msg:l>=n&&i===n-1?T('right = '+r+' is not > left = '+l+', so the while loop does not run.','right = '+r+' 不大于 left = '+l+'，while 循环一次也不执行。'):T('right = <b>'+r+'</b> is not > left = <b>'+l+'</b>, so the while loop stops: every pair after i = '+i+' has been checked.','right = <b>'+r+'</b> 不大于 left = <b>'+l+'</b>，while 循环结束：i = '+i+' 之后的所有配对都检查过了。')});
+  }
+  push({line:25,tag:T('Done','完成'),i:null,l:null,r:null,done:true,msg:T('The for loop has tried every i. Return <b>'+(res.length?'['+res.map(L).join(', ')+']':'[]')+'</b>'+(res.length?': '+res.length+' triple'+(res.length>1?'s':'')+', none repeated.':': no triple adds up to 0.'),'for 循环试过了每个 i。返回 <b>'+(res.length?'['+res.map(L).join(', ')+']':'[]')+'</b>'+(res.length?'：共 '+res.length+' 个三元组，没有重复。':'：没有和为 0 的三元组。'))});
+  return out;
+}
+
+function mountThreeSum(root){
+  const LEFT=90,SLOT=60,YC=44,YL=YC+80,YR=YL+30,YEQ=YR+44,YH=YEQ+36,YCH=YH+26,CHW=118,CHH=38;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=T3_TEMPLATE;
+  $q('code').innerHTML=T3_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],n=0,cellEls=[],chipEls=[],pI,pL,pR,eqEl,lblEl,SW=0,SH=0,perRow=1;
+  const cx=k=>LEFT+k*SLOT;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+
+  function setup(a){
+    stop();
+    nums=a;n=a.length;steps=buildThreeSumSteps(a);cur=0;
+    SW=LEFT+Math.max(n+1,6)*SLOT+10;
+    perRow=Math.max(1,Math.floor((SW-LEFT)/CHW));
+    const nRes=steps[steps.length-1].res.length;
+    SH=YCH+Math.max(1,Math.ceil(nRes/perRow))*CHH+6;
+    let h='<div class="rowlabel" id="t3lbl" style="top:'+(YC+4)+'px"></div>';
+    for(let k=0;k<n;k++)h+='<span class="aidx" style="left:'+cx(k)+'px;top:'+(YC+54)+'px">['+k+']</span>';
+    h+='<div class="t3eq" id="t3eq" style="left:'+LEFT+'px;top:'+YEQ+'px"></div>';
+    h+='<div class="hhd" style="left:0;top:'+(YH+2)+'px">result</div>';
+    h+='<div class="t3none" id="t3none" style="left:'+LEFT+'px;top:'+(YCH+6)+'px">[ ]</div>';
+    stage.innerHTML=h;
+    lblEl=$q('t3lbl');eqEl=$q('t3eq');
+    cellEls=a.map(v=>{const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);stage.appendChild(d);return d});
+    chipEls=[];
+    for(let k=0;k<nRes;k++){
+      const c=document.createElement('div');c.className='hent';c.style.opacity=0;
+      c.style.transform='translate('+(LEFT+(k%perRow)*CHW)+'px,'+(YCH+Math.floor(k/perRow)*CHH)+'px)';
+      stage.appendChild(c);chipEls.push(c);
+    }
+    const mk=cls=>{const p=document.createElement('div');p.className='ptr '+cls;p.innerHTML='<span></span>';p.style.opacity=0;stage.appendChild(p);return p};
+    pI=mk('down t3i');pL=mk('up');pR=mk('up t3r');
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function place(p,k,y,text,dim){
+    if(k===null){p.style.opacity=0;return}
+    p.style.opacity=1;p.firstChild.textContent=text;p.classList.toggle('dim',!!dim);
+    p.style.transform='translate('+(cx(k)+24-42)+'px,'+y+'px)';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    s.order.forEach((id,slot)=>{
+      const e=cellEls[id];
+      e.style.transform='translate('+cx(slot)+'px,'+YC+'px)';
+      let c='acell';
+      if(s.found&&s.found.includes(slot))c+=' ok';
+      else if(s.i!==null&&slot===s.i)c+=' alt';
+      else if(s.i!==null&&slot<s.i)c+=' dim';
+      else if(s.l!==null&&(slot<s.l||slot>s.r))c+=' dim';
+      else if(s.eq&&(slot===s.l||slot===s.r))c+=' act';
+      if(s.flash&&s.flash.includes(slot))c+=' ring';
+      e.className=c;
+    });
+    lblEl.innerHTML=s.sorted?T('<b>nums</b>sorted','<b>nums</b>已排序'):T('<b>nums</b>as given','<b>nums</b>原始顺序');
+    place(pI,s.i,YC-36,'i = '+s.i);
+    const cross=s.l!==null&&s.l>=s.r;
+    place(pL,s.l,YL,'left = '+s.l,cross);
+    place(pR,s.r,YR,'right = '+s.r,cross);
+    eqEl.innerHTML=s.eq?s.eq+(s.sum<0?'<span class="t3v"> &lt; 0</span>':s.sum>0?'<span class="t3v"> &gt; 0</span>':'<span class="t3v t3z"> ✓</span>'):'';
+    chipEls.forEach((c,j)=>{
+      const t=s.res[j];
+      if(!t){c.style.opacity=0;c.className='hent';return}
+      c.style.opacity=1;c.innerHTML='<span class="hk">['+t.map(fmt).join(', ')+']</span>';
+      c.className='hent'+(s.newRes&&j===s.res.length-1?' ok new':'');
+    });
+    $q('t3none').style.opacity=s.res.length?0:1;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const set=(id,v)=>{const e=$q(id);const prev=e.textContent;e.textContent=v===null?'–':v;if(prev!==e.textContent&&k>0){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),500)}};
+    set('vi',s.i);set('vl',s.l);set('vr',s.r);
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[-1,0,1,2,-1,-4]],
+    [T('Duplicates','重复值'),[-2,0,0,2,2]],
+    [T('Many triples','多个三元组'),[3,-1,0,-3,1,-2,2]],
+    [T('All zeros','全是 0'),[0,0,0]],
+    [T('No answer','无解'),[0,1,1]]
+  ];
+  function parse(t){
+    t=t.replace(/−/g,'-').trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=3&&a.length<=10&&a.every(x=>x>=-9&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 3 to 10 whole numbers from −9 to 9, separated by commas.','请输入 3 到 10 个 −9 到 9 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountThreeSum(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

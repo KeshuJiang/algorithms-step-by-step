@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move Zeroes · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='283';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const MZ_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> moveZeroes(self, nums: List[<span class="nb">int</span>]) -> <span class="kw">None</span>:',
+'        slow = <span class="nb">0</span>  <span class="cm"># '+T('next slot for a nonzero number','下一个非零数要放的位置')+'</span>',
+'        <span class="kw">for</span> fast <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(nums)):  <span class="cm"># '+T('fast = 0, 1, …, n − 1','fast = 0, 1, …, n − 1')+'</span>',
+'            <span class="kw">if</span> nums[fast] != <span class="nb">0</span>:',
+'                nums[slow], nums[fast] = nums[fast], nums[slow]  <span class="cm"># '+T('swap in one line','一行完成交换')+'</span>',
+'                slow += <span class="nb">1</span>'
+];
+
+const MZ_TEMPLATE=
+'<div class="eyebrow">'+T('Two Pointers','双指针')+' · LeetCode 283</div>'+
+'<h1>'+T('Move zeroes','移动零')+'</h1>'+
+UI.statement(T('Given an integer array <code>nums</code>, move all <code>0</code>s to the end while keeping the relative order of the nonzero elements. You must do it <b>in place</b>, without making a copy of the array.','给定一个整数数组 <code>nums</code>，把所有 <code>0</code> 移到末尾，同时保持非零元素的相对顺序。必须<b>原地</b>操作，不能复制数组。'),
+  {input:'nums = [0,1,0,3,12]',output:'[1,3,12,0,0]'})+
+UI.approach_(T('<b>Fast and slow pointers.</b> <b>fast</b> reads every number once. <b>slow</b> marks where the next nonzero number belongs. The loop keeps two facts true: <b>nums[0:slow]</b> holds the nonzeros seen so far, in their original order, and <b>nums[slow:fast]</b> is all zeros. When fast finds a nonzero, swapping it with nums[slow] moves it right after the earlier nonzeros (so the order is kept) and moves a zero to the end of the zero block. If no zero has been seen yet, slow equals fast and the swap swaps a number with itself, which changes nothing. One pass: O(n) time, O(1) extra space. The swap uses Python\'s tuple assignment <code>a, b = b, a</code>: the right side is read into a pair first, then unpacked, so no temporary variable is needed.','<b>快慢指针。</b><b>fast</b> 把每个数读一遍，<b>slow</b> 标记下一个非零数应放的位置。循环始终保持两件事成立：<b>nums[0:slow]</b> 是目前见过的非零数，保持原来的顺序；<b>nums[slow:fast]</b> 全是 0。fast 遇到非零数时，把它和 nums[slow] 交换：它被放到前面那些非零数的后面（顺序不变），同时一个 0 被换到零块的末尾。如果还没遇到过 0，slow 等于 fast，交换的是同一个位置，什么都不变。只扫一遍：时间 O(n)，额外空间 O(1)。交换用的是 Python 的元组赋值 <code>a, b = b, a</code>：先把右边读成一对值，再拆开赋给左边，所以不需要临时变量。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = nums[fast], being read or swapped</span><span><b>Green</b> = nonzeros in place, nums[0:slow]</span><span><b>Blue</b> = the zero block, nums[slow:fast]</span>','<span><b>橙色</b> = nums[fast]，正在读取或交换</span><span><b>绿色</b> = 已就位的非零数，nums[0:slow]</span><span><b>蓝色</b> = 零块，nums[slow:fast]</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>fast</small><strong id="vf">–</strong></div><div><small>slow</small><strong id="vs">–</strong></div><div><small>nums[fast]</small><strong id="vv">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:320px" value="0, 1, 0, 3, 12"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   order[slot] = id (original index) of the number in that slot.
+   p = how many numbers fast has finished with: slots [slow, p) are the zero block. */
+function buildMzSteps(nums){
+  const n=nums.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={order:nums.map((_,i)=>i),slow:null,fast:null,p:0,act:[],lift:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const val=(order,slot)=>nums[order[slot]];
+  const zeros=nums.filter(v=>v===0).length;
+  push({line:1,tag:T('The problem','题目'),msg:T('Move the '+zeros+' zero'+(zeros===1?'':'s')+' among these <b>'+n+'</b> number'+(n>1?'s':'')+' to the end, keep the other numbers in their original order, and do it inside the same list.','把这 <b>'+n+'</b> 个数中的 '+zeros+' 个 0 移到末尾，其他数保持原来的顺序，并且直接在原列表里完成。')});
+  let slow=0,order=st.order.slice();
+  push({line:2,tag:T('Setup','初始化'),slow:0,msg:T('<b>slow</b> = 0: the first nonzero number we find belongs in slot 0.','<b>slow</b> = 0：找到的第一个非零数应放在位置 0。')});
+  for(let f=0;f<n;f++){
+    const v=val(order,f);
+    const intro=f===0?T('<code>range(len(nums))</code> counts fast = 0, 1, …, '+(n-1)+', one slot at a time. ','<code>range(len(nums))</code> 依次给出 fast = 0, 1, …, '+(n-1)+'，每次一个位置。'):'';
+    push({line:3,tag:T('Read','读取'),fast:f,act:[f],lift:null,msg:intro+T('fast = <b>'+f+'</b>: read nums['+f+'] = <b>'+fmt(v)+'</b>.','fast = <b>'+f+'</b>：读取 nums['+f+'] = <b>'+fmt(v)+'</b>。')});
+    if(v===0){
+      push({line:4,tag:T('Check','检查'),p:f+1,act:[],msg:T('Is nums['+f+'] ≠ 0? <b>No</b>, it is 0. Leave it where it is: it joins the zero block nums['+slow+':'+(f+1)+'], and slow stays at '+slow+'.','nums['+f+'] ≠ 0 吗？<b>否</b>，它是 0。不动它：它加入零块 nums['+slow+':'+(f+1)+']，slow 仍是 '+slow+'。')});
+      continue;
+    }
+    push({line:4,tag:T('Check','检查'),msg:T('Is nums['+f+'] ≠ 0? <b>Yes</b>, '+fmt(v)+' is not zero, so it must go to slot slow = '+slow+'.','nums['+f+'] ≠ 0 吗？<b>是</b>，'+fmt(v)+' 不是 0，所以它要放到 slow = '+slow+' 的位置。')});
+    if(slow===f){
+      push({line:5,tag:T('Swap','交换'),act:[f],msg:T('slow = fast = '+f+', so this swaps nums['+f+'] with itself: nothing moves. No zero has been seen yet, so '+fmt(v)+' is already in the right place.','slow = fast = '+f+'，这次是 nums['+f+'] 和它自己交换：什么都没动。还没遇到过 0，所以 '+fmt(v)+' 已经在正确位置。')});
+    }else{
+      const a=order[slow],b=order[f];
+      order=order.slice();order[slow]=b;order[f]=a;
+      const first=!st.swapped?T(' Python reads the right side into a pair (nums['+f+'], nums['+slow+']) = ('+fmt(v)+', 0) first, then writes it back, so neither value is lost.',' Python 先把右边读成一对值 (nums['+f+'], nums['+slow+']) = ('+fmt(v)+', 0)，再写回去，所以两个值都不会丢。'):'';
+      push({line:5,tag:T('Swap','交换'),order,act:[slow,f],lift:{up:b,down:a},swapped:true,msg:T('Swap nums['+slow+'] = 0 and nums['+f+'] = '+fmt(v)+'. The '+fmt(v)+' lands right after the earlier nonzeros, and the 0 moves to the end of the zero block.'+first,'交换 nums['+slow+'] = 0 和 nums['+f+'] = '+fmt(v)+'。'+fmt(v)+' 紧接在前面的非零数之后，0 被换到零块的末尾。'+first)});
+    }
+    slow++;
+    push({line:6,tag:T('Advance','前进'),slow,p:f+1,act:[],lift:null,msg:T('<b>slow</b> becomes <b>'+slow+'</b>. nums[0:'+slow+'] = ['+order.slice(0,slow).map(id=>fmt(nums[id])).join(', ')+'] are the nonzeros so far, in order.','<b>slow</b> 变为 <b>'+slow+'</b>。nums[0:'+slow+'] = ['+order.slice(0,slow).map(id=>fmt(nums[id])).join(', ')+'] 是目前的非零数，顺序不变。')});
+  }
+  const res='['+order.map(id=>fmt(nums[id])).join(', ')+']';
+  push({line:3,tag:T('Done','完成'),fast:null,act:[],lift:null,p:n,done:true,msg:T('fast has read all '+n+' number'+(n>1?'s':'')+', so the loop ends. The list is now <b>'+res+'</b>: '+slow+' nonzero'+(slow===1?'':'s')+' in their original order, then '+(n-slow)+' zero'+(n-slow===1?'':'s')+'. The function returns nothing (None), because it changed nums itself.','fast 已读完全部 '+n+' 个数，循环结束。列表现在是 <b>'+res+'</b>：前面是 '+slow+' 个非零数，顺序不变，后面是 '+(n-slow)+' 个 0。函数不返回值（None），因为它直接修改了 nums。')});
+  return out;
+}
+
+function mountMoveZeroes(root){
+  const LEFT=90,W=56,YC=62,SHIFT=22;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=MZ_TEMPLATE;
+  $q('code').innerHTML=MZ_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],cellEls=[],pS,pF,SW=0;
+  const SH=YC+48+66;
+  const sx=slot=>LEFT+slot*W;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+
+  function setup(a){
+    stop();
+    nums=a;steps=buildMzSteps(a);cur=0;
+    const n=a.length;
+    SW=LEFT+Math.max(n,6)*W+20;
+    let h='<div class="rowlabel" style="top:'+(YC+6)+'px"><b>nums</b>'+T('in place','原地修改')+'</div>';
+    for(let k=0;k<n;k++)h+='<span class="aidx" style="left:'+sx(k)+'px;top:'+(YC+56)+'px">'+k+'</span>';
+    stage.innerHTML=h;
+    cellEls=a.map(v=>{const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);stage.appendChild(d);return d});
+    pS=document.createElement('div');pS.className='ptr down';pS.innerHTML='<span></span>';stage.appendChild(pS);
+    pF=document.createElement('div');pF.className='ptr up';pF.innerHTML='<span></span>';stage.appendChild(pF);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const slow=s.slow===null?0:s.slow;
+    s.order.forEach((id,slot)=>{
+      const e=cellEls[id];
+      const dy=s.lift?(s.lift.up===id?-SHIFT:s.lift.down===id?SHIFT:0):0;
+      e.style.transform='translate('+sx(slot)+'px,'+(YC+dy)+'px)';
+      e.style.zIndex=dy?2:1;
+      let c='';
+      if(s.act.includes(slot))c=' act';
+      else if(s.slow!==null&&slot<slow)c=' ok';
+      else if(s.slow!==null&&slot<s.p)c=' alt';
+      e.className='acell'+c;
+    });
+    const ptr=(p,v,label,y)=>{
+      if(v===null||v<0||v>s.order.length){p.style.opacity=0;return}
+      p.style.opacity=1;p.firstChild.textContent=label+' = '+v;
+      p.style.transform='translate('+(sx(v)+24-42)+'px,'+y+'px)';
+    };
+    ptr(pS,s.slow,'slow',YC-34-SHIFT+4);
+    ptr(pF,s.fast,'fast',YC+48+30);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vf').textContent=s.fast===null?'–':s.fast;
+    const vs=$q('vs');const prev=vs.textContent;vs.textContent=s.slow===null?'–':s.slow;
+    if(prev!==vs.textContent){vs.classList.add('pop');setTimeout(()=>vs.classList.remove('pop'),500)}
+    $q('vv').textContent=s.fast===null?'–':fmt(nums[s.order[s.fast]]);
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[0,1,0,3,12]],
+    [T('Single zero','单个 0'),[0]],
+    [T('No zeros','没有 0'),[4,2,7,1]],
+    [T('All zeros','全是 0'),[0,0,0]],
+    [T('Zeros at the end','0 已在末尾'),[5,-3,8,0,0]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'').replace(/[−–]/g,'-');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=-99&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from −99 to 99, separated by commas.','请输入 1 到 12 个 −99 到 99 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountMoveZeroes(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

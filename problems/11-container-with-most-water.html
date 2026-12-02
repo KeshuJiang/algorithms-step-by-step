@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container With Most Water · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='11';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const WATER_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> maxArea(self, height):',
+'        left, right = <span class="nb">0</span>, <span class="nb">len</span>(height) - <span class="nb">1</span>  <span class="cm"># '+T('one wall at each end','两端各一面墙')+'</span>',
+'        result = <span class="nb">0</span>  <span class="cm"># '+T('largest area seen so far','目前见过的最大面积')+'</span>',
+'        <span class="kw">while</span> left < right:  <span class="cm"># '+T('until the walls meet','直到两面墙相遇')+'</span>',
+'            area = <span class="nb">min</span>(height[left], height[right]) * (right - left)  <span class="cm"># '+T('water height × width','水位 × 宽度')+'</span>',
+'            result = <span class="nb">max</span>(result, area)',
+'            <span class="kw">if</span> height[left] < height[right]:  <span class="cm"># '+T('move the shorter wall','移动较矮的墙')+'</span>',
+'                left += <span class="nb">1</span>',
+'            <span class="kw">else</span>:',
+'                right -= <span class="nb">1</span>',
+'        <span class="kw">return</span> result'
+];
+
+const WATER_TEMPLATE=
+'<div class="eyebrow">'+T('Two Pointers','双指针')+' · LeetCode 11</div>'+
+'<h1>'+T('Container with most water','盛最多水的容器')+'</h1>'+
+UI.statement(T('You are given an array <code>height</code> of length n. Line <code>i</code> is a vertical wall of height <code>height[i]</code> standing at position <code>i</code>. Pick two walls that, together with the x-axis, form a container, and return the most water it can hold. The water rises only as high as the shorter wall, so the area is <code>min(height[i], height[j]) × (j − i)</code>. You may not tilt the container.','给定长度为 n 的数组 <code>height</code>。第 <code>i</code> 条线是一面立在位置 <code>i</code>、高为 <code>height[i]</code> 的墙。选出两面墙，与 x 轴一起构成一个容器，返回它最多能装多少水。水位只能到较矮那面墙的高度，所以面积是 <code>min(height[i], height[j]) × (j − i)</code>。容器不能倾斜。'),
+  {input:'height = [1,8,6,2,5,4,8,3,7]',output:'49',explain:T('The walls at index 1 (height 8) and index 8 (height 7) hold min(8, 7) × (8 − 1) = 7 × 7 = 49.','下标 1（高 8）和下标 8（高 7）的两面墙能装 min(8, 7) × (8 − 1) = 7 × 7 = 49。')})+
+UI.approach_(T('<b>Two pointers from both ends.</b> Start with the widest container, walls at the two ends. Its water height is the shorter wall. Now look at any other container that keeps that <b>shorter</b> wall: its partner is closer, so it is narrower, and its water still cannot rise above the shorter wall. So none of them can beat the current area, and the shorter wall is done. Move it one step inward and repeat. Each step rules out one wall, so it is O(n) time and O(1) space, instead of trying all O(n²) pairs.','<b>从两端向中间的双指针。</b>先取最宽的容器，两面墙在两端，水位等于较矮的那面墙。再看任何保留这面<b>较矮</b>墙的其他容器：它的另一面墙更近，所以更窄，而水位仍然不能超过这面矮墙。因此它们都不可能超过当前面积，这面矮墙可以排除了。把它向内移一步，重复。每一步排除一面墙，时间 O(n)，空间 O(1)，不必尝试全部 O(n²) 对。'))+
+'<div class="legend">'+T('<span><b>Bars</b> = walls, taller = higher value</span><span><b>Dark bars</b> = left and right walls</span><span><b>Blue</b> = water in the current container</span><span><b>Orange</b> = shorter wall, about to move</span><span><b>Green dashed box</b> = best container so far</span><span><b>Gray</b> = wall ruled out</span>','<span><b>竖条</b> = 墙，越高数值越大</span><span><b>深色竖条</b> = 左右两面墙</span><span><b>蓝色</b> = 当前容器里的水</span><span><b>橙色</b> = 较矮的墙，即将移动</span><span><b>绿色虚线框</b> = 目前最好的容器</span><span><b>灰色</b> = 已排除的墙</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>left</small><strong id="vl">–</strong></div><div><small>right</small><strong id="vr">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="hin">height</label><input id="hin" style="width:380px" value="1, 8, 6, 2, 5, 4, 8, 3, 7"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   l, r = the two walls; area = water in the current container (null when not computed);
+   best = {l, r, area} of the best container so far; done = walls ruled out; act = shorter wall. */
+function buildWaterSteps(h){
+  const n=h.length;
+  const out=[];
+  let st={l:null,r:null,area:null,result:null,best:null,done:[],act:null,water:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> walls. Pick two of them so the water between them, as high as the shorter wall and as wide as the gap, is as large as possible.','一共有 <b>'+n+'</b> 面墙。选出其中两面，让它们之间的水（高度等于较矮的墙，宽度等于间距）尽可能多。')});
+  push({line:2,tag:T('Setup','初始化'),l:0,r:n-1,msg:T('<b>len(height)</b> is the number of walls, '+n+', so the last index is '+n+' − 1 = <b>'+(n-1)+'</b>. <code>left, right = 0, '+(n-1)+'</code> sets both variables at once. Start with the widest container possible.','<b>len(height)</b> 是墙的数量 '+n+'，所以最后一个下标是 '+n+' − 1 = <b>'+(n-1)+'</b>。<code>left, right = 0, '+(n-1)+'</code> 一次给两个变量赋值。先从最宽的容器开始。')});
+  push({line:3,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> remembers the largest area found so far. It starts at 0.','<b>result</b> 记录目前找到的最大面积，初始为 0。')});
+  let l=0,r=n-1,res=0,best=null,done=[];
+  let first=true;
+  while(true){
+    if(!(l<r)){
+      push({line:4,tag:T('Loop check','循环判断'),area:null,water:false,act:null,msg:T('Is left < right? '+l+' < '+r+' is <b>false</b>: the two walls met, so there is no width left. Stop.','left < right 吗？'+l+' < '+r+' <b>不成立</b>：两面墙相遇了，没有宽度了。停止。')});
+      break;
+    }
+    push({line:4,tag:T('Loop check','循环判断'),area:null,water:false,act:null,msg:T('Is left < right? '+l+' < '+r+' is <b>true</b>, so there is still a container to measure.','left < right 吗？'+l+' < '+r+' <b>成立</b>，还有容器可以测量。')});
+    const a=h[l],b=h[r],m=Math.min(a,b),w=r-l,area=m*w;
+    push({line:5,tag:T('Area','面积'),area,water:true,msg:T((first?'<b>min(x, y)</b> returns the smaller of two numbers. ':'')+'The water can only rise to the shorter wall: min(height['+l+'], height['+r+']) = min('+a+', '+b+') = <b>'+m+'</b>. The width is right − left = '+r+' − '+l+' = <b>'+w+'</b>. area = '+m+' × '+w+' = <b>'+area+'</b>.',(first?'<b>min(x, y)</b> 返回两个数中较小的那个。':'')+'水位只能到较矮的墙：min(height['+l+'], height['+r+']) = min('+a+', '+b+') = <b>'+m+'</b>。宽度是 right − left = '+r+' − '+l+' = <b>'+w+'</b>。area = '+m+' × '+w+' = <b>'+area+'</b>。')});
+    const old=res;res=Math.max(res,area);
+    const better=area>old||best===null;
+    if(better)best={l,r,area};
+    push({line:6,tag:T('Best so far','目前最好'),result:res,best,msg:T((first?'<b>max(x, y)</b> returns the larger of two numbers. ':'')+'max(result, area) = max('+old+', '+area+') = <b>'+res+'</b>. '+(area>old?'A new best container: walls '+l+' and '+r+'.':(best&&best.l===l&&best.r===r?'This is the best container so far.':'The best container is still walls '+best.l+' and '+best.r+'.')),(first?'<b>max(x, y)</b> 返回两个数中较大的那个。':'')+'max(result, area) = max('+old+', '+area+') = <b>'+res+'</b>。'+(area>old?'新的最好容器：墙 '+l+' 和 '+r+'。':(best&&best.l===l&&best.r===r?'这是目前最好的容器。':'最好的容器仍是墙 '+best.l+' 和 '+best.r+'。')))});
+    first=false;
+    if(a<b){
+      push({line:7,tag:T('Which wall moves?','移动哪面墙？'),act:l,msg:T('height['+l+'] = '+a+' < height['+r+'] = '+b+', so the <b>left</b> wall is shorter. Every other container that keeps wall '+l+' has its partner closer than '+r+', so it is narrower than '+w+', and its water still cannot rise above '+a+'. None of them can beat '+area+'. Wall '+l+' is done.','height['+l+'] = '+a+' < height['+r+'] = '+b+'，所以<b>左</b>墙较矮。其他保留墙 '+l+' 的容器，另一面墙都比 '+r+' 更近，宽度小于 '+w+'，水位仍不能超过 '+a+'。它们都不可能超过 '+area+'。墙 '+l+' 可以排除了。')});
+      done=done.concat([l]);l++;
+      push({line:8,tag:T('Move left','移动 left'),l,done,act:null,water:false,area:null,msg:T('<b>left += 1</b> means left = left + 1: left moves from '+(l-1)+' to <b>'+l+'</b>.','<b>left += 1</b> 就是 left = left + 1：left 从 '+(l-1)+' 移到 <b>'+l+'</b>。')});
+    }else{
+      push({line:7,tag:T('Which wall moves?','移动哪面墙？'),act:r,msg:a===b?T('height['+l+'] = '+a+' is not < height['+r+'] = '+b+': the walls are equal, so the code takes the <b>else</b> branch and moves the right wall. That is safe too: every other container that keeps wall '+r+' is narrower and still capped at '+b+', so none can beat '+area+'.','height['+l+'] = '+a+' 不小于 height['+r+'] = '+b+'：两面墙一样高，代码走 <b>else</b> 分支，移动右墙。这同样安全：其他保留墙 '+r+' 的容器都更窄，水位仍不超过 '+b+'，不可能超过 '+area+'。'):T('height['+l+'] = '+a+' is not < height['+r+'] = '+b+', so the <b>right</b> wall is shorter. Every other container that keeps wall '+r+' has its partner closer than '+l+', so it is narrower than '+w+', and its water still cannot rise above '+b+'. None of them can beat '+area+'. Wall '+r+' is done.','height['+l+'] = '+a+' 不小于 height['+r+'] = '+b+'，所以<b>右</b>墙较矮。其他保留墙 '+r+' 的容器，另一面墙都比 '+l+' 更近，宽度小于 '+w+'，水位仍不能超过 '+b+'。它们都不可能超过 '+area+'。墙 '+r+' 可以排除了。')});
+      done=done.concat([r]);r--;
+      push({line:10,tag:T('Move right','移动 right'),r,done,act:null,water:false,area:null,msg:T('<b>right -= 1</b> means right = right − 1: right moves from '+(r+1)+' to <b>'+r+'</b>.','<b>right -= 1</b> 就是 right = right − 1：right 从 '+(r+1)+' 移到 <b>'+r+'</b>。')});
+    }
+  }
+  push({line:11,tag:T('Done','完成'),fin:true,msg:T('Return <b>'+res+'</b>. The best container uses walls '+best.l+' and '+best.r+': min('+h[best.l]+', '+h[best.r]+') × ('+best.r+' − '+best.l+') = '+res+'. It took '+(n-1)+' area checks instead of '+(n*(n-1)/2)+' for every pair.','返回 <b>'+res+'</b>。最好的容器是墙 '+best.l+' 和 '+best.r+'：min('+h[best.l]+', '+h[best.r]+') × ('+best.r+' − '+best.l+') = '+res+'。只算了 '+(n-1)+' 次面积，而不是全部 '+(n*(n-1)/2)+' 对。')});
+  return out;
+}
+
+function mountWater(root){
+  const LEFT=90,W=60,TOP=34,BH=200,BASE=TOP+BH,SH=BASE+100;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=WATER_TEMPLATE;
+  $q('code').innerHTML=WATER_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,h=[],n=0,unit=1,barEls=[],valEls=[],water,best,pL,pR,SW=0;
+  const cx=i=>LEFT+i*W+W/2;
+  const top=v=>BASE-v*unit;
+
+  function setup(a){
+    stop();
+    h=a;n=a.length;steps=buildWaterSteps(a);cur=0;
+    unit=BH/Math.max(1,...a);
+    SW=LEFT+n*W+10;
+    let s='<div class="rowlabel" style="top:'+(TOP+BH/2-20)+'px">'+T('<b>height</b>walls','<b>height</b>墙')+'</div>'+
+      '<div class="cwbase" style="left:'+LEFT+'px;top:'+BASE+'px;width:'+(n*W)+'px"></div>';
+    for(let i=0;i<n;i++)s+='<span class="aidx" style="left:'+(cx(i)-24)+'px;top:'+(BASE+6)+'px">['+i+']</span>';
+    stage.innerHTML=s;
+    barEls=[];valEls=[];
+    a.forEach((v,i)=>{
+      const b=document.createElement('div');b.className='cwbar';
+      const hh=Math.max(2,v*unit);
+      b.style.left=(cx(i)-15)+'px';b.style.top=(BASE-hh)+'px';b.style.height=hh+'px';
+      stage.appendChild(b);barEls[i]=b;
+      const t=document.createElement('div');t.className='cwval';t.textContent=v;
+      t.style.left=(cx(i)-30)+'px';t.style.top=(BASE-hh-18)+'px';
+      stage.appendChild(t);valEls[i]=t;
+    });
+    water=document.createElement('div');water.className='cwwater';water.innerHTML='<span></span>';water.style.opacity=0;stage.appendChild(water);
+    best=document.createElement('div');best.className='cwbest';best.style.opacity=0;stage.appendChild(best);
+    pL=document.createElement('div');pL.className='ptr up';pL.innerHTML='<span></span>';stage.appendChild(pL);
+    pR=document.createElement('div');pR.className='ptr up';pR.innerHTML='<span></span>';stage.appendChild(pR);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function box(el,l,r){
+    const m=Math.min(h[l],h[r]),y=top(m);
+    el.style.left=cx(l)+'px';el.style.width=((r-l)*W)+'px';
+    el.style.top=y+'px';el.style.height=Math.max(0,BASE-y)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    barEls.forEach((b,i)=>{
+      const dim=s.done.includes(i),wall=i===s.l||i===s.r;
+      b.className='cwbar'+(dim?' dim':(s.act===i?' act':(wall&&s.l!==null?' wall':'')));
+      valEls[i].className='cwval'+(dim?' dim':'');
+    });
+    if(s.water&&s.l!==null&&s.r!==null&&s.l<s.r){
+      box(water,s.l,s.r);water.style.opacity=1;
+      water.firstChild.textContent=Math.min(h[s.l],h[s.r])+' × '+(s.r-s.l)+' = '+s.area;
+      water.firstChild.style.display=s.area>0?'':'none';
+    }else water.style.opacity=0;
+    if(s.best){box(best,s.best.l,s.best.r);best.style.opacity=1}else best.style.opacity=0;
+    const ptr=(el,i,name,row)=>{
+      if(i===null){el.style.opacity=0;return}
+      el.style.opacity=1;el.firstChild.textContent=name+' = '+i;
+      el.style.transform='translate('+(cx(i)-42)+'px,'+(BASE+28+row*30)+'px)';
+    };
+    ptr(pL,s.l,'left',0);ptr(pR,s.r,'right',1);
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vl').textContent=s.l===null?'–':s.l;
+    $q('vr').textContent=s.r===null?'–':s.r;
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,8,6,2,5,4,8,3,7]],
+    [T('Two walls','两面墙'),[1,1]],
+    [T('Increasing','递增'),[1,2,3,4,5,6,7,8]],
+    [T('Equal heights','高度相同'),[4,4,4,4,4]],
+    [T('Tall walls inside','高墙在中间'),[2,3,10,5,7,8,9,1]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=2&&a.length<=12&&a.every(x=>x>=0&&x<=20)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('hin').value);
+    if(!a){$q('err').textContent=T('Enter 2 to 12 whole numbers from 0 to 20, separated by commas.','请输入 2 到 12 个 0 到 20 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('hin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('hin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountWater(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4Sum · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='18';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const FOUR_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> fourSum(self, nums, target):',
+'        nums.sort()  <span class="cm"># '+T('sort ascending, in place','原地升序排序')+'</span>',
+'        n = <span class="nb">len</span>(nums)',
+'        result = []',
+'        <span class="kw">for</span> k <span class="kw">in</span> <span class="nb">range</span>(n):  <span class="cm"># '+T('first number','第一个数')+'</span>',
+'            <span class="kw">if</span> nums[k] > target <span class="kw">and</span> nums[k] > <span class="nb">0</span> <span class="kw">and</span> target > <span class="nb">0</span>:  <span class="cm"># '+T('prune','剪枝')+'</span>',
+'                <span class="kw">break</span>',
+'            <span class="kw">if</span> k > <span class="nb">0</span> <span class="kw">and</span> nums[k] == nums[k - <span class="nb">1</span>]:  <span class="cm"># '+T('same first number as before','和上一个第一个数相同')+'</span>',
+'                <span class="kw">continue</span>',
+'            <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(k + <span class="nb">1</span>, n):  <span class="cm"># '+T('second number','第二个数')+'</span>',
+'                <span class="kw">if</span> nums[k] + nums[i] > target <span class="kw">and</span> target > <span class="nb">0</span>:  <span class="cm"># '+T('prune','剪枝')+'</span>',
+'                    <span class="kw">break</span>',
+'                <span class="kw">if</span> i > k + <span class="nb">1</span> <span class="kw">and</span> nums[i] == nums[i - <span class="nb">1</span>]:  <span class="cm"># '+T('same second number','第二个数重复')+'</span>',
+'                    <span class="kw">continue</span>',
+'                left, right = i + <span class="nb">1</span>, n - <span class="nb">1</span>  <span class="cm"># '+T('the last two numbers','最后两个数')+'</span>',
+'                <span class="kw">while</span> left < right:',
+'                    s = nums[k] + nums[i] + nums[left] + nums[right]',
+'                    <span class="kw">if</span> s < target:',
+'                        left += <span class="nb">1</span>  <span class="cm"># '+T('need a bigger sum','需要更大的和')+'</span>',
+'                    <span class="kw">elif</span> s > target:',
+'                        right -= <span class="nb">1</span>  <span class="cm"># '+T('need a smaller sum','需要更小的和')+'</span>',
+'                    <span class="kw">else</span>:',
+'                        result.append([nums[k], nums[i], nums[left], nums[right]])',
+'                        <span class="kw">while</span> left < right <span class="kw">and</span> nums[left] == nums[left + <span class="nb">1</span>]:  <span class="cm"># '+T('skip equal values','跳过相同的值')+'</span>',
+'                            left += <span class="nb">1</span>',
+'                        <span class="kw">while</span> left < right <span class="kw">and</span> nums[right] == nums[right - <span class="nb">1</span>]:',
+'                            right -= <span class="nb">1</span>',
+'                        left += <span class="nb">1</span>',
+'                        right -= <span class="nb">1</span>',
+'        <span class="kw">return</span> result'
+];
+
+const FOUR_TEMPLATE=
+'<div class="eyebrow">'+T('Two Pointers','双指针')+' · LeetCode 18</div>'+
+'<h1>'+T('4Sum','四数之和')+'</h1>'+
+UI.statement(T('Given an integer array <code>nums</code> and an integer <code>target</code>, return every <b>unique</b> quadruple <code>[nums[a], nums[b], nums[c], nums[d]]</code> where <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> are four different indices and the four numbers add up to <code>target</code>. Two quadruples with the same values count as one. You may return them in any order.','给你一个整数数组 <code>nums</code> 和一个整数 <code>target</code>，返回所有<b>不重复</b>的四元组 <code>[nums[a], nums[b], nums[c], nums[d]]</code>，其中 <code>a</code>、<code>b</code>、<code>c</code>、<code>d</code> 是四个互不相同的下标，并且这四个数的和等于 <code>target</code>。数值相同的四元组只算一个。答案可以按任意顺序返回。'),
+  {input:'nums = [1,0,-1,0,-2,2], target = 0',output:'[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]',explain:T('Each of the three quadruples adds up to 0, and no other set of four values does.','这三个四元组的和都是 0，没有别的四个数的组合能凑出 0。')})+
+UI.approach_(T('<b>Sort, then two pointers.</b> 4Sum is 3Sum with one more outer loop. Sort the array, fix the first number with <b>k</b> and the second with <b>i</b>, then find the last two with <b>left</b> and <b>right</b> walking toward each other: if the sum is too small, move <b>left</b> right to a bigger number; if it is too big, move <b>right</b> left. Because equal numbers sit next to each other after sorting, skipping a value that equals its neighbor removes duplicate answers. Two loops times one sweep is O(n³), instead of O(n⁴) for trying every four numbers. The <b>break</b> checks stop early once the sum can only grow, but only when <b>target > 0</b>: with negative numbers, adding more can make the sum smaller, e.g. −4 > −5, yet −4 + (−1) + 0 + 0 = −5.','<b>排序 + 双指针。</b>四数之和就是三数之和外面再套一层循环。先排序，用 <b>k</b> 固定第一个数、<b>i</b> 固定第二个数，再让 <b>left</b> 和 <b>right</b> 相向移动找最后两个数：和太小就把 <b>left</b> 右移到更大的数，和太大就把 <b>right</b> 左移。排序后相同的数挨在一起，跳过和前一个相同的值就能去掉重复答案。两层循环乘一次扫描，时间 O(n³)，而不是逐一尝试四个数的 O(n⁴)。<b>break</b> 剪枝在和只会变大时提前结束，但只在 <b>target > 0</b> 时才成立：有负数时，再加数反而可能让和变小，例如 −4 > −5，但 −4 + (−1) + 0 + 0 = −5。'))+
+'<div class="legend">'+T('<span><b>Blue</b> = nums[k]</span><span><b>Purple</b> = nums[i]</span><span><b>Orange</b> = nums[left], nums[right]</span><span><b>Green</b> = a quadruple that hits target</span><span><b>Gray</b> = duplicate value, skipped</span>','<span><b>蓝色</b> = nums[k]</span><span><b>紫色</b> = nums[i]</span><span><b>橙色</b> = nums[left]、nums[right]</span><span><b>绿色</b> = 和等于 target 的四元组</span><span><b>灰色</b> = 重复的值，跳过</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>k</small><strong id="vk">–</strong></div><div><small>i</small><strong id="vi">–</strong></div><div><small>s</small><strong id="vs">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:300px" value="1, 0, -1, 0, -2, 2"></div>'+
+ '<div><label for="tin">target</label><input id="tin" style="width:90px" value="0"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   order[slot] = original index of the number in that slot (it changes once, at the sort).
+   k, i, l, r are slots in the sorted array (or null). res = quadruples found so far. */
+function buildFourSteps(nums,target){
+  const n=nums.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const par=v=>v<0?'('+fmt(v)+')':fmt(v);
+  const list=arr=>'['+arr.map(fmt).join(', ')+']';
+  const ids=nums.map((v,id)=>({v,id}));
+  const sorted=[...ids].sort((a,b)=>a.v-b.v||a.id-b.id);
+  const a=sorted.map(x=>x.v);
+  const out=[];
+  let st={order:ids.map(x=>x.id),k:null,i:null,l:null,r:null,s:null,eq:'',res:[],skip:null,hit:null,line:1,tag:'',msg:''};
+  let note='';
+  const push=p=>{
+    st={...st,skip:null,hit:null,...p};
+    if(note){st.msg=note+' '+st.msg;note=''}
+    out.push(st);
+  };
+  push({line:1,tag:T('The problem','题目'),msg:T('Find every unique set of four numbers in '+list(nums)+' that adds up to target = <b>'+fmt(target)+'</b>.','在 '+list(nums)+' 中找出所有和为 target = <b>'+fmt(target)+'</b> 的不重复四元组。')});
+  push({line:2,tag:T('Sort','排序'),order:sorted.map(x=>x.id),msg:T('<b>nums.sort()</b> sorts the list in place, smallest first: it becomes '+list(a)+'. Now a bigger index means a bigger (or equal) number, and equal numbers sit side by side.','<b>nums.sort()</b> 把列表原地按从小到大排序，变成 '+list(a)+'。现在下标越大，数就越大（或相等），相同的数也挨在一起。')});
+  push({line:3,tag:T('Setup','初始化'),msg:T('n = len(nums) = <b>'+n+'</b>.','n = len(nums) = <b>'+n+'</b>。')});
+  push({line:4,tag:T('Setup','初始化'),msg:T('<b>result</b> starts as an empty list.','<b>result</b> 初始化为空列表。')});
+  const res=[];
+  let firstK=true,firstI=true,firstBreak=true,firstCont=true,firstMove=true;
+  for(let k=0;k<n;k++){
+    const clr={k,i:null,l:null,r:null,s:null,eq:''};
+    if(a[k]>target&&a[k]>0&&target>0){
+      push({...clr,line:7,tag:T('Prune','剪枝'),msg:T('nums['+k+'] = <b>'+fmt(a[k])+'</b> > target = '+fmt(target)+', and both are positive. Every later number is at least '+fmt(a[k])+', so any four numbers from here add up to more than target. '+(firstBreak?'<b>break</b> leaves the loop completely (unlike continue, which only skips one round), ':'<b>break</b> ')+'ends the k loop.','nums['+k+'] = <b>'+fmt(a[k])+'</b> > target = '+fmt(target)+'，而且两者都是正数。后面的数都不小于 '+fmt(a[k])+'，所以从这里取四个数，和一定超过 target。'+(firstBreak?'<b>break</b> 直接跳出整个循环（continue 只跳过这一轮），':'<b>break</b> ')+'结束 k 循环。')});
+      firstBreak=false;
+      break;
+    }
+    if(k>0&&a[k]===a[k-1]){
+      push({...clr,line:9,tag:T('Skip duplicate','跳过重复'),skip:k,msg:T('nums['+k+'] = '+fmt(a[k])+' equals nums['+(k-1)+']. Every quadruple that starts with '+fmt(a[k])+' was already found when k was '+(k-1)+'. '+(firstCont?'<b>continue</b> skips the rest of this round and goes straight to the next k.':'<b>continue</b> to the next k.'),'nums['+k+'] = '+fmt(a[k])+' 与 nums['+(k-1)+'] 相同。以 '+fmt(a[k])+' 开头的四元组在 k = '+(k-1)+' 时已经找过了。'+(firstCont?'<b>continue</b> 跳过本轮剩下的代码，直接进入下一个 k。':'<b>continue</b> 进入下一个 k。'))});
+      firstCont=false;
+      continue;
+    }
+    let why='';
+    if(a[k]>target)why=T(' nums[k] is already bigger than target, but the prune does not fire: '+(target<=0?'target is not positive, ':'nums[k] is not positive, ')+'and adding negative or zero numbers can still bring the sum down to '+fmt(target)+'.',' nums[k] 已经比 target 大，但剪枝不会触发：'+(target<=0?'target 不是正数，':'nums[k] 不是正数，')+'再加上负数或 0，和仍可能降到 '+fmt(target)+'。');
+    push({...clr,line:5,tag:T('First number','第一个数'),msg:T((firstK?'<b>range(n)</b> counts k = 0, 1, …, '+(n-1)+'. ':'')+'k = '+k+': fix nums['+k+'] = <b>'+fmt(a[k])+'</b> as the first number.'+why,(firstK?'<b>range(n)</b> 依次给出 k = 0, 1, …, '+(n-1)+'。':'')+'k = '+k+'：固定 nums['+k+'] = <b>'+fmt(a[k])+'</b> 作为第一个数。'+why)});
+    firstK=false;
+    for(let i=k+1;i<n;i++){
+      const ci={k,i,l:null,r:null,s:null,eq:''};
+      if(a[k]+a[i]>target&&target>0){
+        push({...ci,line:12,tag:T('Prune','剪枝'),msg:T('nums[k] + nums[i] = '+par(a[k])+' + '+par(a[i])+' = <b>'+fmt(a[k]+a[i])+'</b> > target = '+fmt(target)+' > 0. The two numbers still to add are at least nums[i] = '+fmt(a[i])+', which is positive here, so the sum only grows. <b>break</b> ends the i loop; the k loop goes on.','nums[k] + nums[i] = '+par(a[k])+' + '+par(a[i])+' = <b>'+fmt(a[k]+a[i])+'</b> > target = '+fmt(target)+' > 0。还要加的两个数都不小于 nums[i] = '+fmt(a[i])+'，这里它是正数，所以和只会更大。<b>break</b> 结束 i 循环，k 循环继续。')});
+        break;
+      }
+      if(i>k+1&&a[i]===a[i-1]){
+        push({...ci,line:14,tag:T('Skip duplicate','跳过重复'),skip:i,msg:T('nums['+i+'] = '+fmt(a[i])+' equals nums['+(i-1)+'], so with the same first number it would find the same quadruples again. <b>continue</b> to the next i.','nums['+i+'] = '+fmt(a[i])+' 与 nums['+(i-1)+'] 相同，第一个数也一样，会再找到同样的四元组。<b>continue</b> 进入下一个 i。')});
+        continue;
+      }
+      let l=i+1,r=n-1;
+      push({...ci,l,r,line:15,tag:T('Second number','第二个数'),msg:T((firstI?'<b>range(k + 1, n)</b> counts from k + 1 up to n − 1 (it stops before n), so i always starts right after k. ':'')+'i = '+i+': fix nums['+i+'] = <b>'+fmt(a[i])+'</b>. <b>left, right = i + 1, n − 1</b> sets both at once: left = '+l+', right = '+r+'.'+(l<r?'':' left is not less than right, so there is no pair left and the while loop does not run.'),(firstI?'<b>range(k + 1, n)</b> 从 k + 1 数到 n − 1（不含 n），所以 i 总是紧跟在 k 后面。':'')+'i = '+i+'：固定 nums['+i+'] = <b>'+fmt(a[i])+'</b>。<b>left, right = i + 1, n − 1</b> 同时给两个变量赋值：left = '+l+'，right = '+r+'。'+(l<r?'':' left 不小于 right，已经凑不出一对，while 循环不会执行。'))});
+      firstI=false;
+      let ran=false;
+      while(l<r){
+        ran=true;
+        const s=a[k]+a[i]+a[l]+a[r];
+        const eq='s = '+par(a[k])+' + '+par(a[i])+' + '+par(a[l])+' + '+par(a[r])+' = '+fmt(s);
+        const sumTxt='s = '+par(a[k])+' + '+par(a[i])+' + '+par(a[l])+' + '+par(a[r])+' = <b>'+fmt(s)+'</b>';
+        if(s<target){
+          push({k,i,l,r,s,eq:eq+' < '+fmt(target),line:19,tag:T('Too small','太小'),msg:T(sumTxt+' < target. '+(firstMove?'The list is sorted, so moving left one step right picks a bigger number: ':'')+'<b>left += 1</b>.',sumTxt+' < target。'+(firstMove?'列表已排序，left 右移一步就会换成更大的数：':'')+'<b>left += 1</b>。')});
+          firstMove=false;l++;
+        }else if(s>target){
+          push({k,i,l,r,s,eq:eq+' > '+fmt(target),line:21,tag:T('Too big','太大'),msg:T(sumTxt+' > target. '+(firstMove?'Moving right one step left picks a smaller number: ':'')+'<b>right −= 1</b>.',sumTxt+' > target。'+(firstMove?'right 左移一步就会换成更小的数：':'')+'<b>right −= 1</b>。')});
+          firstMove=false;r--;
+        }else{
+          const q=[a[k],a[i],a[l],a[r]];res.push(q);
+          push({k,i,l,r,s,eq:eq+' = '+fmt(target)+' ✓',res:res.slice(),hit:[k,i,l,r],line:23,tag:T('Found','找到'),msg:T(sumTxt+' = target! <b>result.append(…)</b> adds '+list(q)+' to the end of result.',sumTxt+' = target！<b>result.append(…)</b> 把 '+list(q)+' 加到 result 末尾。')});
+          const l0=l;
+          while(l<r&&a[l]===a[l+1])l++;
+          if(l!==l0)push({k,i,l,r,s:null,eq:'',line:25,tag:T('Skip duplicate','跳过重复'),msg:T('nums[left] = '+fmt(a[l0])+' repeats, and pairing the same value again would only rebuild '+list(q)+'. left moves from '+l0+' to <b>'+l+'</b>. The loop checks <b>left < right</b> first, and Python stops at the first false part of an <b>and</b>, so nums[left + 1] is never read past right.','nums[left] = '+fmt(a[l0])+' 重复了，再用同样的值只会重新得到 '+list(q)+'。left 从 '+l0+' 移到 <b>'+l+'</b>。循环先检查 <b>left < right</b>，而 Python 的 <b>and</b> 遇到第一个假条件就停，所以不会越过 right 去读 nums[left + 1]。')});
+          const r0=r;
+          while(l<r&&a[r]===a[r-1])r--;
+          if(r!==r0)push({k,i,l,r,s:null,eq:'',line:27,tag:T('Skip duplicate','跳过重复'),msg:T('nums[right] = '+fmt(a[r0])+' repeats too: right moves from '+r0+' to <b>'+r+'</b>.','nums[right] = '+fmt(a[r0])+' 也重复了：right 从 '+r0+' 移到 <b>'+r+'</b>。')});
+          l++;r--;
+          push({k,i,l,r,s:null,eq:'',line:28,tag:T('Move both','同时移动'),msg:T('<b>left += 1</b> and <b>right −= 1</b>: both step inward to look for a new pair. left = '+l+', right = '+r+'.','<b>left += 1</b>，<b>right −= 1</b>：两个指针同时向内移动，寻找新的一对。left = '+l+'，right = '+r+'。')});
+        }
+      }
+      if(ran)note=T('left ('+l+') is no longer less than right ('+r+'), so the while loop for i = '+i+' is over.','left（'+l+'）不再小于 right（'+r+'），i = '+i+' 的 while 循环结束。');
+    }
+  }
+  push({k:null,i:null,l:null,r:null,s:null,eq:'',line:30,tag:T('Done','完成'),done:true,msg:T('Return <b>'+(res.length?'['+res.map(list).join(', ')+']':'[]')+'</b>: '+(res.length?res.length+' unique quadruple'+(res.length>1?'s':''):'no four numbers add up to '+fmt(target))+'.','返回 <b>'+(res.length?'['+res.map(list).join(', ')+']':'[]')+'</b>：'+(res.length?'共 '+res.length+' 个不重复的四元组':'没有四个数的和等于 '+fmt(target))+'。')});
+  return out;
+}
+
+function mountFourSum(root){
+  const LEFT=96,W=64,RY=66,PK=0,PI=30,PL=146,PR=176,EQY=212,RHY=246,CHY=272,CHW=138,CHH=38;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=FOUR_TEMPLATE;
+  $q('code').innerHTML=FOUR_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],cellEls=[],ptr={},eqEl,chipEls=[],SW=0,SH=0,perRow=1;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const cx=j=>LEFT+j*W+W/2;
+
+  function setup(a,target){
+    stop();
+    nums=a;steps=buildFourSteps(a,target);cur=0;
+    const n=a.length,maxRes=steps[steps.length-1].res.length;
+    SW=Math.max(LEFT+(n+1)*W+10,LEFT+3*CHW+10);
+    perRow=Math.max(1,Math.floor((SW-LEFT)/CHW));
+    SH=CHY+Math.max(1,Math.ceil(maxRes/perRow))*CHH+6;
+    let h='<div class="rowlabel" style="top:'+(RY+4)+'px">'+T('<b>nums</b>','<b>nums</b>')+'<span class="f4tg">target = '+fmt(target)+'</span></div>';
+    for(let j=0;j<n;j++)h+='<div class="aidx" style="left:'+(LEFT+j*W+8)+'px;top:'+(RY+56)+'px">['+j+']</div>';
+    h+='<div class="rowlabel" style="top:'+(RHY-2)+'px"><b>result</b></div>';
+    h+='<div class="f4eq" id="f4eq" style="left:'+LEFT+'px;top:'+EQY+'px"></div>';
+    h+='<div class="f4none" id="f4none" style="left:'+LEFT+'px;top:'+(RHY+2)+'px">[ ]</div>';
+    stage.innerHTML=h;
+    eqEl=stage.querySelector('#f4eq');
+    cellEls=a.map(v=>{const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);stage.appendChild(d);return d});
+    ptr={};
+    [['k','f4k down',PK],['i','f4i down',PI],['l','f4l up',PL],['r','f4r up',PR]].forEach(([key,cls,y])=>{
+      const p=document.createElement('div');p.className='ptr '+cls;p.innerHTML='<span></span>';p.style.opacity=0;p.dataset.y=y;stage.appendChild(p);ptr[key]=p;
+    });
+    chipEls=[];
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    s.order.forEach((id,slot)=>{
+      const e=cellEls[id];
+      e.style.transform='translate('+(LEFT+slot*W+8)+'px,'+RY+'px)';
+      let c='acell';
+      if(s.hit&&s.hit.includes(slot))c+=' ok';
+      else if(s.skip===slot)c+=' dim';
+      else if(slot===s.k)c+=' alt';
+      else if(slot===s.i)c+=' win';
+      else if(slot===s.l||slot===s.r)c+=(s.l!==null&&s.l<s.r)?' act':'';
+      e.className=c;
+    });
+    const names={k:'k',i:'i',l:'left',r:'right'};
+    for(const key in ptr){
+      const p=ptr[key],v=s[key];
+      if(v===null){p.style.opacity=0;continue}
+      p.style.opacity=(key==='l'||key==='r')&&!(s.l<s.r)?.45:1;
+      p.firstChild.textContent=names[key]+' = '+v;
+      p.style.transform='translate('+(cx(v)-42)+'px,'+p.dataset.y+'px)';
+    }
+    eqEl.textContent=s.eq;
+    eqEl.className='f4eq'+(s.eq.includes('✓')?' hit':'');
+    while(chipEls.length<s.res.length){
+      const c=document.createElement('div');c.className='hent';stage.appendChild(c);chipEls.push(c);
+    }
+    chipEls.forEach((c,j)=>{
+      const q=s.res[j];
+      if(!q){c.style.opacity=0;return}
+      c.style.opacity=1;
+      c.innerHTML='<span class="hk">['+q.map(fmt).join(', ')+']</span>';
+      c.className='hent'+(s.hit&&j===s.res.length-1?' ok new':'');
+      c.style.transform='translate('+(LEFT+(j%perRow)*CHW)+'px,'+(CHY+Math.floor(j/perRow)*CHH)+'px)';
+    });
+    stage.querySelector('#f4none').style.opacity=s.res.length?0:1;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vk').textContent=s.k===null?'–':s.k;
+    $q('vi').textContent=s.i===null?'–':s.i;
+    const vs=$q('vs');const prev=vs.textContent;vs.textContent=s.s===null?'–':fmt(s.s);
+    if(prev!==vs.textContent&&s.s!==null){vs.classList.add('pop');setTimeout(()=>vs.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,0,-1,0,-2,2],0],
+    [T('All the same','全部相同'),[2,2,2,2,2],8],
+    [T('Negative target','负数 target'),[-4,-1,0,0,3],-5],
+    [T('Many duplicates','大量重复'),[-3,-1,-1,0,0,1,1,3],0],
+    [T('Pruning, no answer','剪枝，无解'),[5,1,4,2,6],3]
+  ];
+  const toInt=t=>{t=t.trim().replace(/[−–]/g,'-');return /^-?\d+$/.test(t)?parseInt(t,10):null};
+  function parseNums(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!t)return null;
+    const a=t.split(',').map(toInt);
+    return a.length>=4&&a.length<=8&&a.every(x=>x!==null&&x>=-9&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const a=parseNums($q('nin').value),tg=toInt($q('tin').value);
+    if(!a){$q('err').textContent=T('Enter 4 to 8 whole numbers from −9 to 9, separated by commas.','请输入 4 到 8 个 −9 到 9 之间的整数，用逗号分隔。');return false}
+    if(tg===null||tg<-20||tg>20){$q('err').textContent=T('Enter a whole number target from −20 to 20.','请输入 −20 到 20 之间的整数 target。');return false}
+    $q('err').textContent='';setup(a,tg);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');$q('tin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountFourSum(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
