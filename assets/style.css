@@ -662,3 +662,68 @@ h2.sec{font:600 22px Fraunces,serif;margin:36px 0 4px}
 .vbcmp{position:absolute;font:500 13px 'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;transition:opacity .25s}
 .vbcmp .ok{color:#56703f}
 .vbcmp .bad{color:#b4452a}
+
+/* ---------- 122 best time to buy and sell stock II ---------- */
+#stsvg{position:absolute;left:0;top:0;overflow:visible}
+.stseg{stroke:#ddd0bf;stroke-width:2.5;stroke-linecap:round;transition:stroke .35s,stroke-width .25s}
+.stseg.up{stroke:#86a672;stroke-width:3.5}
+.stseg.down{stroke:#d3a3ad}
+.stseg.flat{stroke:#bcb1a2;stroke-dasharray:4 5}
+.stseg.act{stroke:var(--accent);stroke-width:4}
+.stdot{fill:#ecd3b0;stroke:#3a2a1c;stroke-opacity:.35;stroke-width:1.2;transition:fill .35s}
+.stpt.on .stdot{fill:#f4a67e}
+.stpt.trade .stdot{fill:#bcd6a8}
+.stdiff{font:500 11px 'JetBrains Mono',monospace;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;transition:opacity .3s}
+.stdiff.up{fill:#56703f}.stdiff.down{fill:#a8505f}.stdiff.flat{fill:var(--muted)}
+.stday{font:400 11px 'JetBrains Mono',monospace;fill:var(--muted);text-anchor:middle}
+.stbr path{fill:none;stroke:#56703f;stroke-width:1.8;stroke-linejoin:round}
+.stbr text{font:600 12px 'JetBrains Mono',monospace;fill:#56703f;text-anchor:middle}
+.stblk{position:absolute;height:26px;border-radius:6px;background:#bcd6a8;border:1.2px solid rgba(58,42,28,.3);display:flex;align-items:center;justify-content:center;font:500 11px 'JetBrains Mono',monospace;color:#3a2a1c;box-shadow:0 0 0 3px transparent;transition:left .35s,width .35s,opacity .3s,box-shadow .25s;overflow:hidden}
+.stblk.new{box-shadow:0 0 0 3px var(--accent)}
+.sttot{position:absolute;font:600 13px 'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;transition:left .35s}
+@media(prefers-reduced-motion:reduce){.stseg,.stdot,.stblk,.sttot{transition-duration:.01s}}
+
+/* ---------- 435 non-overlapping intervals ---------- */
+.mbar.nolive{--ring:var(--accent)}
+.mbar.nogone{--t:#e6ddd1;--l:#d2c7b8;opacity:.5}
+.mrow.nogoner .mlab{text-decoration:line-through;color:#b4452a}
+.noghost{position:absolute;top:0;height:22px;border:1.5px dashed #b8ab9a;border-radius:6px;pointer-events:none;transition:left .5s cubic-bezier(.5,0,.2,1),width .5s cubic-bezier(.5,0,.2,1),opacity .3s}
+.noxx{position:absolute;top:-2px;font:700 15px/1 Inter,sans-serif;color:#b4452a;pointer-events:none;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){.noghost{transition-duration:.01s}}
+
+/* ---------- 45 jump game II ---------- */
+.j2band{position:absolute;left:0;top:0;height:14px;border-radius:7px;transition:left .45s cubic-bezier(.5,0,.2,1),width .45s cubic-bezier(.5,0,.2,1),opacity .3s;pointer-events:none}
+.j2band.cur{background:#bcd6a8;border:1px solid #9cbc87}
+.j2band.nxt{background:rgba(213,200,232,.55);border:1.5px dashed #b3a2cf}
+.j2blab{position:absolute;left:0;top:0;font:500 11px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap;transition:left .45s cubic-bezier(.5,0,.2,1),opacity .3s;pointer-events:none}
+.j2ans{position:absolute;font:500 13px 'JetBrains Mono',monospace;color:var(--muted)}
+.j2ans b{font:600 20px Fraunces,serif;color:var(--ink);margin-left:4px}
+.j2arc{fill:none;stroke-width:2.5;stroke-linecap:round}
+.j2arc.cand{stroke:var(--accent);stroke-dasharray:5 5}
+.j2arc.fin{stroke:#6f9a5a;stroke-width:3}
+@media(prefers-reduced-motion:reduce){.j2band,.j2blab{transition-duration:.01s}}
+
+/* ---------- 53 maximum subarray ---------- */
+.msband{position:absolute;top:38px;height:92px;border-radius:14px;background:rgba(213,200,232,.35);border:1.5px solid #b3a2cf;pointer-events:none;transition:left .45s cubic-bezier(.5,0,.2,1),width .45s cubic-bezier(.5,0,.2,1),opacity .35s}
+.mssum{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:500 11px 'JetBrains Mono',monospace;color:#6b5a8e;white-space:nowrap}
+.msbest{position:absolute;height:24px;border-radius:7px;background:#bcd6a8;border:1.2px solid rgba(58,42,28,.3);box-shadow:0 4px 0 #9cbc87;display:flex;align-items:center;justify-content:center;font:500 11px 'JetBrains Mono',monospace;color:#3a2a1c;white-space:nowrap;transition:left .45s cubic-bezier(.5,0,.2,1),width .45s cubic-bezier(.5,0,.2,1),opacity .3s}
+.mschart{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.msaxis{stroke:rgba(58,42,28,.35);stroke-width:1.5}
+.msres{stroke:#86a672;stroke-width:1.5;stroke-dasharray:5 5}
+.mstick{font:400 11px 'JetBrains Mono',monospace;fill:var(--muted);text-anchor:end}
+.mstick.res{text-anchor:start;fill:#56703f}
+.msline{fill:none;stroke:#b3a2cf;stroke-width:2}
+.msdot{fill:#d5c8e8;stroke:#8f7bb5;stroke-width:1.2}
+.msdot.neg{fill:#e6ddd1;stroke:#a89886}
+@media(prefers-reduced-motion:reduce){.msband,.msbest{transition-duration:.01s}}
+
+/* ---------- 55 jump game ---------- */
+.jgband{position:absolute;height:64px;border-radius:14px;background:rgba(134,166,114,.22);border:1.5px solid rgba(134,166,114,.55);transition:width .45s cubic-bezier(.5,0,.2,1),opacity .3s,background .3s}
+.jgband.win{background:rgba(134,166,114,.38)}
+.jgarc{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:opacity .25s}
+.jgarc.new{animation:draw .5s ease-out both}
+.jgarct{font:600 12px 'JetBrains Mono',monospace;fill:#c96f46;text-anchor:middle;transition:opacity .25s}
+.jggoal{position:absolute;left:0;top:0;width:48px;text-align:center;font:600 11px 'JetBrains Mono',monospace;color:var(--accent)}
+.ptr.jgcov span{background:#6f9a5a}
+.ptr.jgcov.down span:after{border-top-color:#6f9a5a}
+@media(prefers-reduced-motion:reduce){.jgband{transition-duration:.01s}.jgarc.new{animation:none}}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Time to Buy and Sell Stock II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='122';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const STOCK_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> maxProfit(self, prices):',
+'        result = <span class="nb">0</span>  <span class="cm"># '+T('total profit collected so far','目前收集到的总利润')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(prices)):  <span class="cm"># '+T('i = 1, 2, …, n − 1: each day vs. the day before','i = 1, 2, …, n − 1：每天和前一天比较')+'</span>',
+'            result += <span class="nb">max</span>(prices[i] - prices[i - <span class="nb">1</span>], <span class="nb">0</span>)  <span class="cm"># '+T('keep a gain, ignore a loss','有涨就收下，下跌就忽略')+'</span>',
+'        <span class="kw">return</span> result'
+];
+
+const STOCK_TEMPLATE=
+'<div class="eyebrow">'+T('Greedy','贪心')+' · LeetCode 122</div>'+
+'<h1>'+T('Best time to buy and sell stock II','买卖股票的最佳时机 II')+'</h1>'+
+UI.statement(T('You are given an array <code>prices</code>, where <code>prices[i]</code> is the price of a stock on day <code>i</code>. Each day you may buy and/or sell, but you can hold at most one share at a time (you may sell and buy again on the same day). Return the maximum total profit you can make.','给你一个数组 <code>prices</code>，其中 <code>prices[i]</code> 是某支股票第 <code>i</code> 天的价格。每天你都可以买入和/或卖出，但任何时候最多只能持有一股（可以在同一天卖出后再买入）。返回你能获得的最大总利润。'),
+  {input:'prices = [7,1,5,3,6,4]',output:'7',explain:T('Buy on day 1 (price 1) and sell on day 2 (price 5): +4. Buy on day 3 (price 3) and sell on day 4 (price 6): +3. Total 7.','第 1 天以 1 买入，第 2 天以 5 卖出：+4。第 3 天以 3 买入，第 4 天以 6 卖出：+3。共 7。')})+
+UI.approach_(T('<b>Greedy: collect every rise.</b> The profit of buying on day a and selling on day b is prices[b] − prices[a], and that equals the sum of the daily changes in between: (prices[a+1] − prices[a]) + … + (prices[b] − prices[b−1]). So any set of trades earns a sum of daily changes, each counted at most once, which can never beat the sum of <b>all the positive</b> daily changes. And that sum is reachable: hold the share through every rising stretch and stay out on falling days. So the greedy choice "take today\'s change if it is a gain" is always safe. One pass: O(n) time, O(1) space.','<b>贪心：收下每一段上涨。</b>第 a 天买入、第 b 天卖出的利润是 prices[b] − prices[a]，它正好等于中间每天涨跌之和：(prices[a+1] − prices[a]) + … + (prices[b] − prices[b−1])。所以任何一组交易的利润都是若干天涨跌之和，每天最多算一次，不可能超过<b>所有正的</b>每日涨幅之和。而这个和是可以达到的：在每段上涨期间持有，下跌的日子不持有。所以"今天涨了就收下"这个贪心选择总是安全的。只需一次遍历：时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Each dot</b> = one day\'s price</span><span><b>Orange</b> = the day pair being compared</span><span><b>Green line</b> = a gain, added</span><span><b>Pink line</b> = a loss, skipped</span><span><b>Green blocks</b> = profit collected</span>','<span><b>每个点</b> = 某一天的价格</span><span><b>橙色</b> = 正在比较的相邻两天</span><span><b>绿线</b> = 上涨，收下</span><span><b>粉线</b> = 下跌，忽略</span><span><b>绿色方块</b> = 收集到的利润</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>diff</small><strong id="vdiff">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="pin">prices</label><input id="pin" style="width:380px" value="7, 1, 5, 3, 6, 4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   segs[j] (j = 1..n−1) is the state of the change from day j−1 to day j:
+   undefined (not looked at yet), 'up' (gain, added), 'down' (loss, skipped) or 'flat' (no change).
+   gains lists the collected changes in order; runs (last step only) are the equivalent trades. */
+function buildStockSteps(prices){
+  const n=prices.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={i:null,act:null,diff:null,result:null,segs:[],gains:[],runs:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Prices for <b>'+n+'</b> day'+(n>1?'s':'')+'. You may hold at most one share at a time, but trade as often as you like. What is the most profit you can make?','共 <b>'+n+'</b> 天的价格。任何时候最多持有一股，但交易次数不限。最多能赚多少？')});
+  push({line:2,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> = 0. No profit yet.','<b>result</b> = 0，还没有利润。')});
+  if(n<2){
+    push({line:3,tag:T('Loop','循环'),msg:T('range(1, len(prices)) = range(1, 1) is empty: with a single day there is no day before it to compare with, so the loop body never runs.','range(1, len(prices)) = range(1, 1) 是空的：只有一天，没有前一天可以比较，循环体一次都不执行。')});
+  }
+  let res=0;
+  for(let i=1;i<n;i++){
+    const a=prices[i-1],b=prices[i],d=b-a;
+    const intro=i===1?T('range(1, len(prices)) gives i = 1, 2, …, '+(n-1)+'. It starts at 1, not 0, because day i is compared with day i − 1, and day 0 has no day before it. ','range(1, len(prices)) 产生 i = 1, 2, …, '+(n-1)+'。从 1 而不是 0 开始，因为第 i 天要和第 i − 1 天比较，而第 0 天前面没有日子。'):'';
+    push({line:3,tag:T('Next day','下一天'),i,act:i,diff:null,msg:intro+T('Compare day '+(i-1)+' (price <b>'+a+'</b>) with day '+i+' (price <b>'+b+'</b>).','比较第 '+(i-1)+' 天（价格 <b>'+a+'</b>）和第 '+i+' 天（价格 <b>'+b+'</b>）。')});
+    const segs=st.segs.slice();
+    const maxNote=i===1?T(' (max(x, 0) returns the larger of the two, so a negative change becomes 0.)','（max(x, 0) 返回两者中较大的那个，所以负的变化会变成 0。）'):'';
+    if(d>0){
+      res+=d;segs[i]='up';
+      push({line:4,tag:T('Gain','上涨'),diff:d,segs,result:res,gains:st.gains.concat([{j:i,d}]),msg:T('prices['+i+'] − prices['+(i-1)+'] = '+b+' − '+a+' = <b>+'+d+'</b>. max('+d+', 0) = '+d+maxNote+' Holding the share from day '+(i-1)+' to day '+i+' earns '+d+', so take it: <b>result</b> = '+(res-d)+' + '+d+' = <b>'+res+'</b>.','prices['+i+'] − prices['+(i-1)+'] = '+b+' − '+a+' = <b>+'+d+'</b>。max('+d+', 0) = '+d+maxNote+'从第 '+(i-1)+' 天持有到第 '+i+' 天能赚 '+d+'，收下：<b>result</b> = '+(res-d)+' + '+d+' = <b>'+res+'</b>。')});
+    }else{
+      segs[i]=d<0?'down':'flat';
+      push({line:4,tag:d<0?T('Loss','下跌'):T('No change','持平'),diff:d,segs,msg:T('prices['+i+'] − prices['+(i-1)+'] = '+b+' − '+a+' = <b>'+fmt(d)+'</b>. max('+fmt(d)+', 0) = 0'+maxNote+' '+(d<0?'Holding through this day would lose money, so we simply do not hold:':'Nothing to gain on this day:')+' <b>result</b> stays <b>'+res+'</b>.','prices['+i+'] − prices['+(i-1)+'] = '+b+' − '+a+' = <b>'+fmt(d)+'</b>。max('+fmt(d)+', 0) = 0'+maxNote+(d<0?'这一天持有会亏钱，所以干脆不持有：':'这一天没有可赚的：')+'<b>result</b> 仍为 <b>'+res+'</b>。')});
+    }
+  }
+  /* Equivalent trades: each maximal run of consecutive gains = buy at its start, sell at its end. */
+  const runs=[];
+  for(let j=1;j<n;j++){
+    if(st.segs[j]!=='up')continue;
+    if(runs.length&&runs[runs.length-1].sell===j-1)runs[runs.length-1].sell=j;
+    else runs.push({buy:j-1,sell:j});
+  }
+  runs.forEach(r=>{r.profit=prices[r.sell]-prices[r.buy]});
+  let tail;
+  if(!runs.length)tail=T('The price never went up from one day to the next, so the best plan is to never buy.','价格从来没有比前一天高过，所以最好的做法是不买。');
+  else tail=T('Those gains are the same as these trades: '+runs.map(r=>'buy day '+r.buy+' ('+prices[r.buy]+'), sell day '+r.sell+' ('+prices[r.sell]+'): +'+r.profit).join('; ')+'.','这些涨幅等价于以下交易：'+runs.map(r=>'第 '+r.buy+' 天买入（'+prices[r.buy]+'），第 '+r.sell+' 天卖出（'+prices[r.sell]+'）：+'+r.profit).join('；')+'。');
+  push({line:5,tag:T('Done','完成'),i:null,act:null,diff:null,runs,done:true,msg:T('Return <b>'+res+'</b>. ','返回 <b>'+res+'</b>。')+tail});
+  return out;
+}
+
+function mountStock(root){
+  const LEFT=90,W=64,CT=64,CH=160,R=14;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=STOCK_TEMPLATE;
+  $q('code').innerHTML=STOCK_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,prices=[],segEls=[],diffEls=[],ptEls=[],blkEls=[],brG,ptr,totEl,SW=0,SH=0,unit=14,BARY=0;
+  const cx=j=>LEFT+j*W+W/2;
+  let cy=()=>0;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+
+  function setup(p){
+    stop();
+    prices=p;steps=buildStockSteps(p);cur=0;
+    const n=p.length,mx=Math.max(1,...p);
+    cy=v=>CT+(1-v/mx)*CH;
+    SW=LEFT+Math.max(n,5)*W+10;
+    BARY=CT+CH+92;SH=BARY+44;
+    const totalGain=p.reduce((s,v,j)=>s+(j&&v>p[j-1]?v-p[j-1]:0),0);
+    unit=Math.min(18,Math.max(2,(SW-LEFT-70)/Math.max(1,totalGain)));
+    stage.innerHTML='<div class="rowlabel" style="top:'+(CT+CH/2-20)+'px">'+T('<b>prices</b>by day','<b>prices</b>每天价格')+'</div>'+
+      '<div class="rowlabel" style="top:'+(BARY-2)+'px">'+T('<b>result</b>profit','<b>result</b>利润')+'</div>';
+    const svg=el('svg',{id:'stsvg',width:SW,height:SH});
+    brG=el('g',{class:'stbr'});svg.appendChild(brG);
+    segEls=[];diffEls=[];ptEls=[];
+    for(let j=1;j<n;j++){
+      const s=el('line',{class:'stseg',x1:cx(j-1),y1:cy(p[j-1]),x2:cx(j),y2:cy(p[j])});svg.appendChild(s);segEls[j]=s;
+    }
+    for(let j=1;j<n;j++){
+      const d=p[j]-p[j-1];
+      const t=el('text',{class:'stdiff',x:(cx(j-1)+cx(j))/2,y:Math.min(cy(p[j-1]),cy(p[j]))-10});t.textContent=d>0?'+'+d:fmt(d);svg.appendChild(t);diffEls[j]=t;
+    }
+    p.forEach((v,j)=>{
+      const g=el('g',{class:'stpt'});
+      g.appendChild(el('circle',{class:'stdot',cx:cx(j),cy:cy(v),r:R}));
+      const t=el('text',{class:'num',x:cx(j),y:cy(v)+4.5});t.textContent=v;g.appendChild(t);
+      svg.appendChild(g);ptEls[j]=g;
+      const ix=el('text',{class:'stday',x:cx(j),y:CT+CH+38});ix.textContent='['+j+']';svg.appendChild(ix);
+    });
+    stage.appendChild(svg);
+    blkEls=[];
+    totEl=document.createElement('div');totEl.className='sttot';stage.appendChild(totEl);
+    ptr=document.createElement('div');ptr.className='ptr up';ptr.innerHTML='<span></span>';stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    segEls.forEach((e,j)=>{if(e)e.setAttribute('class','stseg'+(s.segs[j]?' '+s.segs[j]:'')+(s.act===j?' act':''))});
+    diffEls.forEach((e,j)=>{if(!e)return;e.setAttribute('class','stdiff'+(s.segs[j]?' '+s.segs[j]:''));e.style.opacity=s.segs[j]?1:0});
+    const inRun=j=>s.runs&&s.runs.some(r=>j===r.buy||j===r.sell);
+    ptEls.forEach((g,j)=>g.setAttribute('class','stpt'+(s.act!==null&&(j===s.act||j===s.act-1)?' on':'')+(inRun(j)?' trade':'')));
+    /* profit blocks */
+    while(blkEls.length<s.gains.length){const b=document.createElement('div');b.className='stblk';stage.appendChild(b);blkEls.push(b)}
+    let x=LEFT;
+    blkEls.forEach((b,q)=>{
+      const g=s.gains[q];
+      if(!g){b.style.opacity=0;b.style.width='0px';return}
+      const w=g.d*unit;
+      b.style.opacity=1;b.style.left=x+'px';b.style.top=BARY+'px';b.style.width=w+'px';
+      b.textContent=w>=26?'+'+g.d:'';b.title='+'+g.d;
+      b.classList.toggle('new',q===s.gains.length-1&&s.act===g.j);
+      x+=w+2;
+    });
+    totEl.style.left=(x+6)+'px';totEl.style.top=(BARY+5)+'px';
+    totEl.textContent=s.result===null?'':'= '+s.result;
+    /* trade brackets on the last step */
+    brG.innerHTML='';
+    if(s.runs){
+      s.runs.forEach(r=>{
+        const x1=cx(r.buy),x2=cx(r.sell),y=CT-30;
+        brG.appendChild(el('path',{d:'M'+x1+' '+(y+8)+' V'+y+' H'+x2+' V'+(y+8)}));
+        const t=el('text',{x:(x1+x2)/2,y:y-6});t.textContent='+'+r.profit;brG.appendChild(t);
+      });
+    }
+    if(s.i===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(cx(s.i)-42)+'px,'+(CT+CH+48)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vdiff').textContent=s.diff===null?'–':(s.diff>0?'+'+s.diff:fmt(s.diff));
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[7,1,5,3,6,4]],
+    [T('One long rise','一路上涨'),[1,2,3,4,5]],
+    [T('Always falling','一路下跌'),[7,6,4,3,1]],
+    [T('Ups, downs, flat','有涨有跌有平'),[3,3,5,0,0,3,1,4]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=0&&x<=20)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('pin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from 0 to 20, separated by commas.','请输入 1 到 12 个 0 到 20 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('pin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('pin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountStock(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

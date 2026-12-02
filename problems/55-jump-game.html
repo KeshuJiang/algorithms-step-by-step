@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump Game · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='55';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const JUMP_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> canJump(self, nums):',
+'        cover = <span class="nb">0</span>  <span class="cm"># '+T('farthest index we can reach so far','目前能到达的最远下标')+'</span>',
+'        <span class="kw">if</span> <span class="nb">len</span>(nums) == <span class="nb">1</span>:',
+'            <span class="kw">return</span> <span class="kw">True</span>  <span class="cm"># '+T('we already stand on the last index','我们已经站在最后一个下标上')+'</span>',
+'        i = <span class="nb">0</span>',
+'        <span class="kw">while</span> i <= cover:  <span class="cm"># '+T('we can only stand on squares inside the cover','只能站在覆盖范围内的格子上')+'</span>',
+'            cover = <span class="nb">max</span>(i + nums[i], cover)  <span class="cm"># '+T('stretch the reach from square i','从第 i 格延伸覆盖范围')+'</span>',
+'            <span class="kw">if</span> cover >= <span class="nb">len</span>(nums) - <span class="nb">1</span>:  <span class="cm"># '+T('the last index is covered','最后一个下标已被覆盖')+'</span>',
+'                <span class="kw">return</span> <span class="kw">True</span>',
+'            i += <span class="nb">1</span>',
+'        <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># '+T('stepped past the cover: stuck','走出了覆盖范围：卡住了')+'</span>'
+];
+
+const JUMP_TEMPLATE=
+'<div class="eyebrow">'+T('Greedy','贪心')+' · LeetCode 55</div>'+
+'<h1>'+T('Jump game','跳跃游戏')+'</h1>'+
+UI.statement(T('You start on the first index of an integer array <code>nums</code>. Each <code>nums[i]</code> is the maximum jump length from index <code>i</code>: you may jump any distance from 0 up to <code>nums[i]</code>. Return <code>true</code> if you can reach the last index, or <code>false</code> otherwise.','你从整数数组 <code>nums</code> 的第一个下标出发。每个 <code>nums[i]</code> 表示从下标 <code>i</code> 出发的最大跳跃长度：你可以跳 0 到 <code>nums[i]</code> 之间的任意距离。如果能到达最后一个下标，返回 <code>true</code>，否则返回 <code>false</code>。'),
+  {input:'nums = [2,3,1,1,4]',output:'true',explain:T('Jump 1 step from index 0 to 1, then 3 steps to the last index.','从下标 0 跳 1 步到下标 1，再跳 3 步到最后一个下标。')})+
+UI.approach_(T('<b>Greedy: track the coverage.</b> We never need the exact jumps, only <b>how far we can reach</b>. The reachable squares always form one unbroken block <b>[0, cover]</b>: from square <code>i</code> you may jump any length up to <code>nums[i]</code>, so every square between <code>i</code> and <code>i + nums[i]</code> is reachable too. So walk through the block one square at a time and stretch <b>cover</b> to the farthest point any square reaches. Taking the farthest reach is always safe, because a bigger block contains every square a smaller one does. If the block ever covers the last index, the answer is true; if we step past the block, no square further on can ever be reached. O(n) time, O(1) space.','<b>贪心：跟踪覆盖范围。</b>我们不需要知道具体怎么跳，只需要知道<b>最远能到哪里</b>。能到达的格子总是连成一整块 <b>[0, cover]</b>：从第 <code>i</code> 格可以跳 <code>nums[i]</code> 以内的任意长度，所以 <code>i</code> 到 <code>i + nums[i]</code> 之间的每一格也都能到达。于是我们在这块范围里一格一格往前走，把 <b>cover</b> 延伸到任意一格能到的最远处。取最远的覆盖总是安全的，因为大的范围包含小范围里的每一格。只要范围覆盖了最后一个下标，答案就是 true；如果走出了范围，后面的格子就再也到不了。时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Green band</b> = squares we can reach, [0, cover]</span><span><b>Orange</b> = square i we stand on</span><span><b>Arc</b> = the farthest jump from i</span><span><b>Gray</b> = out of reach</span><span><b>Ringed</b> = the goal, the last index</span>','<span><b>绿色色带</b> = 能到达的格子 [0, cover]</span><span><b>橙色</b> = 当前站着的第 i 格</span><span><b>弧线</b> = 从 i 出发最远的一跳</span><span><b>灰色</b> = 到不了的格子</span><span><b>圆环</b> = 目标，最后一个下标</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>nums[i]</small><strong id="vn">–</strong></div><div><small>cover</small><strong id="vc">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:380px" value="2, 3, 1, 1, 4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GEN-START — pure step generator (no DOM), so it is easy to test.
+   cover is the real Python value (it may run past the end); the band is clamped when drawn. */
+function buildJumpSteps(nums){
+  const n=nums.length,last=n-1;
+  const out=[];
+  let st={line:1,tag:'',msg:'',i:null,cover:null,arc:null,seen:-1,stuck:null,done:false,result:null};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> square'+(n>1?'s':'')+'. The number on each square is the longest jump allowed from it. Starting on square 0, can we reach the last square, index <b>'+last+'</b>?','共有 <b>'+n+'</b> 个格子，每格上的数字是从这一格出发最远能跳的距离。从第 0 格出发，能到达最后一格（下标 <b>'+last+'</b>）吗？')});
+  push({line:2,tag:T('Setup','初始化'),cover:0,msg:T('<b>cover</b> = 0: we stand on square 0, so the reachable block is just [0, 0].','<b>cover</b> = 0：我们站在第 0 格，能到达的范围只有 [0, 0]。')});
+  if(n===1){
+    push({line:3,tag:T('Check','检查'),msg:T('<b>len(nums)</b> is the length of the list, here 1. With one square, the first index is also the last.','<b>len(nums)</b> 是列表的长度，这里是 1。只有一个格子时，第一个下标就是最后一个下标。')});
+    push({line:4,tag:T('Done','完成'),done:true,result:true,msg:T('Return <b>True</b>: we already stand on the last index.','返回 <b>True</b>：我们已经站在最后一个下标上了。')});
+    return out;
+  }
+  push({line:3,tag:T('Check','检查'),msg:T('<b>len(nums)</b> = '+n+', not 1, so there is somewhere to go. The last index is len(nums) − 1 = <b>'+last+'</b>.','<b>len(nums)</b> = '+n+'，不是 1，所以还有路要走。最后一个下标是 len(nums) − 1 = <b>'+last+'</b>。')});
+  push({line:5,tag:T('Setup','初始化'),i:0,msg:T('<b>i</b> = 0: start walking through the reachable block from square 0. We use a <b>while</b> loop, not <b>for i in range(...)</b>, because the block keeps growing while we walk, and range would fix its end in advance.','<b>i</b> = 0：从第 0 格开始在能到达的范围里往前走。这里用 <b>while</b> 而不是 <b>for i in range(...)</b>，因为范围会在行走过程中不断变大，而 range 会提前把终点定死。')});
+  let cover=0,first=true;
+  for(let i=0;;){
+    if(!(i<=cover)){
+      push({line:6,tag:T('Loop check','循环判断'),i,arc:null,stuck:i,msg:T('Is i = <b>'+i+'</b> ≤ cover = <b>'+cover+'</b>? <b>No.</b> Square '+i+' lies outside the block: no square we can stand on reaches it, so we are stuck.','i = <b>'+i+'</b> ≤ cover = <b>'+cover+'</b> 吗？<b>否。</b>第 '+i+' 格在范围之外：我们能站的格子都跳不到它，所以卡住了。')});
+      push({line:11,tag:T('Done','完成'),done:true,result:false,msg:T('Return <b>False</b>. The farthest we can ever reach is index '+cover+', short of the last index '+last+'.','返回 <b>False</b>。我们最远只能到下标 '+cover+'，够不到最后一个下标 '+last+'。')});
+      return out;
+    }
+    push({line:6,tag:T('Loop check','循环判断'),i,arc:null,msg:T('Is i = <b>'+i+'</b> ≤ cover = <b>'+cover+'</b>? <b>Yes</b>, square '+i+' is reachable, so we may stand on it.','i = <b>'+i+'</b> ≤ cover = <b>'+cover+'</b> 吗？<b>是</b>，第 '+i+' 格能到达，可以站上去。')});
+    const reach=i+nums[i],old=cover;
+    cover=Math.max(reach,cover);
+    let msg;
+    if(nums[i]===0)msg=T('nums['+i+'] = <b>0</b>: we cannot move from this square. ','nums['+i+'] = <b>0</b>：从这一格无法移动。');
+    else msg=T('From square '+i+' we can jump up to '+nums[i]+', so we reach index i + nums[i] = '+i+' + '+nums[i]+' = <b>'+reach+'</b>'+(reach>last?' (past the end)':'')+'. ','从第 '+i+' 格最远能跳 '+nums[i]+' 步，能到下标 i + nums[i] = '+i+' + '+nums[i]+' = <b>'+reach+'</b>'+(reach>last?'（超出末尾）':'')+'。');
+    msg+=T((first?'<b>max(a, b)</b> returns the larger of the two numbers. ':'')+'cover = max('+reach+', '+old+') = <b>'+cover+'</b>'+(cover>old?': the block grows.':': no change.'),(first?'<b>max(a, b)</b> 返回两个数中较大的那个。':'')+'cover = max('+reach+', '+old+') = <b>'+cover+'</b>'+(cover>old?'：范围变大了。':'：没有变化。'));
+    first=false;
+    push({line:7,tag:T('Stretch','延伸'),cover,seen:i,arc:nums[i]>0?{from:i,to:reach}:null,msg});
+    if(cover>=last){
+      push({line:8,tag:T('Goal?','到终点了？'),msg:T('Is cover = <b>'+cover+'</b> ≥ len(nums) − 1 = <b>'+last+'</b>? <b>Yes</b>, the last index is inside the block.','cover = <b>'+cover+'</b> ≥ len(nums) − 1 = <b>'+last+'</b> 吗？<b>是</b>，最后一个下标已在范围内。')});
+      push({line:9,tag:T('Done','完成'),done:true,result:true,msg:T('Return <b>True</b>. We never worked out the exact jumps; knowing the last index is covered is enough.','返回 <b>True</b>。我们从没算出具体怎么跳；知道最后一个下标被覆盖就够了。')});
+      return out;
+    }
+    push({line:8,tag:T('Goal?','到终点了？'),msg:T('Is cover = <b>'+cover+'</b> ≥ '+last+'? <b>No</b>, not yet.','cover = <b>'+cover+'</b> ≥ '+last+' 吗？<b>否</b>，还没到。')});
+    i++;
+    push({line:10,tag:T('Next square','下一格'),i,arc:null,msg:T('<b>i += 1</b> adds one to i, so i = <b>'+i+'</b>.','<b>i += 1</b> 把 i 加一，所以 i = <b>'+i+'</b>。')});
+  }
+}
+/* GEN-END */
+
+function mountJump(root){
+  const LEFT=90,W=58,CY=104,SH=CY+48+80;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=JUMP_TEMPLATE;
+  $q('code').innerHTML=JUMP_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],n=0,cells=[],band,svg,arcP,arcT,ptrI,ptrC,goal,SW=0;
+  const cx=j=>LEFT+j*W+W/2;
+
+  function setup(a){
+    stop();
+    nums=a;n=a.length;steps=buildJumpSteps(a);cur=0;
+    SW=LEFT+Math.max(n,4)*W+30;
+    stage.innerHTML='<div class="rowlabel" style="top:'+(CY+6)+'px">'+T('<b>nums</b>max jump','<b>nums</b>最大跳跃')+'</div>';
+    band=document.createElement('div');band.className='jgband';band.style.top=(CY-8)+'px';band.style.left=(LEFT+4)+'px';stage.appendChild(band);
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);stage.appendChild(svg);
+    arcP=document.createElementNS(NS,'path');arcP.setAttribute('class','jgarc');svg.appendChild(arcP);
+    arcT=document.createElementNS(NS,'text');arcT.setAttribute('class','jgarct');svg.appendChild(arcT);
+    cells=a.map((v,j)=>{
+      const d=document.createElement('div');d.className='acell';d.textContent=v;
+      d.style.transform='translate('+(cx(j)-24)+'px,'+CY+'px)';stage.appendChild(d);
+      const ix=document.createElement('div');ix.className='aidx';ix.textContent='['+j+']';
+      ix.style.transform='translate('+(cx(j)-24)+'px,'+(CY+54)+'px)';stage.appendChild(ix);
+      return d;
+    });
+    goal=document.createElement('div');goal.className='jggoal';goal.textContent=T('goal','终点');
+    goal.style.transform='translate('+(cx(n-1)-24)+'px,'+(CY+70)+'px)';stage.appendChild(goal);
+    ptrI=document.createElement('div');ptrI.className='ptr up';ptrI.innerHTML='<span></span>';stage.appendChild(ptrI);
+    ptrC=document.createElement('div');ptrC.className='ptr down jgcov';ptrC.innerHTML='<span></span>';stage.appendChild(ptrC);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const covEnd=s.cover===null?-1:Math.min(s.cover,n-1);
+    cells.forEach((c,j)=>{
+      let cls='acell';
+      if(s.stuck===j)cls+=' dim ring';
+      else if(s.i===j&&!s.done)cls+=' act';
+      else if(j<=covEnd)cls+=(j<=s.seen?' ok':'');
+      else if(s.cover!==null)cls+=' dim';
+      if(j===n-1&&s.stuck!==j)cls+=' ring';
+      c.className=cls;
+    });
+    if(covEnd<0){band.style.opacity=0;band.style.width='0px'}
+    else{band.style.opacity=1;band.style.width=((covEnd+1)*W-8)+'px';band.classList.toggle('win',!!(s.done&&s.result))}
+    if(s.arc){
+      const x1=cx(s.arc.from),to=Math.min(s.arc.to,n-1),x2=cx(to),y=CY-4,h=Math.min(70,18+(x2-x1)*0.35);
+      arcP.setAttribute('d','M'+x1+' '+y+' C'+x1+' '+(y-h)+' '+x2+' '+(y-h)+' '+x2+' '+y);
+      arcP.setAttribute('pathLength','1');
+      arcP.classList.remove('new');arcP.getBoundingClientRect();arcP.classList.add('new');
+      arcP.style.opacity=1;
+      arcT.setAttribute('x',(x1+x2)/2);arcT.setAttribute('y',y-h*0.75-6);
+      arcT.textContent='+'+nums[s.arc.from]+(s.arc.to>n-1?' → '+s.arc.to:'');arcT.style.opacity=1;
+    }else{arcP.style.opacity=0;arcT.style.opacity=0}
+    if(s.i===null||s.done&&s.stuck===null){ptrI.style.opacity=0}else{
+      ptrI.style.opacity=1;ptrI.classList.toggle('dim',s.stuck!==null);
+      ptrI.firstChild.textContent='i = '+s.i;
+      ptrI.style.transform='translate('+(cx(s.i)-42)+'px,'+(CY+92)+'px)';
+    }
+    if(s.cover===null){ptrC.style.opacity=0}else{
+      ptrC.style.opacity=1;ptrC.firstChild.textContent='cover = '+s.cover;
+      ptrC.style.transform='translate('+(cx(covEnd)-42)+'px,4px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vn').textContent=s.i===null||s.i>=n?'–':nums[s.i];
+    const vc=$q('vc');const prev=vc.textContent;vc.textContent=s.cover===null?'–':s.cover;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[2,3,1,1,4]],
+    [T('Stuck','卡住'),[3,2,1,0,4]],
+    [T('Jump over a zero','跳过 0'),[1,2,0,1,3]],
+    [T('Zeros at the end','末尾是 0'),[2,0,0]],
+    [T('Single square','只有一格'),[0]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=0&&x<=5)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from 0 to 5, separated by commas.','请输入 1 到 12 个 0 到 5 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountJump(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

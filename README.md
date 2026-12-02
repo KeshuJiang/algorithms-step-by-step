@@ -63,6 +63,11 @@ python3 -m http.server 8000
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |
+| 53 | Maximum Subarray | Greedy | `problems/53-maximum-subarray.html` |
+| 122 | Best Time to Buy and Sell Stock II | Greedy | `problems/122-best-time-to-buy-and-sell-stock-ii.html` |
+| 55 | Jump Game | Greedy | `problems/55-jump-game.html` |
+| 45 | Jump Game II | Greedy | `problems/45-jump-game-ii.html` |
+| 435 | Non-overlapping Intervals | Greedy | `problems/435-non-overlapping-intervals.html` |
 | 200 | Number of Islands | Graph Theory | `problems/200-number-of-islands.html` |
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.

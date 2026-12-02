@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-overlapping Intervals · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='435';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const ERASE_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> eraseOverlapIntervals(self, intervals):',
+'        <span class="kw">if not</span> intervals:  <span class="cm"># '+T('an empty list counts as False','空列表视为 False')+'</span>',
+'            <span class="kw">return</span> <span class="nb">0</span>',
+'        intervals.sort(key=<span class="kw">lambda</span> x: x[<span class="nb">0</span>])  <span class="cm"># '+T('sort by start','按起点排序')+'</span>',
+'        count = <span class="nb">0</span>  <span class="cm"># '+T('how many intervals we remove','需要移除的区间数')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(intervals)):',
+'            <span class="kw">if</span> intervals[i - <span class="nb">1</span>][<span class="nb">1</span>] > intervals[i][<span class="nb">0</span>]:  <span class="cm"># '+T('overlap (touching is fine)','重叠（端点相接不算）')+'</span>',
+'                intervals[i][<span class="nb">1</span>] = <span class="nb">min</span>(intervals[i - <span class="nb">1</span>][<span class="nb">1</span>], intervals[i][<span class="nb">1</span>])  <span class="cm"># '+T('keep the earlier end','保留更早的终点')+'</span>',
+'                count += <span class="nb">1</span>',
+'        <span class="kw">return</span> count'
+];
+
+const ERASE_TEMPLATE=
+'<div class="eyebrow">'+T('Greedy','贪心')+' · LeetCode 435</div>'+
+'<h1>'+T('Non-overlapping intervals','无重叠区间')+'</h1>'+
+UI.statement(T('You are given an array <code>intervals</code>, where <code>intervals[i] = [start, end]</code>. Return the smallest number of intervals you need to remove so that the rest do not overlap. Intervals that only touch at a point, like [1,2] and [2,3], do <b>not</b> overlap.','给定一个区间数组 <code>intervals</code>，其中 <code>intervals[i] = [start, end]</code>。返回最少需要移除多少个区间，才能让剩下的区间互不重叠。只在端点相接的区间（如 [1,2] 和 [2,3]）<b>不算</b>重叠。'),
+  {input:'intervals = [[1,2],[2,3],[3,4],[1,3]]',output:'1',explain:T('Remove [1,3] and the rest, [1,2], [2,3], [3,4], no longer overlap.','移除 [1,3] 后，剩下的 [1,2]、[2,3]、[3,4] 互不重叠。')})+
+UI.approach_(T('<b>Greedy.</b> Sort the intervals by start, then walk through them once. Whenever two neighbors overlap, one of them has to go, and the greedy choice is to <b>keep the one that ends earlier</b>: it leaves the most room for every interval after it, so it can never make the answer worse than keeping the other one. The code does this by setting the current interval\'s end to the smaller of the two ends, so the next comparison uses the end of the interval we kept. Each overlap costs one removal, so <b>count</b> is the answer. Sorting takes O(n log n) and the walk takes O(n).','<b>贪心。</b>先按起点排序，再从头到尾走一遍。每当相邻两个区间重叠，就必须去掉其中一个，贪心的选择是<b>保留终点更早的那个</b>：它给后面所有区间留出的空间最大，所以不会比保留另一个更差。代码的做法是把当前区间的终点改成两个终点中较小的那个，这样下一次比较用的就是被保留区间的终点。每次重叠就移除一个，所以 <b>count</b> 就是答案。排序耗时 O(n log n)，遍历耗时 O(n)。'))+
+'<div class="legend">'+T('<span><b>Each bar</b> = one interval on the number line</span><span><b>Orange</b> = intervals[i], being checked</span><span><b>Orange ring</b> = the interval we keep for now</span><span><b>Gray, crossed out</b> = removed</span><span><b>Green</b> = kept for good</span><span><b>Dashed outline</b> = the original end before min(...) shortened it</span>','<span><b>每根条</b> = 数轴上的一个区间</span><span><b>橙色</b> = 正在检查的 intervals[i]</span><span><b>橙色圈</b> = 目前保留的区间</span><span><b>灰色、划掉</b> = 已移除</span><span><b>绿色</b> = 确定保留</span><span><b>虚线框</b> = 被 min(...) 缩短之前的原终点</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>intervals[i-1][1]</small><strong id="vend">–</strong></div><div><small>count</small><strong id="vcnt">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="iin">'+T('Intervals','区间')+'</label><input id="iin" style="width:380px" value="[1,2], [2,3], [3,4], [1,3]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   vals[id] = the current [start, end] of interval id (the code may shorten an end).
+   status[id] = 'live' (kept for now) | 'kept' (kept for good) | 'gone' (removed). */
+function buildEraseSteps(list){
+  const n=list.length;
+  const P=v=>'['+v[0]+', '+v[1]+']';
+  const order0=list.map((_,i)=>i);
+  /* Python's sort is stable, so equal starts keep their input order. */
+  const sorted=[...order0].sort((a,b)=>list[a][0]-list[b][0]||a-b);
+  const out=[];
+  let st={order:order0,cur:null,vals:list.map(x=>x.slice()),status:{},startMk:null,endMk:null,count:null,i:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> interval'+(n>1?'s':'')+'. Remove as few as possible so that the rest do not overlap. Touching at a single point, like [1,2] and [2,3], is allowed.','共有 <b>'+n+'</b> 个区间。移除尽量少的区间，让剩下的互不重叠。只在一个点相接（如 [1,2] 和 [2,3]）是允许的。')});
+  push({line:2,tag:T('Check','检查'),msg:T('<b>not intervals</b> is False: the list has '+n+' interval'+(n>1?'s':'')+'. (An empty list counts as False in Python, so <b>not []</b> would be True and the function would return 0.)','<b>not intervals</b> 为 False：列表里有 '+n+' 个区间。（在 Python 中空列表视为 False，所以 <b>not []</b> 为 True，函数会返回 0。）')});
+  const ties=sorted.some((id,k)=>k>0&&list[sorted[k-1]][0]===list[id][0]);
+  push({line:4,tag:T('Sort','排序'),order:sorted,msg:T('Sort by start. <b>key=lambda x: x[0]</b> tells sort what to compare: <b>lambda x: x[0]</b> is a tiny unnamed function that takes an interval and returns its start. Now every interval that could overlap the one we keep comes right after it.'+(ties?' Intervals with the same start keep their original order, because Python\'s sort is stable.':''),'按起点排序。<b>key=lambda x: x[0]</b> 告诉 sort 比较什么：<b>lambda x: x[0]</b> 是一个没有名字的小函数，接收一个区间并返回它的起点。这样，凡是可能与当前保留区间重叠的区间都紧跟在它后面。'+(ties?'起点相同的区间保持原来的顺序，因为 Python 的排序是稳定的。':''))});
+  let survivor=sorted[0],count=0;
+  push({line:5,tag:T('Setup','初始化'),count:0,status:{[survivor]:'live'},msg:T('<b>count</b> = 0 removals so far. We keep the first interval, <b>'+P(list[survivor])+'</b>, for now.','<b>count</b> = 0，目前还没有移除。先保留第一个区间 <b>'+P(list[survivor])+'</b>。')});
+  for(let i=1;i<n;i++){
+    const id=sorted[i],prev=sorted[i-1];
+    const prevEnd=st.vals[prev][1],s=st.vals[id][0],e=st.vals[id][1];
+    push({line:6,tag:T('Next interval','下一个区间'),i,cur:i,startMk:s,endMk:prevEnd,msg:T((i===1?'<b>range(1, len(intervals))</b> gives i = 1, 2, …, '+(n-1)+': it starts at 1 because each interval is compared with the one before it. ':'')+'i = <b>'+i+'</b>: intervals[i] = <b>'+P(st.vals[id])+'</b>. The interval before it ends at intervals[i−1][1] = <b>'+prevEnd+'</b>.',(i===1?'<b>range(1, len(intervals))</b> 产生 i = 1, 2, …, '+(n-1)+'：从 1 开始，因为每个区间都要和前一个比较。':'')+'i = <b>'+i+'</b>：intervals[i] = <b>'+P(st.vals[id])+'</b>。它前面的区间终点是 intervals[i−1][1] = <b>'+prevEnd+'</b>。')});
+    if(prevEnd>s){
+      push({line:7,tag:T('Overlap?','重叠？'),msg:T('Is intervals[i−1][1] = <b>'+prevEnd+'</b> > intervals[i][0] = <b>'+s+'</b>? <b>Yes</b>, they overlap, so one of the two must be removed.','intervals[i−1][1] = <b>'+prevEnd+'</b> > intervals[i][0] = <b>'+s+'</b> 吗？<b>是</b>，两者重叠，必须移除其中一个。')});
+      const ne=Math.min(prevEnd,e);
+      const removed=e<prevEnd?survivor:id,keep=e<prevEnd?id:survivor;
+      const vals=st.vals.map(v=>v.slice());vals[id][1]=ne;
+      const status={...st.status,[removed]:'gone',[keep]:'live'};
+      const why=removed===id
+        ?T('min('+prevEnd+', '+e+') = <b>'+ne+'</b>. The new interval '+P(list[id])+' ends '+(e===prevEnd?'at the same time':'later')+', so it is the one we remove and we keep '+P(list[survivor])+'. Setting intervals[i][1] = '+ne+' makes the next comparison use the end of the interval we kept.','min('+prevEnd+', '+e+') = <b>'+ne+'</b>。新区间 '+P(list[id])+' 的终点'+(e===prevEnd?'与之相同':'更晚')+'，所以移除它，保留 '+P(list[survivor])+'。令 intervals[i][1] = '+ne+'，下一次比较用的就是被保留区间的终点。')
+        :T('min('+prevEnd+', '+e+') = <b>'+ne+'</b>. The new interval '+P(list[id])+' ends earlier than '+P(list[survivor])+', so we keep the new one and remove '+P(list[survivor])+': an earlier end leaves more room for every interval that follows.','min('+prevEnd+', '+e+') = <b>'+ne+'</b>。新区间 '+P(list[id])+' 比 '+P(list[survivor])+' 结束得更早，所以保留新区间、移除 '+P(list[survivor])+'：终点越早，给后面区间留的空间越多。');
+      push({line:8,tag:T('Keep the earlier end','保留更早的终点'),vals,status,msg:(i===1||count===0?T('<b>min(a, b)</b> returns the smaller of the two. ','<b>min(a, b)</b> 返回两者中较小的那个。'):'')+why});
+      survivor=keep;count++;
+      push({line:9,tag:T('Count','计数'),count,msg:T('<b>count</b> becomes <b>'+count+'</b>: one more interval removed.','<b>count</b> 变为 <b>'+count+'</b>：又移除了一个区间。')});
+    }else{
+      const status={...st.status,[survivor]:'kept',[id]:'live'};
+      push({line:7,tag:T('Overlap?','重叠？'),status,msg:T('Is intervals[i−1][1] = <b>'+prevEnd+'</b> > intervals[i][0] = <b>'+s+'</b>? <b>No</b>. '+(prevEnd===s?'They only touch at '+s+', which is allowed here (in 56 Merge Intervals, touching intervals would merge). ':'There is a gap. ')+'Nothing is removed, and '+P(list[survivor])+' is now kept for good: every later interval starts at '+s+' or later, so none of them can overlap it.','intervals[i−1][1] = <b>'+prevEnd+'</b> > intervals[i][0] = <b>'+s+'</b> 吗？<b>否</b>。'+(prevEnd===s?'两者只在 '+s+' 相接，这里是允许的（在 56 合并区间中，端点相接的区间会合并）。':'中间有间隔。')+'不移除任何区间，'+P(list[survivor])+' 可以确定保留了：后面的区间起点都不小于 '+s+'，不会再与它重叠。')});
+      survivor=id;
+    }
+  }
+  const status={...st.status,[survivor]:'kept'};
+  const kept=sorted.filter(id=>status[id]==='kept').map(id=>P(list[id]));
+  push({line:10,tag:T('Done','完成'),i:null,cur:null,startMk:null,endMk:null,status,done:true,msg:T('Return <b>'+count+'</b>. Removing '+count+' interval'+(count===1?'':'s')+' leaves '+kept.length+' that do not overlap: '+kept.join(', ')+'.','返回 <b>'+count+'</b>。移除 '+count+' 个区间后，剩下 '+kept.length+' 个互不重叠：'+kept.join('、')+'。')});
+  return out;
+}
+
+function mountErase(root){
+  const LEFT=90,U=28,TOP=40,ROWH=34;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=ERASE_TEMPLATE;
+  $q('code').innerHTML=ERASE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,list=[],n=0,maxV=1,rowEls=[],ghostEls=[],xEls=[],keptEls=[],mkEnd,mkStart,pEnd,pStart,laneY,stageW,stageH;
+  const bw=(a,b)=>Math.max((b-a)*U,16);
+
+  function setup(l){
+    stop();
+    list=l;n=l.length;steps=buildEraseSteps(l);cur=0;
+    maxV=Math.max(...l.map(x=>x[1]));
+    const rowsEnd=TOP+n*ROWH,axisY=rowsEnd+4;
+    laneY=axisY+34;
+    const laneBottom=laneY+27;
+    stageW=LEFT+(maxV+1)*U+10;stageH=laneBottom+10+34;
+    let h='';
+    h+='<div style="position:absolute;left:'+LEFT+'px;top:'+(TOP-6)+'px;width:'+(maxV*U+1)+'px;height:'+(laneBottom-TOP+8)+'px;background-image:repeating-linear-gradient(90deg,rgba(58,42,28,.09) 0,rgba(58,42,28,.09) 1px,transparent 1px,transparent '+U+'px)"></div>';
+    h+='<div class="maxis" style="left:'+LEFT+'px;top:'+axisY+'px;width:'+(maxV*U+1)+'px"></div>';
+    for(let i=0;i<=maxV;i++)h+='<span class="mtick" style="left:'+(LEFT+i*U-12)+'px;top:'+(axisY+6)+'px">'+i+'</span>';
+    h+='<div class="rowlabel" style="top:'+(TOP-40)+'px">'+T('<b>Input</b>intervals','<b>输入</b>区间')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(laneY-4)+'px">'+T('<b>Kept</b>for good','<b>保留</b>结果')+'</div>';
+    stage.innerHTML=h;
+    rowEls=[];ghostEls=[];xEls=[];keptEls=[];
+    l.forEach(([a,b],id)=>{
+      const r=document.createElement('div');r.className='mrow';
+      r.innerHTML='<span class="mlab"></span><div class="noghost" style="opacity:0"></div><div class="mbar"></div><span class="noxx" style="opacity:0">✕</span>';
+      r.style.transform='translateY('+(TOP+id*ROWH)+'px)';
+      stage.appendChild(r);rowEls[id]=r;
+      const k=document.createElement('div');k.className='mout g0';k.style.top=laneY+'px';k.style.opacity=0;
+      k.style.left=(LEFT+a*U)+'px';k.style.width=bw(a,b)+'px';
+      stage.appendChild(k);keptEls[id]=k;
+    });
+    const lineH=laneBottom+8-28;
+    mkEnd=document.createElement('div');mkEnd.className='mkl end';mkEnd.style.cssText='top:28px;height:'+lineH+'px;opacity:0';
+    mkStart=document.createElement('div');mkStart.className='mkl start';mkStart.style.cssText='top:28px;height:'+lineH+'px;opacity:0';
+    pEnd=document.createElement('div');pEnd.className='ptr down';pEnd.innerHTML='<span></span>';pEnd.style.opacity=0;
+    pStart=document.createElement('div');pStart.className='ptr start up';pStart.innerHTML='<span></span>';pStart.style.opacity=0;
+    [mkStart,mkEnd,pEnd,pStart].forEach(e=>stage.appendChild(e));
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth||stageW,sc=Math.min(1,cw/stageW);
+    stage.style.width=stageW+'px';stage.style.height=stageH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(stageH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    rowEls.forEach((r,id)=>{
+      const pos=s.order.indexOf(id);
+      r.style.transform='translateY('+(TOP+pos*ROWH)+'px)';
+      const [a,b]=s.vals[id],ob=list[id][1],stt=s.status[id];
+      const bar=r.querySelector('.mbar');
+      bar.style.left=(LEFT+a*U)+'px';bar.style.width=bw(a,b)+'px';
+      const isCur=s.cur!==null&&s.order[s.cur]===id;
+      bar.className='mbar'+(stt==='gone'?' nogone':stt==='kept'?' g0':'')+(stt==='live'?' nolive':'')+(isCur&&stt!=='gone'&&stt!=='kept'?' act':'');
+      r.classList.toggle('nogoner',stt==='gone');
+      const lab=r.querySelector('.mlab');
+      lab.textContent='['+a+', '+b+']';
+      lab.style.color=isCur?'var(--ink)':'';
+      const g=r.querySelector('.noghost');
+      if(b!==ob){g.style.opacity=1;g.style.left=(LEFT+a*U)+'px';g.style.width=bw(a,ob)+'px'}else g.style.opacity=0;
+      const x=r.querySelector('.noxx');
+      x.style.opacity=stt==='gone'?1:0;x.style.left=(LEFT+a*U+bw(a,Math.max(b,ob))+6)+'px';
+      keptEls[id].style.opacity=stt==='kept'?1:0;
+    });
+    if(s.endMk===null){mkEnd.style.opacity=0;pEnd.style.opacity=0}else{
+      const x=LEFT+s.endMk*U;
+      mkEnd.style.opacity=1;mkEnd.style.transform='translateX('+(x-1)+'px)';
+      pEnd.style.opacity=1;pEnd.firstChild.textContent='end = '+s.endMk;
+      pEnd.style.transform='translate('+(x-42)+'px,0px)';
+    }
+    if(s.startMk===null){mkStart.style.opacity=0;pStart.style.opacity=0}else{
+      const x=LEFT+s.startMk*U;
+      mkStart.style.opacity=1;mkStart.style.transform='translateX('+(x-1)+'px)';
+      pStart.style.opacity=1;pStart.firstChild.textContent='start = '+s.startMk;
+      pStart.style.transform='translate('+(x-42)+'px,'+(stageH-34-2)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vend').textContent=s.endMk===null?'–':s.endMk;
+    const vc=$q('vcnt');const prev=vc.textContent;
+    vc.textContent=s.count===null?'–':s.count;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const fmtList=a=>a.map(x=>'['+x[0]+','+x[1]+']').join(', ');
+  const PRESETS=[
+    [T('Classic','经典'),[[1,2],[2,3],[3,4],[1,3]]],
+    [T('All the same','全部相同'),[[1,2],[1,2],[1,2]]],
+    [T('Touching','端点相接'),[[1,2],[2,3]]],
+    [T('Nested','嵌套'),[[1,10],[2,3],[4,5]]],
+    [T('Chain','连锁'),[[1,4],[3,6],[5,8],[7,10],[2,3]]]
+  ];
+  function parse(t){
+    t=t.trim();
+    if(t.startsWith('[[')&&t.endsWith(']]'))t=t.slice(1,-1);
+    const re=/\[\s*(\d+)\s*,\s*(\d+)\s*\]/g;
+    if(t.replace(re,'').replace(/[\s,]/g,'')!=='')return null;
+    const a=[...t.matchAll(re)].map(m=>[+m[1],+m[2]]);
+    return a.length>=1&&a.length<=8&&a.every(x=>x[0]<x[1]&&x[1]<=20)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('iin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 8 intervals like [1,3], [2,6], with start < end and values from 0 to 20.','请输入 1 到 8 个区间，例如 [1,3], [2,6]，要求 start < end，取值范围 0 到 20。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('iin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('iin').value=fmtList(p[1]);runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountErase(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

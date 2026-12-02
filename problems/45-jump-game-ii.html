@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump Game II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='45';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const JUMP_CODE=[
+K('class')+' Solution:',
+'    '+K('def')+' jump(self, nums):',
+'        cur_distance = '+N('0')+C(T('farthest index the jumps taken so far can reach','已走的步数最远能到的下标')),
+'        ans = '+N('0')+C(T('jumps taken','已跳的次数')),
+'        next_distance = '+N('0')+C(T('farthest index one more jump can reach','再跳一次最远能到的下标')),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('len')+'(nums) - '+N('1')+'):'+C(T('i = 0 … n−2','i = 0 … n−2')),
+'            next_distance = '+N('max')+'(nums[i] + i, next_distance)',
+'            '+K('if')+' i == cur_distance:'+C(T('end of the current range: we must jump','走到当前范围的尽头：必须再跳一次')),
+'                cur_distance = next_distance',
+'                ans += '+N('1'),
+'        '+K('return')+' ans'
+];
+
+const JUMP_TEMPLATE=
+'<div class="eyebrow">'+T('Greedy','贪心')+' · LeetCode 45</div>'+
+'<h1>'+T('Jump game II','跳跃游戏 II')+'</h1>'+
+UI.statement(T('You start at index 0 of the array <code>nums</code>. Each <code>nums[i]</code> is the <b>longest</b> jump you can make from index <code>i</code>: from <code>i</code> you may land on any index from <code>i + 1</code> to <code>i + nums[i]</code>. Return the <b>fewest jumps</b> needed to reach the last index. The last index is always reachable.','你从数组 <code>nums</code> 的下标 0 出发。<code>nums[i]</code> 是在下标 <code>i</code> 处能跳的<b>最大</b>长度：从 <code>i</code> 可以落到 <code>i + 1</code> 到 <code>i + nums[i]</code> 之间的任意下标。返回到达最后一个下标所需的<b>最少跳跃次数</b>。题目保证一定能到达最后一个下标。'),
+  {input:'nums = [2,3,1,1,4]',output:'2',explain:T('Jump 1 step from index 0 to index 1, then 3 steps to the last index.','从下标 0 跳 1 步到下标 1，再跳 3 步到最后一个下标。')})+
+UI.approach_(T('<b>Greedy, one range at a time.</b> Think of it as levels: with 0 jumps you stand on index 0; with 1 jump you can stand anywhere in a range; with 2 jumps a wider range, and so on. <b>cur_distance</b> is the end of the range the jumps so far reach, and <b>next_distance</b> is how far <i>one more</i> jump could reach from <i>any</i> cell inside that range. Walk i from left to right, widening next_distance. When i reaches cur_distance, the current range is used up, so one more jump is forced, and the new range ends at next_distance. <b>Why this is safe:</b> we never decide <i>which</i> cell to jump from until the whole range has been seen, and then we take the farthest reach. Any other choice would end at or before that point, so it can never need fewer jumps. Each index is looked at once: O(n) time, O(1) space.','<b>贪心，一次看一个范围。</b>把它想成分层：跳 0 次只能站在下标 0；跳 1 次能站在某个范围内的任意位置；跳 2 次范围更大，以此类推。<b>cur_distance</b> 是已跳的步数能到达的范围的终点，<b>next_distance</b> 是从这个范围内<i>任意</i>格子<i>再跳一次</i>最远能到哪里。i 从左往右走，不断扩大 next_distance。当 i 走到 cur_distance 时，当前范围已经用完，必须再跳一次，新的范围终点就是 next_distance。<b>为什么这样是对的：</b>在看完整个范围之前，我们不急着决定从<i>哪一格</i>起跳，看完后直接取最远的覆盖。任何其他选择到达的位置都不会更远，所以不可能用更少的步数。每个下标只看一次：时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = index i</span><span><b>Green band</b> = current range (up to cur_distance)</span><span><b>Dashed purple band</b> = next range (up to next_distance)</span><span><b>Dashed arc</b> = the jump from i that is being measured</span><span><b>Green arcs</b> = one fewest-jump route</span>','<span><b>橙色</b> = 下标 i</span><span><b>绿色带</b> = 当前范围（到 cur_distance）</span><span><b>紫色虚线带</b> = 下一个范围（到 next_distance）</span><span><b>虚线弧</b> = 正在测量的从 i 起跳的一跳</span><span><b>绿色弧</b> = 一条跳跃次数最少的路线</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>cur_distance</small><strong id="vcur">–</strong></div><div><small>next_distance</small><strong id="vnext">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:380px" value="2, 3, 1, 1, 4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* One fewest-jump route, for the final drawing: from p, jump to the cell in reach whose own reach is farthest. */
+function jumpRoute(nums){
+  const n=nums.length,path=[0];let p=0;
+  while(p<n-1){
+    if(p+nums[p]>=n-1){path.push(n-1);break}
+    let best=p+1;
+    for(let j=p+1;j<=p+nums[p];j++)if(j+nums[j]>best+nums[best])best=j;
+    path.push(best);p=best;
+  }
+  return path;
+}
+
+/* Pure step generator (no DOM), so it is easy to test. */
+function buildJumpSteps(nums){
+  const n=nums.length,out=[];
+  let st={i:null,cur:null,nxt:null,ans:null,curStart:0,cand:null,arcs:[],line:1,tag:'',msg:'',done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Start on index 0. From index i you may jump up to <b>nums[i]</b> cells to the right. What is the fewest number of jumps that lands on the last index, <b>'+(n-1)+'</b>?','从下标 0 出发。在下标 i 处最多可以向右跳 <b>nums[i]</b> 格。最少跳几次能落到最后一个下标 <b>'+(n-1)+'</b>？')});
+  push({line:2,tag:T('Setup','初始化'),cur:0,msg:T('<b>cur_distance</b> = 0: with no jumps yet, the only index we can stand on is 0. The green band is that range.','<b>cur_distance</b> = 0：还没跳的时候，只能站在下标 0。绿色带就是这个范围。')});
+  push({line:3,tag:T('Setup','初始化'),ans:0,msg:T('<b>ans</b> counts the jumps. It starts at 0.','<b>ans</b> 记录跳跃次数，初始为 0。')});
+  push({line:4,tag:T('Setup','初始化'),nxt:0,msg:T('<b>next_distance</b> = 0: we have not looked at any cell yet, so we do not know how far one more jump could go.','<b>next_distance</b> = 0：还没看任何格子，所以还不知道再跳一次能到多远。')});
+  let cur=0,nxt=0,ans=0;
+  if(n===1){
+    push({line:5,tag:T('Loop','循环'),msg:T('<b>range(len(nums) − 1)</b> = range(0), which is empty, so the loop body never runs: index 0 already <i>is</i> the last index.','<b>range(len(nums) − 1)</b> = range(0)，是空的，所以循环体一次也不执行：下标 0 本身就是最后一个下标。')});
+    push({line:10,tag:T('Done','完成'),done:true,msg:T('Return <b>0</b>. No jump is needed.','返回 <b>0</b>，一次都不用跳。')});
+    return out;
+  }
+  for(let i=0;i<n-1;i++){
+    push({line:5,tag:T('Next index','下一个下标'),i,cand:null,msg:i===0
+      ?T('<b>range(len(nums) − 1)</b> = range('+(n-1)+') gives i = 0, 1, …, '+(n-2)+'. The last index is left out on purpose (see the last step). Start with i = <b>0</b>.','<b>range(len(nums) − 1)</b> = range('+(n-1)+')，依次给出 i = 0, 1, …, '+(n-2)+'。故意不包含最后一个下标（原因见最后一步）。先看 i = <b>0</b>。')
+      :T('i = <b>'+i+'</b>.','i = <b>'+i+'</b>。')});
+    const reach=i+nums[i],old=nxt;nxt=Math.max(reach,nxt);
+    const zero=nums[i]===0?T(' nums['+i+'] = 0, so this cell cannot jump at all.',' nums['+i+'] = 0，这一格根本跳不动。'):'';
+    const maxNote=i===0?T(' (<b>max(a, b)</b> returns the larger of the two.)','（<b>max(a, b)</b> 返回两者中较大的那个。）'):'';
+    const changed=nxt>old?T(' One more jump could now reach index <b>'+nxt+'</b>'+(nxt>=n-1?', which covers the last index':'')+'.',' 再跳一次现在最远能到下标 <b>'+nxt+'</b>'+(nxt>=n-1?'，已经覆盖最后一个下标':'')+'。'):T(' That is not farther, so next_distance stays <b>'+nxt+'</b>.',' 没有更远，所以 next_distance 仍是 <b>'+nxt+'</b>。');
+    push({line:6,tag:T('Widen','扩大'),nxt,cand:{from:i,to:Math.min(reach,n-1)},msg:T('From index '+i+', one jump goes as far as nums['+i+'] + '+i+' = '+nums[i]+' + '+i+' = <b>'+reach+'</b>.'+zero+' max('+reach+', '+old+') = <b>'+nxt+'</b>.'+maxNote+changed,'从下标 '+i+' 跳一次最远到 nums['+i+'] + '+i+' = '+nums[i]+' + '+i+' = <b>'+reach+'</b>。'+zero+'max('+reach+', '+old+') = <b>'+nxt+'</b>。'+maxNote+changed)});
+    if(i===cur){
+      push({line:7,tag:T('End of range?','范围尽头？'),cand:null,msg:T('i == cur_distance ('+i+' == '+cur+'): <b>yes</b>. i is the last cell the '+ans+' jump'+(ans===1?'':'s')+' so far can reach. To go any farther we <b>must</b> jump once more.','i == cur_distance（'+i+' == '+cur+'）：<b>是</b>。i 是已跳的 '+ans+' 次能到达的最后一格。要想走得更远，<b>必须</b>再跳一次。')});
+      const curStart=cur+1;cur=nxt;
+      push({line:8,tag:T('Jump','起跳'),cur,curStart,msg:T('cur_distance = next_distance = <b>'+cur+'</b>. We have now seen every cell of the old range, so we can jump from whichever of them reaches farthest; the new range ends at index '+cur+'.'+(cur>=n-1?' That covers the last index, '+(n-1)+'.':''),'cur_distance = next_distance = <b>'+cur+'</b>。旧范围里的每一格都已经看过，所以可以从其中跳得最远的那格起跳；新范围的终点是下标 '+cur+'。'+(cur>=n-1?'它已经覆盖最后一个下标 '+(n-1)+'。':''))});
+      ans++;
+      push({line:9,tag:T('Count','计数'),ans,msg:T('<b>ans += 1</b> (short for ans = ans + 1), so ans = <b>'+ans+'</b>.','<b>ans += 1</b>（即 ans = ans + 1），所以 ans = <b>'+ans+'</b>。')});
+    }else{
+      push({line:7,tag:T('End of range?','范围尽头？'),cand:null,msg:T('i == cur_distance ('+i+' == '+cur+')? <b>No</b>. Index '+i+' is still inside the range the jumps so far already cover, so no new jump is needed yet. Keep widening next_distance.','i == cur_distance（'+i+' == '+cur+'）吗？<b>否</b>。下标 '+i+' 仍在已有跳跃覆盖的范围内，暂时不需要再跳。继续扩大 next_distance。')});
+    }
+  }
+  const route=jumpRoute(nums),arcs=[];
+  for(let k=1;k<route.length;k++)arcs.push([route[k-1],route[k]]);
+  push({line:10,tag:T('Done','完成'),i:null,cand:null,arcs,done:true,msg:T('Return <b>'+ans+'</b>. One fewest-jump route is '+route.join(' → ')+'. Why the loop stops at i = '+(n-2)+': once a range covers the last index we are done. If i could reach '+(n-1)+' and equal cur_distance there, the code would count a jump that is not needed.','返回 <b>'+ans+'</b>。一条跳跃次数最少的路线是 '+route.join(' → ')+'。为什么循环只到 i = '+(n-2)+'：一旦某个范围覆盖了最后一个下标就结束了。如果 i 能走到 '+(n-1)+' 并恰好等于 cur_distance，代码就会多数一次并不需要的跳跃。')});
+  return out;
+}
+
+function mountJump(root){
+  const LEFT=90,W=64,CY=96,SH=CY+160;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=JUMP_TEMPLATE;
+  $q('code').innerHTML=JUMP_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],n=0,cells=[],svg,bandCur,bandNext,labCur,labNext,ptr,ansEl,SW=0;
+  const cx=j=>LEFT+j*W+W/2;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+  const arcD=(a,b)=>{const x1=cx(a),x2=cx(b),y=CY-6,h=16+11*Math.min(b-a,6);return 'M'+x1+' '+y+' Q'+((x1+x2)/2)+' '+(y-h*2)+' '+x2+' '+y};
+
+  function setup(a){
+    stop();
+    nums=a;n=a.length;steps=buildJumpSteps(a);cur=0;
+    SW=LEFT+Math.max(n,5)*W+20;
+    let h='<div class="rowlabel" style="top:'+(CY+8)+'px">nums</div>'+
+      '<div class="rowlabel" style="top:'+(CY+64)+'px">'+T('ranges','范围')+'</div>';
+    a.forEach((v,j)=>{h+='<div class="aidx" style="left:'+(cx(j)-24)+'px;top:'+(CY+54)+'px">['+j+']</div>'});
+    stage.innerHTML=h;
+    svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    const defs=el('defs',{});
+    [['j2h-a','#d9825a'],['j2h-g','#6f9a5a']].forEach(([id,c])=>{const m=el('marker',{id,viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});m.appendChild(el('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.appendChild(m)});
+    svg.appendChild(defs);stage.appendChild(svg);
+    cells=a.map((v,j)=>{const d=document.createElement('div');d.className='acell';d.textContent=v;d.style.transform='translate('+(cx(j)-24)+'px,'+CY+'px)';stage.appendChild(d);return d});
+    bandCur=document.createElement('div');bandCur.className='j2band cur';stage.appendChild(bandCur);
+    bandNext=document.createElement('div');bandNext.className='j2band nxt';stage.appendChild(bandNext);
+    labCur=document.createElement('div');labCur.className='j2blab';stage.appendChild(labCur);
+    labNext=document.createElement('div');labNext.className='j2blab';stage.appendChild(labNext);
+    ansEl=document.createElement('div');ansEl.className='j2ans';ansEl.style.left=(LEFT)+'px';ansEl.style.top='6px';stage.appendChild(ansEl);
+    ptr=document.createElement('div');ptr.className='ptr up';ptr.innerHTML='<span></span>';stage.appendChild(ptr);
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth||SW,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function band(div,lab,from,to,text,y){
+    if(from===null||to<from){div.style.opacity=0;lab.style.opacity=0;return}
+    const x1=cx(from)-26,x2=cx(Math.min(to,n-1))+26;
+    div.style.opacity=1;div.style.left=x1+'px';div.style.width=(x2-x1)+'px';div.style.top=y+'px';
+    lab.style.opacity=1;lab.style.left=(x2+8)+'px';lab.style.top=(y-1)+'px';lab.textContent=text;
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    cells.forEach((d,j)=>{
+      let c='acell';
+      if(s.done&&s.arcs.some(p=>p[0]===j||p[1]===j))c+=' ok';
+      else if(s.i===j)c+=' act';
+      else if(s.cur!==null&&j>=s.curStart&&j<=s.cur&&!s.done)c+=' ok';
+      else if(s.nxt!==null&&s.cur!==null&&j>s.cur&&j<=s.nxt&&!s.done)c+=' win';
+      else if(s.i!==null&&j<s.i)c+=' dim';
+      d.className=c;
+    });
+    if(s.cur===null||s.done){band(bandCur,labCur,null)}
+    else band(bandCur,labCur,s.curStart,s.cur,s.cur>=n-1?T('cur_distance = '+s.cur+' · covers the end','cur_distance = '+s.cur+' · 已覆盖终点'):'cur_distance = '+s.cur,CY+66);
+    if(s.nxt===null||s.cur===null||s.nxt<=s.cur||s.done){band(bandNext,labNext,null)}
+    else band(bandNext,labNext,s.cur+1,s.nxt,'next_distance = '+s.nxt,CY+88);
+    svg.querySelectorAll('.j2arc').forEach(p=>p.remove());
+    if(s.cand&&s.cand.to>s.cand.from)svg.appendChild(el('path',{class:'j2arc cand',d:arcD(s.cand.from,s.cand.to),'marker-end':'url(#j2h-a)'}));
+    s.arcs.forEach(([a,b],q)=>{const p=el('path',{class:'j2arc fin',d:arcD(a,b),'marker-end':'url(#j2h-g)'});svg.appendChild(p)});
+    ansEl.innerHTML=s.ans===null?'':'ans = <b>'+s.ans+'</b>';
+    if(s.i===null){ptr.style.opacity=0}else{ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;ptr.style.transform='translate('+(cx(s.i)-42)+'px,'+(CY+112)+'px)'}
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vcur').textContent=s.cur===null?'–':s.cur;
+    const vn=$q('vnext');const prev=vn.textContent;vn.textContent=s.nxt===null?'–':s.nxt;
+    if(prev!==vn.textContent){vn.classList.add('pop');setTimeout(()=>vn.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,600*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[2,3,1,1,4]],
+    [T('With a zero','含 0'),[2,3,0,1,4]],
+    [T('All ones','全是 1'),[1,1,1,1]],
+    [T('Longer','更长'),[2,1,3,1,1,2,4,1,1,1,1,2]],
+    [T('Single cell','只有一格'),[0]]
+  ];
+  function runInputs(){
+    const r=parseJump($q('nin').value);
+    if(r.err){$q('err').textContent=r.err;return false}
+    $q('err').textContent='';setup(r.nums);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+/* Parse and validate the input. Returns {nums} or {err}. */
+function parseJump(t){
+  const bad=T('Enter 1 to 12 whole numbers from 0 to 5, separated by commas, like 2, 3, 1, 1, 4.','请输入 1 到 12 个 0 到 5 之间的整数，用逗号分隔，例如 2, 3, 1, 1, 4。');
+  t=String(t).trim().replace(/^\[/,'').replace(/\]$/,'');
+  if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return {err:bad};
+  const a=t.split(',').map(x=>parseInt(x,10));
+  if(a.length<1||a.length>12||a.some(x=>x<0||x>5))return {err:bad};
+  let far=0;
+  for(let i=0;i<a.length-1;i++){
+    if(i>far)break;
+    far=Math.max(far,i+a[i]);
+  }
+  if(far<a.length-1){
+    return {err:T('The last index can\'t be reached: every route gets stuck by index '+far+'. LeetCode guarantees the end is reachable, so change the numbers (for example, avoid a 0 that every route must land on).','最后一个下标到不了：所有路线最远只能到下标 '+far+'。题目保证终点可达，请修改数字（比如避开所有路线都必须落上的 0）。')};
+  }
+  return {nums:a};
+}
+
+const demo = mountJump(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
