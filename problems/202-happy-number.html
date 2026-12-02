@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Number · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='202';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const HN_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> isHappy(self, n):',
+'        record = <span class="nb">set</span>()  <span class="cm"># '+T('every number seen so far','记录出现过的每个数')+'</span>',
+'        <span class="kw">while</span> n <span class="kw">not in</span> record:',
+'            record.add(n)',
+'            new_num = <span class="nb">0</span>',
+'            <span class="kw">while</span> n:',
+'                n, r = <span class="nb">divmod</span>(n, <span class="nb">10</span>)  <span class="cm"># '+T('peel off the last digit','取下最后一位数字')+'</span>',
+'                new_num += r ** <span class="nb">2</span>',
+'            <span class="kw">if</span> new_num == <span class="nb">1</span>:',
+'                <span class="kw">return</span> <span class="kw">True</span>',
+'            n = new_num',
+'        <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># '+T('n came back: stuck in a loop','n 又出现了：陷入循环')+'</span>'
+];
+
+const HN_TEMPLATE=
+'<div class="eyebrow">'+T('Hash Table','哈希表')+' · LeetCode 202</div>'+
+'<h1>'+T('Happy number','快乐数')+'</h1>'+
+UI.statement(T('Decide whether a number <code>n</code> is <b>happy</b>. Start with any positive integer and replace it by the sum of the squares of its digits. Repeat until the number becomes 1 (where it stays), or it loops forever in a cycle that does not contain 1. The numbers for which this process ends in 1 are happy. Return <code>true</code> if <code>n</code> is a happy number, and <code>false</code> if not.','判断一个数 <code>n</code> 是不是<b>快乐数</b>。从任意正整数开始，把它替换为各位数字的平方和，然后重复这个过程，直到这个数变为 1（之后一直是 1），或者陷入一个不包含 1 的无限循环。最终能变为 1 的数就是快乐数。如果 <code>n</code> 是快乐数返回 <code>true</code>，否则返回 <code>false</code>。'),
+  {input:'n = 19',output:'true',explain:T('1² + 9² = 82, 8² + 2² = 68, 6² + 8² = 100, 1² + 0² + 0² = 1.','1² + 9² = 82，8² + 2² = 68，6² + 8² = 100，1² + 0² + 0² = 1。')})+
+UI.approach_(T('<b>Hash set.</b> Keep replacing n by the sum of the squares of its digits. That sum is small: a number below 1000 gives at most 3 × 81 = 243, and a 4-digit number gives at most 4 × 81 = 324. So the values soon stay below 1000, and with only finitely many values the sequence must eventually <b>repeat</b>. It either reaches 1 (and 1 → 1) or goes round a loop without 1. A set <b>record</b> remembers every number seen, so a repeat is spotted with one O(1) lookup per step.','<b>哈希集合。</b>不断把 n 替换为各位数字的平方和。这个和很小：小于 1000 的数最多得到 3 × 81 = 243，四位数最多得到 4 × 81 = 324。所以数值很快就会一直小于 1000，而可能的取值有限，序列最终一定会<b>重复</b>：要么到达 1（之后 1 → 1），要么在不含 1 的循环里打转。用集合 <b>record</b> 记住出现过的每个数，每一步只需一次 O(1) 查找就能发现重复。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = number being processed</span><span><b>Green</b> = reached 1</span><span><b>Blue</b> = the number that came back</span><span><b>Purple</b> = the rest of the loop</span><span><b>record</b> = the set of numbers seen (ring = just added)</span>','<span><b>橙色</b> = 正在处理的数</span><span><b>绿色</b> = 到达 1</span><span><b>蓝色</b> = 再次出现的数</span><span><b>紫色</b> = 循环中的其余数</span><span><b>record</b> = 出现过的数的集合（圆圈 = 刚加入）</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>n</small><strong id="vn">–</strong></div><div><small>new_num</small><strong id="vsum">–</strong></div><div><small>len(record)</small><strong id="vlen">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" value="19"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   chain = the sequence of numbers so far (a repeated number is appended once
+   more so the loop can be drawn); record = the set, in insertion order;
+   bd = the digit breakdown of the number being processed. */
+function buildHappySteps(n0){
+  const out=[];
+  const sq=d=>d*d;
+  let st={chain:[n0],cur:null,record:[],fresh:null,hit:null,bd:null,n:n0,sum:null,cyc:null,happy:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,fresh:null,hit:null,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Start from n = <b>'+n0+'</b>. Replace it by the sum of the squares of its digits, again and again. If we reach <b>1</b>, n is happy. If a number comes back, we are stuck in a loop that never reaches 1.','从 n = <b>'+n0+'</b> 开始，一次又一次地把它替换为各位数字的平方和。如果到达 <b>1</b>，n 就是快乐数；如果某个数再次出现，就陷入了一个永远到不了 1 的循环。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>record</b> is an empty set. It will remember every number we have seen.','<b>record</b> 是一个空集合，用来记住出现过的每个数。')});
+  let n=n0,rec=[];
+  for(;;){
+    const k=st.chain.length-1;
+    if(rec.includes(n)){
+      const j=st.chain.indexOf(n);
+      const loop=st.chain.slice(j).join(' → ');
+      push({line:3,tag:T('Seen before?','见过吗？'),cur:k,n,cyc:j,hit:n,msg:T('Is '+n+' in record? <b>Yes!</b> We already saw '+n+', so the sequence repeats: <b>'+loop+'</b>. It will go round this loop forever and never reach 1.','record 里有 '+n+' 吗？<b>有！</b>我们之前见过 '+n+'，序列开始重复：<b>'+loop+'</b>。它会永远在这个循环里打转，到不了 1。')});
+      push({line:12,tag:T('Done','完成'),cur:null,done:true,hit:n,msg:T('Return <b>False</b>: '+n0+' is not a happy number. The set caught the loop after '+rec.length+' number'+(rec.length===1?'':'s')+'.','返回 <b>False</b>：'+n0+' 不是快乐数。集合在记录了 '+rec.length+' 个数后发现了循环。')});
+      break;
+    }
+    push({line:3,tag:T('Seen before?','见过吗？'),cur:k,n,bd:null,sum:null,msg:T('Is <b>'+n+'</b> in record? <b>No</b>, it is new, so keep going.','record 里有 <b>'+n+'</b> 吗？<b>没有</b>，是个新数，继续。')});
+    rec=rec.concat([n]);
+    push({line:4,tag:T('Remember','记录'),record:rec,fresh:n,msg:T('Add '+n+' to record, so we will notice if it ever comes back.','把 '+n+' 加入 record，这样它再出现时我们就能发现。')});
+    const digits=String(n).split('').map(Number);
+    const sum=digits.reduce((a,d)=>a+sq(d),0);
+    const peel=digits.slice().reverse().join(', ');
+    push({line:7,tag:T('Digits','拆位'),bd:{x:n,digits,phase:'digits'},sum:0,msg:T('new_num starts at 0. divmod(n, 10) peels off the last digit each time, so the digits of '+n+' come out from the right: <b>'+peel+'</b>.','new_num 从 0 开始。divmod(n, 10) 每次取下最后一位，所以 '+n+' 的各位数字从右往左依次是：<b>'+peel+'</b>。')});
+    const eq=digits.map(d=>d+'²').join(' + ')+' = '+digits.map(sq).join(' + ')+' = '+sum;
+    push({line:8,tag:T('Square and add','平方求和'),bd:{x:n,digits,phase:'sum',sum},sum,n:0,msg:T('Add up the squares: '+(digits.length>1?eq.replace(/ = (\d+)$/,' = <b>$1</b>'):digits[0]+'² = <b>'+sum+'</b>')+'. n is now 0, so the inner loop stops.','把平方加起来：'+(digits.length>1?eq.replace(/ = (\d+)$/,' = <b>$1</b>'):digits[0]+'² = <b>'+sum+'</b>')+'。n 变成了 0，内层循环结束。')});
+    if(sum===1){
+      push({line:9,tag:T('Reached 1?','到 1 了吗？'),chain:st.chain.concat([1]),happy:true,cur:null,msg:T('Is new_num equal to 1? <b>Yes!</b>','new_num 等于 1 吗？<b>是！</b>')});
+      push({line:10,tag:T('Done','完成'),done:true,msg:T('Return <b>True</b>: '+n0+' is a happy number. The sequence was <b>'+st.chain.join(' → ')+'</b>.','返回 <b>True</b>：'+n0+' 是快乐数。序列是 <b>'+st.chain.join(' → ')+'</b>。')});
+      break;
+    }
+    push({line:9,tag:T('Reached 1?','到 1 了吗？'),msg:T('Is new_num = '+sum+' equal to 1? No.','new_num = '+sum+' 等于 1 吗？不等于。')});
+    n=sum;
+    push({line:11,tag:T('Next number','下一个数'),n,chain:st.chain.concat([n]),cur:k+1,msg:T('n = <b>'+n+'</b>. This is the next number in the sequence. Check it against record.','n = <b>'+n+'</b>，这是序列中的下一个数。拿它去 record 里查一查。')});
+  }
+  return out;
+}
+
+function mountHappy(root){
+  const X0=90,SL=72,CW=48,K=8,TOP=34,RH=84,NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=HN_TEMPLATE;
+  $q('code').innerHTML=HN_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,cellEls=[],entEls=[],svg,bdEl,SW=0,SH=0,SX=0,BDY=0;
+  const cx=k=>X0+(k%K)*SL,cy=k=>TOP+Math.floor(k/K)*RH;
+
+  function setup(n){
+    stop();
+    steps=buildHappySteps(n);cur=0;
+    const last=steps[steps.length-1];
+    const len=last.chain.length,recLen=last.record.length,rows=Math.ceil(len/K);
+    SX=X0+K*SL+24;
+    BDY=TOP+rows*RH+6;
+    SW=SX+2*80+6;
+    SH=Math.max(BDY+104,TOP+Math.ceil(recLen/2)*38+12);
+    let h='<div class="rowlabel" style="top:'+(TOP+4)+'px">'+T('<b>Sequence</b>n, then sums','<b>序列</b>n 及各次平方和')+'</div>';
+    h+='<div class="rowlabel" style="top:'+(BDY+4)+'px">'+T('<b>Digits</b>of n','<b>各位数字</b>当前的 n')+'</div>';
+    h+='<div class="hhd" style="left:'+SX+'px;top:6px">record <span style="font-weight:400;color:var(--muted)">'+T('(set)','（集合）')+'</span></div>';
+    stage.innerHTML=h;
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    cellEls=last.chain.map(v=>{const d=document.createElement('div');d.className='acell';d.textContent=v;stage.appendChild(d);return d});
+    entEls=last.record.map(v=>{const d=document.createElement('div');d.className='hent';d.style.width='72px';d.innerHTML='<span class="hk">'+v+'</span>';stage.appendChild(d);return d});
+    bdEl=document.createElement('div');bdEl.className='hnbd';bdEl.style.cssText='position:absolute;left:0;top:'+BDY+'px;width:'+(SX-20)+'px;height:100px';stage.appendChild(bdEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function arrows(s){
+    const L=s.chain.length;
+    let h='<defs><marker id="hn-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a08d79"/></marker>'+
+      '<marker id="hn-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9825a"/></marker></defs>';
+    for(let k=0;k+1<L;k++){
+      const x1=cx(k),y1=cy(k),x2=cx(k+1),y2=cy(k+1);
+      let d;
+      if(y1===y2)d='M'+(x1+CW+3)+' '+(y1+24)+' L'+(x2-4)+' '+(y2+24);
+      else d='M'+(x1+CW/2)+' '+(y1+CW+6)+' C'+(x1+CW/2)+' '+(y1+CW+26)+' '+(x2+CW/2)+' '+(y2-22)+' '+(x2+CW/2)+' '+(y2-5);
+      h+='<path class="larr" d="'+d+'" marker-end="url(#hn-g)"/>';
+    }
+    if(s.cyc!==null){
+      const a=L-1,j=s.cyc,xa=cx(a)+CW/2,ya=cy(a),xj=cx(j)+CW/2,yj=cy(j);
+      let d;
+      if(ya===yj)d='M'+xa+' '+(ya+CW+6)+' C'+xa+' '+(ya+CW+30)+' '+xj+' '+(yj+CW+30)+' '+xj+' '+(yj+CW+7);
+      else d='M'+xa+' '+(ya-6)+' C'+xa+' '+(ya-30)+' '+xj+' '+(yj+CW+30)+' '+xj+' '+(yj+CW+7);
+      h+='<path class="hncyc" d="'+d+'" marker-end="url(#hn-a)"/>';
+    }
+    svg.innerHTML=h;
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const L=s.chain.length;
+    cellEls.forEach((e,i)=>{
+      const vis=i<L,base='translate('+cx(i)+'px,'+cy(i)+'px)';
+      e.style.opacity=vis?1:0;
+      e.style.transform=base+(vis?'':' scale(.6)');
+      let c='acell';
+      if(vis){
+        if(s.happy&&i===L-1)c+=' ok';
+        else if(s.cyc!==null&&(i===s.cyc||i===L-1))c+=' alt';
+        else if(s.cyc!==null&&i>s.cyc)c+=' win';
+        else if(i===s.cur)c+=' act';
+      }
+      e.className=c;
+    });
+    arrows(s);
+    entEls.forEach((e,i)=>{
+      const vis=i<s.record.length,v=s.record[i];
+      e.style.opacity=vis?1:0;
+      e.style.transform='translate('+(SX+(i%2)*80)+'px,'+(TOP+Math.floor(i/2)*38)+'px)'+(vis?'':' scale(.7)');
+      e.className='hent'+(vis&&v===s.fresh?' new':'')+(vis&&v===s.hit?' act':'');
+    });
+    if(s.bd){
+      const b=s.bd;
+      let h='';
+      b.digits.forEach((d,i)=>{
+        h+='<div class="acell '+(b.phase==='sum'?'ok':'win')+'" style="transform:translate('+(X0+i*SL)+'px,0)">'+d+'</div>';
+        if(b.phase==='sum')h+='<div class="aidx hnsq" style="left:'+(X0+i*SL)+'px;top:58px">'+d+'² = '+d*d+'</div>';
+      });
+      const eq=b.phase==='sum'?b.digits.map(d=>d+'²').join(' + ')+' = <b>'+b.sum+'</b>':b.x+' → '+b.digits.slice().reverse().join(', ');
+      h+='<div class="hneq" style="left:'+(X0+Math.max(4,b.digits.length)*SL+4)+'px;top:12px">'+eq+'</div>';
+      bdEl.innerHTML=h;
+    }else bdEl.innerHTML='<div class="hneq hnwait" style="left:'+X0+'px;top:12px">'+T('Waiting for the next number…','等待下一个数…')+'</div>';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vn').textContent=s.n===null?'–':s.n;
+    const vs=$q('vsum');const ps=vs.textContent;vs.textContent=s.sum===null?'–':s.sum;
+    if(ps!==vs.textContent&&s.sum!==null){vs.classList.add('pop');setTimeout(()=>vs.classList.remove('pop'),500)}
+    const vl=$q('vlen');const pl=vl.textContent;vl.textContent=k===0?'–':s.record.length;
+    if(pl!==vl.textContent&&k>0){vl.classList.add('pop');setTimeout(()=>vl.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Happy: 19','快乐数：19'),19],
+    [T('Unhappy: 2','不快乐：2'),2],
+    [T('Happy: 7','快乐数：7'),7],
+    [T('n = 1','n = 1'),1]
+  ];
+  function parse(t){
+    t=t.trim();
+    if(!/^\d{1,4}$/.test(t))return null;
+    const v=parseInt(t,10);
+    return v>=1&&v<=9999?v:null;
+  }
+  function runInputs(){
+    const v=parse($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number from 1 to 9999.','请输入 1 到 9999 之间的整数。');return false}
+    $q('err').textContent='';setup(v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountHappy(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4Sum II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='454';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const FS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> fourSumCount(self, nums1, nums2, nums3, nums4):',
+'        hashmap = <span class="nb">dict</span>()  <span class="cm"># '+T('sum n1 + n2 → how many pairs give it','和 n1 + n2 → 有多少对能得到它')+'</span>',
+'        <span class="kw">for</span> n1 <span class="kw">in</span> nums1:',
+'            <span class="kw">for</span> n2 <span class="kw">in</span> nums2:',
+'                hashmap[n1 + n2] = hashmap.get(n1 + n2, <span class="nb">0</span>) + <span class="nb">1</span>',
+'        count = <span class="nb">0</span>',
+'        <span class="kw">for</span> n3 <span class="kw">in</span> nums3:',
+'            <span class="kw">for</span> n4 <span class="kw">in</span> nums4:',
+'                key = -n3 - n4  <span class="cm"># '+T('the value n1 + n2 must have','n1 + n2 必须等于的值')+'</span>',
+'                <span class="kw">if</span> key <span class="kw">in</span> hashmap:',
+'                    count += hashmap[key]  <span class="cm"># '+T('every such pair completes a tuple','每个这样的数对都能凑成一组')+'</span>',
+'        <span class="kw">return</span> count'
+];
+
+const FS_TEMPLATE=
+'<div class="eyebrow">'+T('Hash Table','哈希表')+' · LeetCode 454</div>'+
+'<h1>'+T('4Sum II','四数相加 II')+'</h1>'+
+UI.statement(T('You are given four integer arrays <code>nums1</code>, <code>nums2</code>, <code>nums3</code>, and <code>nums4</code>, all of length <code>n</code>. Return the number of tuples <code>(i, j, k, l)</code> such that <code>nums1[i] + nums2[j] + nums3[k] + nums4[l] == 0</code>.','给你四个整数数组 <code>nums1</code>、<code>nums2</code>、<code>nums3</code> 和 <code>nums4</code>，长度都是 <code>n</code>。返回满足 <code>nums1[i] + nums2[j] + nums3[k] + nums4[l] == 0</code> 的元组 <code>(i, j, k, l)</code> 的个数。'),
+  {input:'nums1 = [1,2], nums2 = [-2,-1], nums3 = [-1,2], nums4 = [0,2]',output:'2',explain:T('(0, 0, 0, 1): 1 + (−2) + (−1) + 2 = 0, and (1, 1, 0, 0): 2 + (−1) + (−1) + 0 = 0.','(0, 0, 0, 1)：1 + (−2) + (−1) + 2 = 0；(1, 1, 0, 0)：2 + (−1) + (−1) + 0 = 0。')})+
+UI.approach_(T('<b>Hash map, split in half.</b> Trying every tuple takes n⁴ checks. Instead, split the four arrays into two halves. First store every sum <b>n1 + n2</b> in a map. Then, for every pair <b>n3, n4</b>, the first half must sum to <b>−n3 − n4</b>, and the map answers that in O(1). The map stores a <b>count</b>, not just "seen", because several pairs (i, j) can share the same sum, and each one makes a different tuple. Time O(n²), space O(n²).','<b>哈希表，分成两半。</b>枚举所有元组需要 n⁴ 次检查。改为把四个数组分成两半：先把所有和 <b>n1 + n2</b> 存进哈希表；再对每一对 <b>n3, n4</b>，前一半的和必须等于 <b>−n3 − n4</b>，查表只需 O(1)。表里存的是<b>次数</b>而不只是"出现过"，因为多个 (i, j) 可能得到同一个和，每一个都对应不同的元组。时间 O(n²)，空间 O(n²)。'))+
+'<div class="legend">'+T('<span><b>Orange cells</b> = current pair</span><span><b>Map entry</b> = sum → number of pairs</span><span><b>Ring</b> = just added</span><span><b>Orange entry</b> = count just increased</span><span><b>Green</b> = lookup hit</span>','<span><b>橙色格子</b> = 当前这一对</span><span><b>表项</b> = 和 → 数对个数</span><span><b>圆环</b> = 刚加入</span><span><b>橙色表项</b> = 次数刚增加</span><span><b>绿色</b> = 查找命中</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>count</small><strong id="vcnt">–</strong></div><div><small>key</small><strong id="vkey">–</strong></div><div><small>len(map)</small><strong id="vlen">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="a1">nums1</label><input id="a1" style="width:150px" value="1, 2"></div>'+
+ '<div><label for="a2">nums2</label><input id="a2" style="width:150px" value="-2, -1"></div>'+
+ '<div><label for="a3">nums3</label><input id="a3" style="width:150px" value="-1, 2"></div>'+
+ '<div><label for="a4">nums4</label><input id="a4" style="width:150px" value="0, 2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   map is a list of [sum, count] in insertion order (the order a Python dict keeps). */
+function buildFourSumSteps(A,B,C,D){
+  const n=A.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const par=v=>v<0?'('+fmt(v)+')':fmt(v);
+  const out=[];
+  let st={phase:0,a:null,b:null,map:[],hl:null,hk:null,count:null,key:null,eq1:'',eq2:'',line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Four arrays of length <b>'+n+'</b>. Count the tuples (i, j, k, l) whose four numbers add up to 0. Trying every tuple would take n⁴ = <b>'+n**4+'</b> checks.','四个长度为 <b>'+n+'</b> 的数组。数一数四个数之和为 0 的元组 (i, j, k, l) 有多少个。枚举所有元组要检查 n⁴ = <b>'+n**4+'</b> 次。')});
+  push({line:2,tag:T('Setup','初始化'),map:[],msg:T('<b>hashmap</b> will map each sum n1 + n2 to the number of pairs (i, j) that produce it.','<b>hashmap</b> 记录每个和 n1 + n2 对应有多少个数对 (i, j)。')});
+  const map=new Map();
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const s=A[i]+B[j],had=map.has(s),c=(map.get(s)||0)+1;map.set(s,c);
+    const eq1='n1 + n2 = '+fmt(A[i])+' + '+par(B[j])+' = '+fmt(s);
+    push({line:5,tag:T('Store sum','存入和'),phase:1,a:i,b:j,map:[...map],hl:s,hk:had?'inc':'new',eq1,
+      msg:T('n1 = <b>'+fmt(A[i])+'</b>, n2 = <b>'+fmt(B[j])+'</b>, sum = <b>'+fmt(s)+'</b>. ','n1 = <b>'+fmt(A[i])+'</b>，n2 = <b>'+fmt(B[j])+'</b>，和 = <b>'+fmt(s)+'</b>。')+
+        (had?T('This sum is already in the map: another pair gives it too, so its count goes up to <b>'+c+'</b>.','这个和已经在表里：又一对数得到了它，次数增加到 <b>'+c+'</b>。')
+            :T('It is new, so store <b>'+fmt(s)+' → 1</b>.','这是新的和，存入 <b>'+fmt(s)+' → 1</b>。'))});
+  }
+  push({line:6,tag:T('Setup','初始化'),phase:2,a:null,b:null,hl:null,hk:null,count:0,msg:T('All n² = '+n*n+' sums of the first two arrays are stored, '+map.size+' of them distinct. <b>count</b> = 0. Now pair up nums3 and nums4.','前两个数组的 n² = '+n*n+' 个和都存好了，其中 '+map.size+' 个互不相同。<b>count</b> = 0。现在枚举 nums3 和 nums4 的数对。')});
+  let count=0;
+  for(let k=0;k<n;k++)for(let l=0;l<n;l++){
+    const key=-C[k]-D[l];
+    const eq2='n3 = '+fmt(C[k])+', n4 = '+fmt(D[l])+' → key = '+fmt(key);
+    push({line:9,tag:T('Key','目标和'),a:k,b:l,key,hl:null,hk:null,eq2,msg:T('n3 = <b>'+fmt(C[k])+'</b>, n4 = <b>'+fmt(D[l])+'</b>. For all four to add up to 0, n1 + n2 must be <b>key</b> = −n3 − n4 = <b>'+fmt(key)+'</b>.','n3 = <b>'+fmt(C[k])+'</b>，n4 = <b>'+fmt(D[l])+'</b>。要让四个数之和为 0，n1 + n2 必须等于 <b>key</b> = −n3 − n4 = <b>'+fmt(key)+'</b>。')});
+    if(map.has(key)){
+      const v=map.get(key);
+      push({line:10,tag:T('Look up','查表'),hl:key,hk:'hit',eq2:eq2+'|hit',msg:T('Is '+fmt(key)+' in the map? <b>Yes</b>: '+fmt(key)+' → '+v+'. '+(v===1?'One pair':v+' pairs')+' from nums1 and nums2 complete'+(v===1?'s':'')+' this pair.',fmt(key)+' 在表里吗？<b>在</b>：'+fmt(key)+' → '+v+'。nums1 和 nums2 中有 '+v+' 对数能与这一对凑成 0。')});
+      count+=v;
+      push({line:11,tag:T('Count','计数'),count,eq2:eq2+'|+'+v,msg:T('<b>count</b> += '+v+' → <b>'+count+'</b>.','<b>count</b> += '+v+' → <b>'+count+'</b>。')});
+    }else{
+      push({line:10,tag:T('Look up','查表'),hl:null,hk:'miss',eq2:eq2+'|miss',msg:T('Is '+fmt(key)+' in the map? <b>No</b>. No pair from the first two arrays sums to '+fmt(key)+', so this pair adds nothing.',fmt(key)+' 在表里吗？<b>不在</b>。前两个数组中没有数对的和是 '+fmt(key)+'，这一对没有贡献。')});
+    }
+  }
+  push({line:12,tag:T('Done','完成'),phase:3,a:null,b:null,hl:null,hk:null,done:true,msg:T('Return <b>'+count+'</b>. That took 2n² = '+2*n*n+' pair steps instead of n⁴ = '+n**4+' tuple checks.','返回 <b>'+count+'</b>。只用了 2n² = '+2*n*n+' 次数对枚举，而不是 n⁴ = '+n**4+' 次元组检查。')});
+  return out;
+}
+
+function mountFourSum(root){
+  const LEFT=90,W=56,ROWS=[30,88,196,254],EQ=[146,312],SH=350,EW=84,EH=36;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=FS_TEMPLATE;
+  $q('code').innerHTML=FS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,arrs=[],n=0,cellEls=[],entEls=new Map(),eqEls=[],SW=0;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+
+  function setup(a){
+    stop();
+    arrs=a;n=a[0].length;steps=buildFourSumSteps(...a);cur=0;
+    const MX=LEFT+Math.max(n*W,280)+30;
+    SW=MX+2*(EW+10)+10;
+    let h='';
+    ['nums1','nums2','nums3','nums4'].forEach((nm,r)=>{h+='<div class="rowlabel" style="top:'+(ROWS[r]+14)+'px"><b>'+nm+'</b></div>'});
+    h+='<div class="hhd" style="left:'+MX+'px;top:0">hashmap <span style="font-weight:400;color:var(--muted)">'+T('(sum → count)','（和 → 次数）')+'</span></div>';
+    stage.innerHTML=h;
+    cellEls=a.map((arr,r)=>arr.map((v,i)=>{
+      const d=document.createElement('div');d.className='acell';d.textContent=fmt(v);
+      d.style.transform='translate('+(LEFT+i*W)+'px,'+ROWS[r]+'px)';stage.appendChild(d);return d;
+    }));
+    eqEls=EQ.map(y=>{const d=document.createElement('div');d.className='fseq';d.style.transform='translate('+LEFT+'px,'+y+'px)';stage.appendChild(d);return d});
+    entEls=new Map();
+    const order=steps[steps.length-1].map.map(e=>e[0]);
+    order.forEach((key,q)=>{
+      const d=document.createElement('div');d.className='hent';d.style.width=EW+'px';d.style.opacity=0;
+      d.style.transform='translate('+(MX+Math.floor(q/8)*(EW+10))+'px,'+(30+(q%8)*EH)+'px)';
+      stage.appendChild(d);entEls.set(key,d);
+    });
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function eqHTML(t){
+    if(!t)return '';
+    const [base,tail]=t.split('|');
+    if(!tail)return base;
+    if(tail==='miss')return base+'  <span class="fsmiss">✗ '+T('not in map','不在表中')+'</span>';
+    if(tail==='hit')return base+'  <span class="fshit">✓ '+T('in map','在表中')+'</span>';
+    return base+'  <span class="fshit">✓ '+tail+'</span>';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    cellEls.forEach((row,r)=>row.forEach((d,i)=>{
+      let c='acell';
+      const mine=(s.phase===1&&r<2)||(s.phase===2&&r>=2);
+      if(mine&&s.a!==null&&((r%2===0&&i===s.a)||(r%2===1&&i===s.b)))c+=(s.hk==='hit'||(s.phase===2&&s.eq2.includes('|+')))?' ok':' act';
+      else if(s.phase===2&&r<2)c+=' dim';
+      d.className=c;
+    }));
+    eqEls[0].innerHTML=s.phase===1?eqHTML(s.eq1):'';
+    eqEls[1].innerHTML=s.phase===2&&s.a!==null?eqHTML(s.eq2):'';
+    const m=new Map(s.map);
+    entEls.forEach((d,key)=>{
+      if(!m.has(key)){d.style.opacity=0;d.className='hent';return}
+      d.style.opacity=1;
+      d.innerHTML='<span class="hk">'+fmt(key)+'</span><span class="hv">→ '+m.get(key)+'</span>';
+      let c='hent';
+      if(s.hl===key)c+=s.hk==='new'?' new':s.hk==='inc'?' act':s.hk==='hit'?' ok new':'';
+      else if(s.phase===2&&s.eq2.includes('|+')&&key===s.key)c+=' ok';
+      d.className=c;
+    });
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const vc=$q('vcnt');const prev=vc.textContent;vc.textContent=s.count===null?'–':s.count;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('vkey').textContent=s.phase===2&&s.key!==null&&s.a!==null?fmt(s.key):'–';
+    $q('vlen').textContent=s.line>=2?s.map.length:'–';
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const IDS=['a1','a2','a3','a4'];
+  const PRESETS=[
+    [T('Classic','经典'),[[1,2],[-2,-1],[-1,2],[0,2]]],
+    [T('All zeros','全是 0'),[[0],[0],[0],[0]]],
+    [T('Repeated sums','重复的和'),[[1,-1,0],[-1,1,0],[0,1,-1],[0,0,1]]],
+    [T('No answer','无解'),[[1,2],[1,2],[1,2],[1,2]]],
+    [T('Length 4','长度 4'),[[1,-1,2,-2],[0,1,-1,2],[-1,0,1,1],[2,-2,0,1]]]
+  ];
+  function parse(t){
+    t=t.replace(/[−–]/g,'-').trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=4&&a.every(x=>x>=-9&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const a=IDS.map(id=>parse($q(id).value));
+    if(a.some(x=>!x)||a.some(x=>x.length!==a[0].length)){$q('err').textContent=T('Enter four arrays of the same length (1 to 4), with whole numbers from −9 to 9 separated by commas.','请输入四个长度相同（1 到 4）的数组，元素为 −9 到 9 的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  IDS.forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      IDS.forEach((id,q)=>$q(id).value=p[1][q].join(', '));runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountFourSum(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Sum · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='1';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const TWOSUM_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> twoSum(self, nums, target):',
+'        records = <span class="nb">dict</span>()  <span class="cm"># '+T('value → index of every number seen so far','已遍历数字的 值 → 下标')+'</span>',
+'        <span class="kw">for</span> index, value <span class="kw">in</span> <span class="nb">enumerate</span>(nums):',
+'            <span class="kw">if</span> target - value <span class="kw">in</span> records:  <span class="cm"># '+T('seen its partner already?','之前见过它的搭档吗？')+'</span>',
+'                <span class="kw">return</span> [records[target - value], index]',
+'            records[value] = index  <span class="cm"># '+T('look up first, then remember this number','先查找，再记住这个数')+'</span>',
+'        <span class="kw">return</span> []'
+];
+
+const TWOSUM_TEMPLATE=
+'<div class="eyebrow">'+T('Hash Table','哈希表')+' · LeetCode 1</div>'+
+'<h1>'+T('Two sum','两数之和')+'</h1>'+
+UI.statement(T('Given an array of integers <code>nums</code> and an integer <code>target</code>, return the indices of the two numbers that add up to <code>target</code>. Each input has exactly one solution, and you may not use the same element twice. You can return the answer in any order. (This page also accepts inputs with no solution, where the code returns <code>[]</code>.)','给定一个整数数组 <code>nums</code> 和一个整数 <code>target</code>，返回和为 <code>target</code> 的两个数的下标。每个输入恰好只有一个答案，同一个元素不能用两次，答案可以按任意顺序返回。（本页也接受没有答案的输入，此时代码返回 <code>[]</code>。）'),
+  {input:'nums = [2,7,11,15], target = 9',output:'[0,1]',explain:T('nums[0] + nums[1] = 2 + 7 = 9.','nums[0] + nums[1] = 2 + 7 = 9。')})+
+UI.approach_(T('<b>Hash map.</b> Walk the array once. For each number, its partner must be <b>target − value</b>. A dictionary maps every number seen so far to its index, so "have I already seen the partner?" is an O(1) lookup. Look up first, then insert the current number, so a number is never paired with itself. O(n) time and O(n) space, instead of O(n²) for trying every pair.','<b>哈希表。</b>只遍历一次数组。对每个数，它的搭档一定是 <b>target − value</b>。用一个字典记录所有已遍历数字的 值 → 下标，于是"之前见过这个搭档吗？"就是一次 O(1) 的查找。先查找、再把当前数存进去，这样一个数永远不会和自己配对。时间 O(n)，空间 O(n)，而逐对尝试需要 O(n²)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = current number</span><span><b>Orange tag</b> = the partner it needs</span><span><b>Blue</b> = number stored in records</span><span><b>Green</b> = the answer pair</span><span><b>Ringed entry</b> = just written</span>','<span><b>橙色</b> = 当前数字</span><span><b>橙色标签</b> = 它需要的搭档</span><span><b>蓝色</b> = 已存入 records 的数字</span><span><b>绿色</b> = 答案的两个数</span><span><b>带圈的条目</b> = 刚写入</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>index</small><strong id="vidx">–</strong></div><div><small>value</small><strong id="vval">–</strong></div><div><small>target − value</small><strong id="vneed">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:300px" value="11, 15, 2, 4, 7"></div>'+
+ '<div><label for="tin">target</label><input id="tin" style="width:110px" value="9"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   recs = [[value, index], ...] in Python dict insertion order (an overwrite
+   keeps the key's original position). */
+function buildTwoSumSteps(nums,target){
+  const n=nums.length;
+  const f=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={idx:null,val:null,need:null,recs:[],hit:null,fresh:null,found:null,result:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Find two different positions in these <b>'+n+'</b> numbers whose values add up to <b>target = '+f(target)+'</b>.','在这 <b>'+n+'</b> 个数中找出两个不同位置，使它们的值之和等于 <b>target = '+f(target)+'</b>。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>records</b> starts empty. It will map each number we have passed to its index.','<b>records</b> 一开始是空的，它会把每个遍历过的数映射到它的下标。')});
+  let recs=[];
+  const get=k=>{const e=recs.find(r=>r[0]===k);return e?e[1]:undefined};
+  for(let j=0;j<n;j++){
+    const v=nums[j],need=target-v;
+    push({line:3,tag:T('Next number','下一个数'),idx:j,val:v,need:null,hit:null,fresh:null,msg:T('index = <b>'+j+'</b>, value = nums['+j+'] = <b>'+f(v)+'</b>.','index = <b>'+j+'</b>，value = nums['+j+'] = <b>'+f(v)+'</b>。')});
+    const q=T('Its partner would be target − value = '+f(target)+' − '+(v<0?'('+f(v)+')':f(v))+' = <b>'+f(need)+'</b>. Is '+f(need)+' in records? ','它的搭档应该是 target − value = '+f(target)+' − '+(v<0?'('+f(v)+')':f(v))+' = <b>'+f(need)+'</b>。'+f(need)+' 在 records 里吗？');
+    const k=get(need);
+    if(k!==undefined){
+      push({line:4,tag:T('Look up','查找'),need,hit:need,msg:q+T('<b>Yes.</b> We saw '+f(need)+' at index <b>'+k+'</b>.','<b>在。</b>之前在下标 <b>'+k+'</b> 见过 '+f(need)+'。')});
+      push({line:5,tag:T('Found','找到'),found:[k,j],result:[k,j],done:true,msg:T('Return <b>['+k+', '+j+']</b>: nums['+k+'] + nums['+j+'] = '+f(nums[k])+' + '+(v<0?'('+f(v)+')':f(v))+' = '+f(target)+'. One pass and one O(1) lookup per number.','返回 <b>['+k+', '+j+']</b>：nums['+k+'] + nums['+j+'] = '+f(nums[k])+' + '+(v<0?'('+f(v)+')':f(v))+' = '+f(target)+'。只遍历一遍，每个数只做一次 O(1) 查找。')});
+      return out;
+    }
+    let why;
+    if(!recs.length)why=T('<b>No</b>, records is still empty.','<b>不在</b>，records 还是空的。');
+    else if(need===v)why=T('<b>No.</b> Note that '+f(v)+' itself is not in records yet: we look up <i>before</i> inserting, so a number can never pair with itself.','<b>不在。</b>注意 '+f(v)+' 自己还没存进 records：我们<i>先查找再插入</i>，所以一个数不会和自己配对。');
+    else why=T('<b>No.</b> No earlier number can complete this pair.','<b>不在。</b>前面没有数能和它凑成一对。');
+    push({line:4,tag:T('Look up','查找'),need,msg:q+why});
+    const old=get(v);
+    if(old!==undefined){
+      recs=recs.map(r=>r[0]===v?[v,j]:r);
+      push({line:6,tag:T('Remember','记录'),recs,fresh:v,msg:T(f(v)+' is already in records (index '+old+'), so records['+f(v)+'] is overwritten with <b>'+j+'</b>. Either index would do as a partner, since the values are equal.',f(v)+' 已经在 records 中（下标 '+old+'），所以 records['+f(v)+'] 被覆盖为 <b>'+j+'</b>。两个下标的值相同，用哪个当搭档都可以。')});
+    }else{
+      recs=recs.concat([[v,j]]);
+      push({line:6,tag:T('Remember','记录'),recs,fresh:v,msg:T('Remember it: records['+f(v)+'] = <b>'+j+'</b>. A later number that needs '+f(v)+' will now find it in O(1).','记住它：records['+f(v)+'] = <b>'+j+'</b>。之后需要 '+f(v)+' 的数可以在 O(1) 内找到它。')});
+    }
+  }
+  push({line:7,tag:T('Done','完成'),idx:null,val:null,need:null,hit:null,fresh:null,result:[],done:true,msg:T('The loop finished without finding a pair, so return <b>[]</b>. No two numbers here add up to '+f(target)+'.','循环结束也没找到一对，返回 <b>[]</b>。这里没有两个数之和等于 '+f(target)+'。')});
+  return out;
+}
+
+function mountTwoSum(root){
+  const LEFT=90,W=64,CT=74,PY=CT+124,CW=108,SH=PY+24+88;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=TWOSUM_TEMPLATE;
+  $q('code').innerHTML=TWOSUM_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],cellEls=[],chipEls=new Map(),slotOf=new Map(),pIdx,pNeed,svg,arc,emptyEl,SW=0;
+  const f=v=>v<0?'−'+(-v):''+v;
+  const cx=j=>LEFT+j*W+W/2;
+  const chipPos=k=>'translate('+(LEFT+(k%5)*CW)+'px,'+(PY+24+Math.floor(k/5)*40)+'px)';
+
+  function setup(a,t){
+    stop();
+    nums=a;steps=buildTwoSumSteps(a,t);cur=0;
+    const n=a.length;
+    SW=Math.max(LEFT+n*W+10,LEFT+5*CW+10);
+    let h='<div class="rowlabel" style="top:'+(CT+6)+'px">'+T('<b>nums</b>target = '+f(t),'<b>nums</b>target = '+f(t))+'</div>';
+    h+='<div class="hhd" style="left:0;top:'+(PY+28)+'px;width:78px">records<br><span style="font-weight:400;color:var(--muted)">'+T('value → index','值 → 下标')+'</span></div>';
+    for(let j=0;j<n;j++)h+='<span class="aidx" style="left:'+(cx(j)-24)+'px;top:'+(CT+56)+'px">['+j+']</span>';
+    stage.innerHTML=h;
+    svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    arc=null;stage.appendChild(svg);
+    cellEls=a.map((v,j)=>{const d=document.createElement('div');d.className='acell';d.textContent=f(v);d.style.transform='translate('+(cx(j)-24)+'px,'+CT+'px)';stage.appendChild(d);return d});
+    /* one chip per key that ever gets stored; its slot is its dict insertion order */
+    chipEls=new Map();slotOf=new Map();
+    steps[steps.length-1].recs.forEach(([k],s)=>slotOf.set(k,s));
+    slotOf.forEach((s,k)=>{
+      const c=document.createElement('div');c.className='hent';c.style.width='96px';c.style.opacity=0;
+      c.style.transform=chipPos(s)+' translateY(12px)';stage.appendChild(c);chipEls.set(k,c);
+    });
+    emptyEl=document.createElement('div');emptyEl.className='hent dim';emptyEl.style.width='96px';emptyEl.textContent='{ }';emptyEl.style.transform=chipPos(0);stage.appendChild(emptyEl);
+    pNeed=document.createElement('div');pNeed.className='ptr down tsneed';pNeed.innerHTML='<span></span>';pNeed.style.opacity=0;stage.appendChild(pNeed);
+    pIdx=document.createElement('div');pIdx.className='ptr up';pIdx.innerHTML='<span></span>';pIdx.style.opacity=0;stage.appendChild(pIdx);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k,instant){
+    const s=steps[k];cur=k;
+    cellEls.forEach((d,j)=>{
+      const stored=s.recs.some(r=>r[0]===nums[j]&&r[1]===j);
+      const ans=s.found&&(s.found[0]===j||s.found[1]===j);
+      d.className='acell'+(ans?' ok':j===s.idx?' act':stored?' alt':'')+(!ans&&s.hit!==null&&stored&&nums[j]===s.hit?' ring':'');
+    });
+    chipEls.forEach((c,key)=>{
+      const e=s.recs.find(r=>r[0]===key),slot=slotOf.get(key);
+      if(e){
+        c.innerHTML='<span class="hk">'+f(key)+'</span><span class="hv">→ '+e[1]+'</span>';
+        c.style.opacity=1;c.style.transform=chipPos(slot);
+        c.className='hent'+(s.found&&key===s.hit?' ok':key===s.hit?' act':'')+(key===s.fresh?' new':'');
+      }else{c.style.opacity=0;c.style.transform=chipPos(slot)+' translateY(12px)';c.className='hent'}
+    });
+    emptyEl.style.opacity=s.recs.length?0:1;
+    if(s.idx===null){pIdx.style.opacity=0}else{
+      pIdx.style.opacity=1;pIdx.firstChild.textContent='index = '+s.idx;
+      pIdx.style.transform='translate('+(cx(s.idx)-42)+'px,'+(CT+74)+'px)';
+    }
+    if(s.need===null||s.found){pNeed.style.opacity=0}else{
+      pNeed.style.opacity=1;pNeed.firstChild.textContent=T('need ','需要 ')+f(s.need);
+      pNeed.style.transform='translate('+(cx(s.idx)-42)+'px,'+(CT-36)+'px)';
+    }
+    if(s.found){
+      if(!arc){
+        arc=document.createElementNS('http://www.w3.org/2000/svg','path');
+        arc.setAttribute('class','link'+(instant?'':' new'));arc.setAttribute('pathLength','1');svg.appendChild(arc);
+      }
+      const x1=cx(s.found[0]),x2=cx(s.found[1]),y=CT-6;
+      arc.setAttribute('d','M'+x1+' '+y+' C'+x1+' '+(y-48)+' '+x2+' '+(y-48)+' '+x2+' '+y);
+    }else if(arc){arc.remove();arc=null}
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vidx').textContent=s.idx===null?'–':s.idx;
+    $q('vval').textContent=s.val===null?'–':f(s.val);
+    const vn=$q('vneed');const prev=vn.textContent;vn.textContent=s.need===null?'–':f(s.need);
+    if(prev!==vn.textContent&&s.need!==null){vn.classList.add('pop');setTimeout(()=>vn.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0,true)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1,true)};
+  $q('reset').onclick=()=>{stop();render(0,true)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Late match','靠后才配对'),[11,15,2,4,7],9],
+    [T('Classic','经典'),[2,7,11,15],9],
+    [T('Not with itself','不能和自己配对'),[3,2,4],6],
+    [T('Same value twice','相同的值'),[3,3],6],
+    [T('Negatives','负数'),[-3,4,3,90],0],
+    [T('No solution','无解'),[1,5,3,8],20]
+  ];
+  const num=x=>x.replace(/−/g,'-');
+  function parseNums(t){
+    t=num(t).trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*-?\d+(\s*,\s*-?\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=2&&a.length<=10&&a.every(x=>x>=-99&&x<=99)?a:null;
+  }
+  function parseTarget(t){
+    t=num(t).trim();
+    if(!/^-?\d+$/.test(t))return null;
+    const v=parseInt(t,10);return v>=-198&&v<=198?v:null;
+  }
+  function runInputs(){
+    const a=parseNums($q('nin').value),t=parseTarget($q('tin').value);
+    if(!a){$q('err').textContent=T('Enter 2 to 10 whole numbers from −99 to 99 for nums, separated by commas.','nums 请输入 2 到 10 个 −99 到 99 之间的整数，用逗号分隔。');return false}
+    if(t===null){$q('err').textContent=T('Enter one whole number from −198 to 198 for target.','target 请输入一个 −198 到 198 之间的整数。');return false}
+    $q('err').textContent='';setup(a,t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');$q('tin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountTwoSum(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intersection of Two Arrays · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='349';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const IX_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> intersection(self, nums1, nums2):',
+'        table = {}  <span class="cm"># '+T('value in nums1 → how many times it appears','nums1 中的值 → 出现次数')+'</span>',
+'        <span class="kw">for</span> num <span class="kw">in</span> nums1:',
+'            table[num] = table.get(num, <span class="nb">0</span>) + <span class="nb">1</span>',
+'        res = <span class="nb">set</span>()  <span class="cm"># '+T('the answer, never holds a value twice','答案，不会有重复值')+'</span>',
+'        <span class="kw">for</span> num <span class="kw">in</span> nums2:',
+'            <span class="kw">if</span> num <span class="kw">in</span> table:  <span class="cm"># '+T('O(1) lookup on average','平均 O(1) 查找')+'</span>',
+'                res.add(num)',
+'                <span class="kw">del</span> table[num]  <span class="cm"># '+T('never match this value again','这个值不会再被匹配')+'</span>',
+'        <span class="kw">return</span> <span class="nb">list</span>(res)'
+];
+
+const IX_TEMPLATE=
+'<div class="eyebrow">'+T('Hash Table','哈希表')+' · LeetCode 349</div>'+
+'<h1>'+T('Intersection of two arrays','两个数组的交集')+'</h1>'+
+UI.statement(T('Given two integer arrays <code>nums1</code> and <code>nums2</code>, return an array of their intersection: the values that appear in both. Each value in the result must be unique, and the result can be in any order.','给定两个整数数组 <code>nums1</code> 和 <code>nums2</code>，返回它们的交集，即同时出现在两个数组中的值。结果中的每个值必须唯一，顺序不限。'),
+  {input:'nums1 = [1,2,2,1], nums2 = [2,2]',output:'[2]',explain:T('2 is the only value in both arrays. It appears several times, but only once in the answer.','2 是两个数组共有的唯一值。它出现了好几次，但在答案中只出现一次。')})+
+UI.approach_(T('<b>Hash table.</b> Put every value of nums1 into a dict (value → count). Then walk nums2 and look each value up, which takes O(1) on average. On a hit, add the value to the result set and <b>delete its key</b>, so a repeat of that value later in nums2 can never match again. Each common value is reported exactly once. Time O(n + m), extra space O(n).','<b>哈希表。</b>把 nums1 的每个值放进字典（值 → 次数）。然后遍历 nums2，逐个查找，平均每次 O(1)。命中时把这个值加入结果集合，并<b>删除这个键</b>，这样 nums2 后面再出现这个值也不会再匹配。每个公共值恰好只报告一次。时间 O(n + m)，额外空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = current num / entry being checked</span><span><b>Blue</b> = counted into table</span><span><b>Green</b> = in the answer</span><span><b>Gray</b> = not in the answer</span><span><b>Crossed out</b> = deleted from table</span>','<span><b>橙色</b> = 当前的 num / 正在检查的条目</span><span><b>蓝色</b> = 已计入 table</span><span><b>绿色</b> = 在答案中</span><span><b>灰色</b> = 不在答案中</span><span><b>划掉</b> = 已从 table 删除</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>num</small><strong id="vnum">–</strong></div><div><small>len(table)</small><strong id="vtab">–</strong></div><div><small>len(res)</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="ain">nums1</label><input id="ain" style="width:240px" value="4, 9, 5"></div>'+
+ '<div><label for="bin">nums2</label><input id="bin" style="width:240px" value="9, 4, 9, 8, 4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   table: entries in first-insertion order, {k, c, del}. A deleted key keeps its
+   slot (del = true) so the drawing does not jump. res: values in insertion order. */
+function buildIxSteps(a,b){
+  const out=[];
+  let st={line:1,tag:'',msg:'',row:null,i:null,num:null,table:null,res:null,hiK:null,hi:null,hiR:null,p1:0,m2:[]};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const live=t=>t.filter(e=>!e.del);
+  push({line:1,tag:T('The problem','题目'),msg:T('Find the values that appear in <b>both</b> arrays. A value goes into the answer once, however many times it repeats.','找出<b>同时</b>出现在两个数组中的值。不管重复多少次，一个值只放进答案一次。')});
+  push({line:2,tag:T('Setup','初始化'),table:[],msg:T('<b>table</b> will map each value of nums1 to how many times it appears. It starts empty.','<b>table</b> 记录 nums1 中每个值出现的次数，初始为空。')});
+  a.forEach((v,i)=>{
+    push({line:3,tag:T('Read nums1','读取 nums1'),row:1,i,num:v,hiK:null,hi:null,msg:T('Take nums1['+i+'] = <b>'+v+'</b>.','取 nums1['+i+'] = <b>'+v+'</b>。')});
+    const e=st.table.find(x=>x.k===v);
+    if(e){
+      push({line:4,tag:T('Count','计数'),table:st.table.map(x=>x.k===v?{...x,c:x.c+1}:x),hiK:v,hi:'act',p1:i+1,msg:T('<b>'+v+'</b> is already a key, so its count goes from '+e.c+' to <b>'+(e.c+1)+'</b>.','<b>'+v+'</b> 已经是键了，次数从 '+e.c+' 变为 <b>'+(e.c+1)+'</b>。')});
+    }else{
+      push({line:4,tag:T('Insert','插入'),table:st.table.concat([{k:v,c:1,del:false}]),hiK:v,hi:'new',p1:i+1,msg:T('<b>'+v+'</b> is not in table yet: table.get returns 0, so add the entry <b>'+v+' → 1</b>.','<b>'+v+'</b> 还不在 table 中：table.get 返回 0，所以新增条目 <b>'+v+' → 1</b>。')});
+    }
+  });
+  push({line:5,tag:T('Setup','初始化'),row:null,i:null,num:null,hiK:null,hi:null,res:[],msg:T('table now holds '+live(st.table).length+' distinct value'+(live(st.table).length===1?'':'s')+'. <b>res</b> is a set for the answer, so it can never hold a value twice.','table 现在有 '+live(st.table).length+' 个不同的值。<b>res</b> 是存放答案的集合，不会有重复值。')});
+  b.forEach((v,j)=>{
+    push({line:6,tag:T('Read nums2','读取 nums2'),row:2,i:j,num:v,hiK:null,hi:null,hiR:null,msg:T('Take nums2['+j+'] = <b>'+v+'</b>.','取 nums2['+j+'] = <b>'+v+'</b>。')});
+    const e=st.table.find(x=>x.k===v);
+    if(e&&!e.del){
+      push({line:7,tag:T('Look up','查找'),hiK:v,hi:'act',msg:T('Is <b>'+v+'</b> in table? <b>Yes</b>: it appears in nums1 ('+e.c+' time'+(e.c===1?'':'s')+'), so it is common to both arrays.','<b>'+v+'</b> 在 table 中吗？<b>在</b>：它在 nums1 中出现了 '+e.c+' 次，是两个数组共有的值。')});
+      const m2=st.m2.slice();m2[j]='ok';
+      push({line:8,tag:T('Add','加入'),res:st.res.concat([v]),hiR:v,m2,msg:T('Add <b>'+v+'</b> to res. res now has '+(st.res.length+1)+' value'+(st.res.length?'s':'')+'.','把 <b>'+v+'</b> 加入 res。res 现在有 '+(st.res.length+1)+' 个值。')});
+      push({line:9,tag:T('Delete','删除'),table:st.table.map(x=>x.k===v?{...x,del:true}:x),hiK:v,hi:'del',msg:T('Delete <b>'+v+'</b> from table. If '+v+' shows up again in nums2, the lookup will fail, so it can never be added twice.','把 <b>'+v+'</b> 从 table 删除。如果 nums2 中再出现 '+v+'，查找会失败，所以它不会被加入两次。')});
+    }else{
+      const m2=st.m2.slice();m2[j]='no';
+      push({line:7,tag:T('Look up','查找'),m2,hiK:e?v:null,hi:e?'gone':null,msg:e
+        ?T('Is <b>'+v+'</b> in table? <b>No.</b> It was already matched and its key deleted, so this repeat is skipped.','<b>'+v+'</b> 在 table 中吗？<b>不在。</b>它已经匹配过，键也删掉了，所以跳过这个重复值。')
+        :T('Is <b>'+v+'</b> in table? <b>No</b>: '+v+' never appears in nums1. Skip it.','<b>'+v+'</b> 在 table 中吗？<b>不在</b>：'+v+' 从没在 nums1 中出现，跳过。')});
+    }
+  });
+  const ans='['+st.res.join(', ')+']';
+  push({line:10,tag:T('Done','完成'),row:null,i:null,num:null,hiK:null,hi:null,hiR:null,done:true,msg:(st.res.length
+    ?T('Return <b>'+ans+'</b>. LeetCode accepts the values in any order. ','返回 <b>'+ans+'</b>。力扣接受任意顺序。')
+    :T('Return <b>[]</b>: the arrays share no value. ','返回 <b>[]</b>：两个数组没有公共值。'))+
+    T('Each array is read once and every dict or set operation is O(1) on average, so the total is O(n + m).','每个数组只读一遍，字典和集合的每次操作平均 O(1)，所以总共是 O(n + m)。')});
+  return out;
+}
+
+function mountIntersection(root){
+  const LEFT=90,W=56,Y1=34,Y2=142,TY=226,EW=74,ES=82,PER=7,RH=38;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=IX_TEMPLATE;
+  $q('code').innerHTML=IX_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,A=[],B=[],aEls=[],bEls=[],tEls=new Map(),rEls=new Map(),tKeys=[],rKeys=[],ptr,RY=0,SW=0,SH=0;
+  const slotXY=(s,y0)=>[LEFT+(s%PER)*ES,y0+Math.floor(s/PER)*RH];
+
+  function setup(a,b){
+    stop();
+    A=a;B=b;steps=buildIxSteps(a,b);cur=0;
+    const last=steps[steps.length-1];
+    tKeys=last.table.map(e=>e.k);rKeys=last.res.slice();
+    const tRows=Math.max(1,Math.ceil(tKeys.length/PER)),rRows=Math.max(1,Math.ceil(rKeys.length/PER));
+    RY=TY+tRows*RH+22;
+    SW=LEFT+Math.max(a.length,b.length,PER)*W+20;SH=RY+rRows*RH+4;
+    let h='<div class="rowlabel" style="top:'+(Y1+6)+'px"><b>nums1</b></div>'+
+      '<div class="rowlabel" style="top:'+(Y2+6)+'px"><b>nums2</b></div>'+
+      '<div class="rowlabel" style="top:'+(TY+2)+'px">'+T('<b>table</b>dict','<b>table</b>字典')+'</div>'+
+      '<div class="rowlabel" style="top:'+(RY+2)+'px">'+T('<b>res</b>set','<b>res</b>集合')+'</div>';
+    a.forEach((v,i)=>{h+='<span class="aidx" style="left:'+(LEFT+i*W)+'px;top:'+(Y1+54)+'px">['+i+']</span>'});
+    b.forEach((v,i)=>{h+='<span class="aidx" style="left:'+(LEFT+i*W)+'px;top:'+(Y2+54)+'px">['+i+']</span>'});
+    stage.innerHTML=h;
+    const cell=(v,i,y)=>{const d=document.createElement('div');d.className='acell';d.textContent=v;d.style.transform='translate('+(LEFT+i*W)+'px,'+y+'px)';stage.appendChild(d);return d};
+    aEls=a.map((v,i)=>cell(v,i,Y1));bEls=b.map((v,i)=>cell(v,i,Y2));
+    tEls=new Map();rEls=new Map();
+    tKeys.forEach((k,s)=>{const d=document.createElement('div');d.className='hent';d.style.width=EW+'px';d.dataset.s=s;stage.appendChild(d);tEls.set(k,d)});
+    rKeys.forEach((k,s)=>{const d=document.createElement('div');d.className='hent ok';d.style.width=EW+'px';d.innerHTML='<span class="hk">'+k+'</span>';stage.appendChild(d);rEls.set(k,d)});
+    ptr=document.createElement('div');ptr.className='ptr down';ptr.innerHTML='<span></span>';stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    aEls.forEach((e,i)=>{e.className='acell'+(s.row===1&&s.i===i?' act':(i<s.p1?' alt':''))});
+    bEls.forEach((e,i)=>{e.className='acell'+(s.row===2&&s.i===i?(s.m2[i]==='ok'?' ok ring':s.m2[i]==='no'?' dim ring':' act'):(s.m2[i]==='ok'?' ok':s.m2[i]==='no'?' dim':''))});
+    tKeys.forEach((key,slot)=>{
+      const d=tEls.get(key),e=s.table&&s.table.find(x=>x.k===key);
+      const [x,y]=slotXY(slot,TY);
+      if(!e){d.style.opacity=0;d.style.transform='translate('+x+'px,'+y+'px) scale(.6)';return}
+      d.style.opacity='';d.style.transform='translate('+x+'px,'+y+'px)';
+      d.innerHTML='<span class="hk">'+key+'</span><span class="hv">→ '+e.c+'</span>';
+      const on=s.hiK===key;
+      d.className='hent'+(e.del?' ixdel':'')+(on?(s.hi==='act'?' act':' new'):'');
+    });
+    rKeys.forEach((key,slot)=>{
+      const d=rEls.get(key),[x,y]=slotXY(slot,RY),has=s.res&&s.res.includes(key);
+      d.style.opacity=has?'':0;
+      d.style.transform='translate('+x+'px,'+y+'px)'+(has?'':' scale(.6)');
+      d.className='hent ok'+(s.hiR===key?' new':'');
+    });
+    if(s.row===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='num = '+s.num;
+      ptr.style.transform='translate('+(LEFT+s.i*W+24-42)+'px,'+((s.row===1?Y1:Y2)-34)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vnum').textContent=s.num===null?'–':s.num;
+    $q('vtab').textContent=s.table===null?'–':s.table.filter(e=>!e.del).length;
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.res===null?'–':s.res.length;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Repeats','有重复'),[4,9,5],[9,4,9,8,4]],
+    [T('Classic','经典'),[1,2,2,1],[2,2]],
+    [T('No overlap','没有交集'),[1,3,5],[2,4,6]],
+    [T('Same values','相同的值'),[7,7,3,3],[3,7,3,7]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=10&&a.every(x=>x>=0&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('ain').value),b=parse($q('bin').value);
+    if(!a||!b){$q('err').textContent=T('Enter 1 to 10 whole numbers from 0 to 99 in each box, separated by commas.','每个输入框请输入 1 到 10 个 0 到 99 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a,b);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('ain').addEventListener('input',()=>$q('err').textContent='');
+  $q('bin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('ain').value=p[1].join(', ');$q('bin').value=p[2].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountIntersection(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

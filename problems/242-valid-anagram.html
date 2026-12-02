@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valid Anagram · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='242';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const ANAGRAM_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> isAnagram(self, s: <span class="nb">str</span>, t: <span class="nb">str</span>) -> <span class="nb">bool</span>:',
+'        record = [<span class="nb">0</span>] * <span class="nb">26</span>  <span class="cm"># '+T('one counter per letter a–z','每个字母 a–z 一个计数器')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> s:',
+'            record[<span class="nb">ord</span>(i) - <span class="nb">ord</span>(<span class="nb">\'a\'</span>)] += <span class="nb">1</span>  <span class="cm"># '+T('ord(\'a\') = 97 … ord(\'z\') = 122, so a → 0 … z → 25','ord(\'a\') = 97 … ord(\'z\') = 122，所以 a → 0 … z → 25')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> t:',
+'            record[<span class="nb">ord</span>(i) - <span class="nb">ord</span>(<span class="nb">\'a\'</span>)] -= <span class="nb">1</span>  <span class="cm"># '+T('cancel the letters of t','抵消 t 中的字母')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">26</span>):',
+'            <span class="kw">if</span> record[i] != <span class="nb">0</span>:  <span class="cm"># '+T('a letter is left over or missing','有字母多出来或缺少')+'</span>',
+'                <span class="kw">return</span> <span class="kw">False</span>',
+'        <span class="kw">return</span> <span class="kw">True</span>'
+];
+
+const ANAGRAM_TEMPLATE=
+'<div class="eyebrow">'+T('Hash Table','哈希表')+' · LeetCode 242</div>'+
+'<h1>'+T('Valid anagram','有效的字母异位词')+'</h1>'+
+UI.statement(T('Given two strings <code>s</code> and <code>t</code> of lowercase letters, return <code>true</code> if <code>t</code> is an anagram of <code>s</code>, and <code>false</code> otherwise. An anagram uses exactly the same letters, each the same number of times, in any order.','给定两个由小写字母组成的字符串 <code>s</code> 和 <code>t</code>，如果 <code>t</code> 是 <code>s</code> 的字母异位词就返回 <code>true</code>，否则返回 <code>false</code>。字母异位词使用完全相同的字母，每个字母出现的次数也相同，只是顺序可以不同。'),
+  {input:'s = "anagram", t = "nagaram"',output:'true',explain:T('Both strings use a ×3, n ×1, g ×1, r ×1, m ×1.','两个字符串都是 a ×3、n ×1、g ×1、r ×1、m ×1。')})+
+UI.approach_(T('<b>An array as a hash table.</b> There are only 26 possible keys, the letters a to z, so a plain array of 26 counters works as a hash table: the key is the letter, and its slot is <b>ord(letter) − ord(\'a\')</b> (ord gives a character\'s number, and ord(\'a\') = 97). Add one for every letter of <b>s</b>, subtract one for every letter of <b>t</b>. If the strings are anagrams, everything cancels and all 26 counters end at 0. O(n) time, O(1) space (always 26 counters).','<b>用数组当哈希表。</b>键只可能是 a 到 z 这 26 个字母，所以一个长度为 26 的计数数组就能当哈希表用：键是字母，它的位置是 <b>ord(字母) − ord(\'a\')</b>（ord 返回字符的编号，ord(\'a\') = 97）。遍历 <b>s</b> 时每个字母加一，遍历 <b>t</b> 时每个字母减一。如果两个字符串互为字母异位词，计数会完全抵消，26 个计数器最后都是 0。时间 O(n)，空间 O(1)（始终是 26 个计数器）。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = letter being counted</span><span><b>Green letter</b> = already counted</span><span><b>Ring</b> = counter being changed</span><span><b>Blue</b> = s has more of this letter</span><span><b>Purple</b> = t has more</span><span><b>Green counter</b> = checked, it is 0</span>','<span><b>橙色</b> = 正在统计的字母</span><span><b>绿色字母</b> = 已统计</span><span><b>圆环</b> = 正在修改的计数器</span><span><b>蓝色</b> = s 中这个字母更多</span><span><b>紫色</b> = t 中更多</span><span><b>绿色计数器</b> = 已检查，为 0</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>'+T('letter','字母')+'</small><strong id="vlet">–</strong></div><div><small>index</small><strong id="vidx">–</strong></div><div><small>record[index]</small><strong id="vval">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="sin">s</label><input id="sin" value="anagram"></div>'+
+ '<div><label for="tin">t</label><input id="tin" value="nagaram"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   rec is the 26-counter array after the step. sDone / tDone count the letters
+   of s / t already applied. scan = {upto, hit}: slots < upto were checked and
+   are 0; hit is the first nonzero slot (or -1). */
+function buildAnagramSteps(s,t){
+  const A='a'.charCodeAt(0);
+  const L=k=>String.fromCharCode(A+k);
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={line:1,tag:'',msg:'',si:null,sDone:0,ti:null,tDone:0,rec:Array(26).fill(0),chg:null,scan:null,letter:null,idx:null,val:null,result:null,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Is <b>"'+t+'"</b> an anagram of <b>"'+s+'"</b>? It is when both use the same letters the same number of times.','<b>"'+t+'"</b> 是 <b>"'+s+'"</b> 的字母异位词吗？当两者用到的字母和每个字母的次数都相同时才是。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>record</b> holds 26 counters, all 0. It is a hash table with a fixed set of keys: letter <b>c</b> lives in slot <b>ord(c) − ord(\'a\')</b>, so a → 0, b → 1, …, z → 25. <b>ord</b> is a Python built-in that returns a character\'s number (its Unicode code point): ord(\'a\') = 97, ord(\'b\') = 98, …, ord(\'z\') = 122. Subtracting ord(\'a\') shifts that to 0–25.','<b>record</b> 有 26 个计数器，全部为 0。它是键固定的哈希表：字母 <b>c</b> 放在第 <b>ord(c) − ord(\'a\')</b> 格，即 a → 0、b → 1、…、z → 25。<b>ord</b> 是 Python 内置函数，返回字符对应的编号（Unicode 码位）：ord(\'a\') = 97、ord(\'b\') = 98、…、ord(\'z\') = 122。减去 ord(\'a\') 就把它变成 0–25。')});
+  for(let k=0;k<s.length;k++){
+    const c=s[k],i=c.charCodeAt(0)-A,rec=st.rec.slice(),old=rec[i];rec[i]++;
+    push({line:4,tag:T('Count s','统计 s'),si:k,sDone:k+1,rec,chg:i,letter:c,idx:i,val:rec[i],msg:T((k===0?'Walk through <b>s</b>, adding one per letter. ':'')+'s['+k+'] = \''+c+'\', slot ord(\''+c+'\') − ord(\'a\') = '+(97+i)+' − 97 = <b>'+i+'</b>. record['+i+'] goes from '+fmt(old)+' to <b>'+fmt(rec[i])+'</b>.',(k===0?'遍历 <b>s</b>，每个字母加一。':'')+'s['+k+'] = \''+c+'\'，位置 ord(\''+c+'\') − ord(\'a\') = '+(97+i)+' − 97 = <b>'+i+'</b>。record['+i+'] 从 '+fmt(old)+' 变为 <b>'+fmt(rec[i])+'</b>。')});
+  }
+  for(let k=0;k<t.length;k++){
+    const c=t[k],i=c.charCodeAt(0)-A,rec=st.rec.slice(),old=rec[i];rec[i]--;
+    const note=rec[i]===0?T(' That letter is now balanced.',' 这个字母现在抵消平衡了。'):rec[i]<0?T(' Below 0: t has more \''+c+'\' than s.',' 小于 0：t 中的 \''+c+'\' 比 s 多。'):'';
+    push({line:6,tag:T('Cancel t','抵消 t'),si:null,ti:k,tDone:k+1,rec,chg:i,letter:c,idx:i,val:rec[i],msg:T((k===0?'Now walk through <b>t</b>, subtracting one per letter. ':'')+'t['+k+'] = \''+c+'\', slot <b>'+i+'</b>. record['+i+'] goes from '+fmt(old)+' to <b>'+fmt(rec[i])+'</b>.'+note,(k===0?'现在遍历 <b>t</b>，每个字母减一。':'')+'t['+k+'] = \''+c+'\'，位置 <b>'+i+'</b>。record['+i+'] 从 '+fmt(old)+' 变为 <b>'+fmt(rec[i])+'</b>。'+note)});
+  }
+  const rec=st.rec,hit=rec.findIndex(v=>v!==0);
+  const lenNote=s.length!==t.length?T(' The lengths differ ('+s.length+' vs '+t.length+'), so the counts could never all cancel.',' 两个字符串长度不同（'+s.length+' 和 '+t.length+'），计数不可能全部抵消。'):'';
+  if(hit>=0){
+    const v=rec[hit];
+    push({line:8,tag:T('Check','检查'),ti:null,chg:null,scan:{upto:hit,hit},letter:L(hit),idx:hit,val:v,msg:T('Scan the counters from a. '+(hit>0?'Slots 0 to '+(hit-1)+' are 0, but ':'')+'record['+hit+'] for \''+L(hit)+'\' is <b>'+fmt(v)+'</b>, not 0: '+(v>0?'s has '+v+' more \''+L(hit)+'\' than t.':'t has '+(-v)+' more \''+L(hit)+'\' than s.'),'从 a 开始检查计数器。'+(hit>0?'第 0 到 '+(hit-1)+' 格都是 0，但':'')+'\''+L(hit)+'\' 的 record['+hit+'] 是 <b>'+fmt(v)+'</b>，不是 0：'+(v>0?'s 比 t 多 '+v+' 个 \''+L(hit)+'\'。':'t 比 s 多 '+(-v)+' 个 \''+L(hit)+'\'。'))});
+    push({line:9,tag:T('Done','完成'),result:false,done:true,msg:T('Return <b>False</b>. "'+t+'" is not an anagram of "'+s+'".'+lenNote,'返回 <b>False</b>。"'+t+'" 不是 "'+s+'" 的字母异位词。'+lenNote)});
+  }else{
+    push({line:8,tag:T('Check','检查'),ti:null,chg:null,scan:{upto:26,hit:-1},letter:null,idx:null,val:null,msg:T('Scan all 26 counters, a to z. Every one is <b>0</b>: each letter of s was cancelled by the same letter in t.','检查 a 到 z 全部 26 个计数器，每个都是 <b>0</b>：s 中的每个字母都被 t 中相同的字母抵消了。')});
+    push({line:10,tag:T('Done','完成'),result:true,done:true,msg:T('Return <b>True</b>. "'+t+'" is an anagram of "'+s+'".','返回 <b>True</b>。"'+t+'" 是 "'+s+'" 的字母异位词。')});
+  }
+  return out;
+}
+
+function mountAnagram(root){
+  const LEFT=90,SL=56,YS=8,YT=84,YH=164,YR1=192,YR2=268,SH=YR2+48+24;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=ANAGRAM_TEMPLATE;
+  $q('code').innerHTML=ANAGRAM_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,sEls=[],tEls=[],rEls=[],SW=LEFT+13*SL+10,S='',Tt='';
+  const fmt=v=>v<0?'−'+(-v):''+v;
+
+  function setup(s,t){
+    stop();
+    S=s;Tt=t;steps=buildAnagramSteps(s,t);cur=0;
+    SW=LEFT+Math.max(13,s.length,t.length)*SL+10;
+    let h='<div class="rowlabel" style="top:'+(YS+14)+'px"><b>s</b></div><div class="rowlabel" style="top:'+(YT+14)+'px"><b>t</b></div>'+
+      '<div class="hhd" style="left:0;top:'+YH+'px">record</div>'+
+      '<div class="rowlabel" style="top:'+(YR1+6)+'px;font-weight:400;color:var(--muted);font-size:12px">a – m<br>0 – 12</div>'+
+      '<div class="rowlabel" style="top:'+(YR2+6)+'px;font-weight:400;color:var(--muted);font-size:12px">n – z<br>13 – 25</div>';
+    for(let k=0;k<s.length;k++)h+='<div class="aidx" style="left:'+(LEFT+k*SL)+'px;top:'+(YS+54)+'px">'+k+'</div>';
+    for(let k=0;k<t.length;k++)h+='<div class="aidx" style="left:'+(LEFT+k*SL)+'px;top:'+(YT+54)+'px">'+k+'</div>';
+    for(let i=0;i<26;i++){const y=(i<13?YR1:YR2)+54;h+='<div class="aidx" style="left:'+(LEFT+(i%13)*SL)+'px;top:'+y+'px">'+String.fromCharCode(97+i)+' · '+i+'</div>'}
+    stage.innerHTML=h;
+    const mk=(txt,x,y)=>{const d=document.createElement('div');d.className='acell';d.textContent=txt;d.style.transform='translate('+x+'px,'+y+'px)';stage.appendChild(d);return d};
+    sEls=s.split('').map((c,k)=>mk(c,LEFT+k*SL,YS));
+    tEls=t.split('').map((c,k)=>mk(c,LEFT+k*SL,YT));
+    rEls=[];for(let i=0;i<26;i++)rEls[i]=mk('0',LEFT+(i%13)*SL,i<13?YR1:YR2);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    sEls.forEach((e,j)=>{e.className='acell'+(j===s.si?' act':j<s.sDone?' ok':'')});
+    tEls.forEach((e,j)=>{e.className='acell'+(j===s.ti?' act':j<s.tDone?' ok':'')});
+    rEls.forEach((e,i)=>{
+      const v=s.rec[i];
+      let c='acell';
+      if(s.scan&&i<s.scan.upto)c+=' ok';
+      else if(s.scan&&i===s.scan.hit)c+=' act';
+      else if(v>0)c+=' alt';
+      else if(v<0)c+=' win';
+      if(i===s.chg)c+=' ring';
+      e.className=c;e.textContent=fmt(v);
+    });
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vlet').textContent=s.letter===null?'–':'\''+s.letter+'\'';
+    $q('vidx').textContent=s.idx===null?'–':s.idx;
+    const vv=$q('vval');const prev=vv.textContent;vv.textContent=s.val===null?'–':fmt(s.val);
+    if(prev!==vv.textContent){vv.classList.add('pop');setTimeout(()=>vv.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Anagram','是异位词'),'anagram','nagaram'],
+    [T('Not an anagram','不是异位词'),'rat','car'],
+    [T('Different lengths','长度不同'),'abc','abcc'],
+    [T('Different counts','次数不同'),'aab','abb']
+  ];
+  /* Accepts plain letters or a quoted string like "anagram". */
+  function parse(v){
+    const w=v.trim().replace(/^["']|["']$/g,'');
+    return /^[a-z]{1,10}$/.test(w)?w:null;
+  }
+  function runInputs(){
+    const s=parse($q('sin').value),t=parse($q('tin').value);
+    if(!s||!t){$q('err').textContent=T('Enter 1 to 10 lowercase letters (a–z) in each box.','每个输入框请输入 1 到 10 个小写字母（a–z）。');return false}
+    $q('err').textContent='';setup(s,t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('sin').addEventListener('input',()=>$q('err').textContent='');
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('sin').value=p[1];$q('tin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountAnagram(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

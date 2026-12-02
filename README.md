@@ -33,6 +33,11 @@ python3 -m http.server 8000
 | 24 | Swap Nodes in Pairs | Linked List | `problems/24-swap-nodes-in-pairs.html` |
 | 19 | Remove Nth Node From End of List | Linked List | `problems/19-remove-nth-node-from-end-of-list.html` |
 | 142 | Linked List Cycle II | Linked List | `problems/142-linked-list-cycle-ii.html` |
+| 242 | Valid Anagram | Hash Table | `problems/242-valid-anagram.html` |
+| 349 | Intersection of Two Arrays | Hash Table | `problems/349-intersection-of-two-arrays.html` |
+| 202 | Happy Number | Hash Table | `problems/202-happy-number.html` |
+| 1 | Two Sum | Hash Table | `problems/1-two-sum.html` |
+| 454 | 4Sum II | Hash Table | `problems/454-4sum-ii.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |
