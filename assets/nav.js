@@ -318,7 +318,10 @@ langBox.innerHTML='<select aria-label="'+T('Language','语言')+'"><option value
 const langSel=langBox.firstChild;
 langSel.value=LANG;
 langSel.onchange=()=>{try{localStorage.setItem(LANG_KEY,langSel.value)}catch(e){}location.reload()};
-document.body.appendChild(langBox);
+/* Top-right toolbar: pages may prepend their own items (index.html adds the GitHub button). */
+const toolbar=document.createElement('div');toolbar.className='topr';
+toolbar.appendChild(langBox);
+document.body.appendChild(toolbar);
 if(scrim)scrim.onclick=closeDrawer;
 
 /* Call this from a problem page after its demo is mounted. */
@@ -332,5 +335,5 @@ function finish(){
   if(url&&ey&&!ey.querySelector('.lc'))ey.insertAdjacentHTML('beforeend','<a class="lc" href="'+url+'" target="_blank" rel="noopener">'+T('Open on LeetCode ↗','在力扣上打开 ↗')+'</a>');
 }
 
-window.Algo={CATEGORIES,FILES,lcUrl,findItem,finish,lang:LANG,T,title,catName,ui,SITE,ZH,history:hist,esc};
+window.Algo={CATEGORIES,FILES,lcUrl,findItem,finish,lang:LANG,T,title,catName,ui,SITE,ZH,history:hist,esc,toolbar};
 })();
