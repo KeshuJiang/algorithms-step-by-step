@@ -18,32 +18,112 @@
     <main id="view"><div class="wrap">
   <div class="eyebrow" id="eyebrow">Interactive algorithms</div>
   <h1 id="h1">Algorithms, step by step</h1>
-  <p class="lede" id="lede">Each problem is an animated walk-through of the solution code. Pick a problem in the sidebar, or start with one below. Every problem lives in its own HTML file under <code>problems/</code>.</p>
-  <h2 class="sec" id="sec">Ready to explore</h2>
-  <div class="cards" id="cards"></div>
+  <p class="lede" id="lede">Each problem is an animated walk-through of the solution code. Follow the topics in order, or jump to any problem from the map below or the sidebar.</p>
+  <div id="resume"></div>
+  <h2 class="sec" id="sec">Learning path</h2>
+  <div class="tmap" id="tmap"></div>
 </div></main>
   </div>
 </div>
 <script>window.ROOT='';</script>
 <script src="assets/nav.js"></script>
 <script>
-const T=Algo.T;
+const T=Algo.T,esc=Algo.esc,FILES=Algo.FILES,H=Algo.history;
 if(Algo.lang==='zh'){
   document.title=Algo.SITE;
   document.getElementById('eyebrow').textContent='交互式算法';
   document.getElementById('h1').textContent=Algo.SITE;
-  document.getElementById('lede').innerHTML='每道题都是对解法代码的逐步动画演示。在侧边栏中选择一道题，或从下面的题目开始。每道题都是 <code>problems/</code> 目录下的一个独立 HTML 文件。';
-  document.getElementById('sec').textContent='开始探索';
+  document.getElementById('lede').textContent='每道题都是对解法代码的逐步动画演示。可以按主题顺序学习，也可以从下面的地图或侧边栏直接跳到任意一道题。';
+  document.getElementById('sec').textContent='学习路线';
 }
-const cards=document.getElementById('cards');
-Object.keys(Algo.FILES).forEach(id=>{
-  const f=Algo.findItem(id);if(!f)return;
-  const a=document.createElement('a');a.className='card pc';a.href=Algo.FILES[id];
-  a.innerHTML='<small>'+Algo.catName(f.cat)+(f.it.tag?' · '+f.it.tag:'')+'</small><b>'+Algo.title(f.it)+'</b><span>'+T('Step-through animation','逐步动画')+'</span>';
-  cards.appendChild(a);
-});
+
+/* One line per topic: the techniques it teaches. */
+const BLURB={
+  basics:T('How to measure time and memory: Big O, and how the cost of recursion adds up.','如何衡量时间和空间：大 O 表示法，以及递归的开销如何累加。'),
+  array:T('Binary search, two pointers, sliding window, and simulating index rules.','二分查找、双指针、滑动窗口，以及按下标规则模拟。'),
+  linkedlist:T('Dummy head nodes, rewiring next pointers, fast and slow pointers.','虚拟头节点、修改 next 指针、快慢指针。'),
+  hash:T('Look up anything you have already seen in O(1) with arrays, sets, and dicts.','用数组、集合和字典在 O(1) 时间内查找见过的元素。'),
+  string:T('In-place reversal tricks and KMP pattern matching.','原地反转技巧和 KMP 模式匹配。'),
+  twopointers:T('Two indices moving toward each other, or in step, to skip repeated work.','两个下标相向或同向移动，省去重复计算。'),
+  stackqueue:T('Last in first out, first in first out, monotonic queues, and heaps.','后进先出、先进先出、单调队列和堆。'),
+  tree:T('Traversals, and recursion that solves a node from its subtrees.','各种遍历，以及由子树结果推出当前节点的递归。'),
+  backtracking:T('Make a choice, recurse, undo it: combinations, permutations, N-Queens.','做出选择、递归、撤销：组合、排列、N 皇后。'),
+  greedy:T('Take the locally best choice, and see why it never hurts.','每一步做局部最优选择，并理解它为什么不会更差。'),
+  dp:T('Split a problem into overlapping subproblems and fill in a table.','把问题拆成重叠子问题，再填表求解。'),
+  monostack:T('Keep a stack in sorted order to find the next greater or smaller element.','保持栈内有序，找到下一个更大或更小的元素。'),
+  graph:T('DFS and BFS over grids and graphs, and topological order.','在网格和图上做 DFS 与 BFS，以及拓扑排序。')
+};
+
+const seen=H.visited(),last=H.last();
+const order=Algo.CATEGORIES.flatMap(c=>c.items.map(it=>({c,it})));
+const live=order.filter(x=>FILES[x.it.id]);
+const label=x=>(x.it.tag?x.it.tag+' · ':'')+Algo.title(x.it);
+
+function ago(t){
+  const m=Math.max(0,Math.round((Date.now()-t)/60000));
+  if(m<1)return T('just now','刚刚');
+  if(m<60)return T(m+' minute'+(m>1?'s':'')+' ago',m+' 分钟前');
+  const h=Math.round(m/60);if(h<24)return T(h+' hour'+(h>1?'s':'')+' ago',h+' 小时前');
+  const d=Math.round(h/24);return T(d+' day'+(d>1?'s':'')+' ago',d+' 天前');
+}
+/* First animated problem after `from` (in curriculum order) that has not been visited. */
+function upNext(fromId){
+  const k=fromId?live.findIndex(x=>x.it.id===fromId):-1;
+  for(let j=1;j<=live.length;j++){const x=live[(k+j+live.length)%live.length];if(!seen.has(x.it.id))return x}
+  return null;
+}
+
+function renderResume(){
+  const box=document.getElementById('resume');
+  const cur=last?order.find(x=>x.it.id===last.id):null;
+  const next=upNext(cur&&cur.it.id);
+  if(!cur){
+    const first=live[0];
+    box.innerHTML='<div class="card resume">'+
+      '<div><small>'+T('New here? Start here','第一次来？从这里开始')+'</small>'+
+      '<b>'+esc(Algo.title(first.it))+'</b>'+
+      '<span class="meta">'+esc(Algo.catName(first.c))+' · '+T('the first topic on the path','学习路线的第一个主题')+'</span></div>'+
+      '<a class="go" href="'+FILES[first.it.id]+'">'+T('Start →','开始 →')+'</a></div>';
+    return;
+  }
+  box.innerHTML='<div class="card resume">'+
+    '<div><small>'+T('Continue where you left off','从上次离开的地方继续')+'</small>'+
+    '<b>'+esc(label(cur))+'</b>'+
+    '<span class="meta">'+esc(Algo.catName(cur.c))+' · '+T('opened','打开于')+' '+ago(last.t)+' · '+T(seen.size+' of '+live.length+' animations visited',live.length+' 个动画中已看过 '+seen.size+' 个')+'</span>'+
+    (next?'<span class="next">'+T('Up next','下一个')+': <a href="'+FILES[next.it.id]+'">'+esc(label(next))+'</a></span>':'<span class="next">'+T('You have visited every animation so far.','目前所有动画你都看过了。')+'</span>')+
+    '</div>'+
+    '<div class="acts"><a class="go" href="'+FILES[cur.it.id]+'">'+T('Continue →','继续 →')+'</a>'+
+    '<button type="button" class="clear">'+T('Clear history','清除记录')+'</button></div></div>';
+  box.querySelector('.clear').onclick=()=>{
+    if(!confirm(T('Forget which problems you have visited in this browser?','要清除这个浏览器里的浏览记录吗？')))return;
+    H.clear();location.reload();
+  };
+}
+
+function renderMap(){
+  const map=document.getElementById('tmap');
+  map.innerHTML=Algo.CATEGORIES.map((c,k)=>{
+    const n=c.items.length,nLive=c.items.filter(i=>FILES[i.id]).length,nSeen=c.items.filter(i=>seen.has(i.id)).length;
+    const chips=c.items.map(it=>{
+      const inner=(it.tag?'<span class="n">'+it.tag+'</span>':'')+esc(Algo.title(it));
+      if(!FILES[it.id])return '<span class="chip soon" title="'+T('No animation yet','暂无动画')+'">'+inner+'</span>';
+      const s=seen.has(it.id);
+      return '<a class="chip'+(s?' seen':'')+(last&&last.id===it.id?' last':'')+'" href="'+FILES[it.id]+'"'+(s?' title="'+T('Visited','已看过')+'"':'')+'>'+inner+'</a>';
+    }).join('');
+    const status=nLive===0?T('coming soon','即将推出'):(nLive===n?T('all '+n+' animated','全部 '+n+' 道已有动画'):T(nLive+' of '+n+' animated',n+' 道中 '+nLive+' 道已有动画'));
+    return '<section class="card trow'+(nLive?'':' later')+'">'+
+      '<div class="no">'+(k+1)+'</div>'+
+      '<div class="tt"><h3>'+esc(Algo.catName(c))+'</h3><p>'+BLURB[c.id]+'</p>'+
+        '<div class="st"><span>'+status+'</span>'+(nSeen?'<span class="sn">'+T(nSeen+' visited','已看过 '+nSeen+' 道')+'</span>':'')+'</div>'+
+        '<div class="pbar" aria-hidden="true"><i style="width:'+(nLive/n*100)+'%"></i><i class="v" style="width:'+(nSeen/n*100)+'%"></i></div></div>'+
+      '<div class="chips">'+chips+'</div></section>';
+  }).join('');
+}
+
+renderResume();renderMap();
 const total=Algo.CATEGORIES.reduce((n,c)=>n+c.items.filter(i=>i.tag).length,0);
-document.querySelector('.lede').insertAdjacentHTML('afterend','<p class="lede" style="margin-top:-14px">'+T(Object.keys(Algo.FILES).length+' of '+total+' problems have an animation so far.','目前 '+total+' 道题中已有 '+Object.keys(Algo.FILES).length+' 道配有动画。')+'</p>');
+const nProblems=Object.keys(FILES).filter(id=>{const f=Algo.findItem(id);return f&&f.it.tag}).length;
+document.getElementById('lede').insertAdjacentHTML('afterend','<p class="lede" style="margin-top:-14px">'+T(nProblems+' of '+total+' problems have an animation so far.','目前 '+total+' 道题中已有 '+nProblems+' 道配有动画。')+'</p>');
 </script>
 </body>
 </html>

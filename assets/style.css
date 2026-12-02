@@ -141,21 +141,60 @@ a.brand{display:block;text-decoration:none;color:inherit}
 .it{text-decoration:none}
 .it.soon{cursor:default}
 .it.soon:hover{background:none}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:8px 0 0}
-.pc{display:block;padding:18px 20px;text-decoration:none;color:var(--ink);transition:background .15s,transform .15s}
-.pc:hover{background:#fff;transform:translateY(-2px)}
-.pc small{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.pc b{display:block;font:600 20px/1.2 Fraunces,serif;margin-bottom:4px}
-.pc span{font-size:13px;color:var(--muted)}
+/* ---------- landing page: resume card + learning-path map ---------- */
+.resume{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:18px 22px;margin:0 0 8px}
+.resume>div:first-child{min-width:0;flex:1 1 380px}
+.resume small{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.resume b{display:block;font:600 24px/1.2 Fraunces,serif;margin-bottom:4px}
+.resume .meta,.resume .next{display:block;font-size:13px;color:var(--muted)}
+.resume .next{margin-top:6px}
+.resume .next a{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px solid var(--accent)}
+.resume .next a:hover{color:var(--accent)}
+.resume .acts{display:flex;align-items:center;gap:10px}
+.resume .go{display:inline-block;padding:10px 20px;border-radius:99px;background:var(--ink);color:var(--bg);font:500 14px Inter,sans-serif;text-decoration:none;transition:background .15s}
+.resume .go:hover{background:#523b28}
+.resume .go:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.resume .clear{padding:7px 12px;font-size:12.5px;color:var(--muted);background:transparent;border-color:transparent}
+.resume .clear:hover{background:rgba(58,42,28,.06);color:var(--ink)}
+.tmap{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.trow{display:grid;grid-template-columns:30px minmax(190px,250px) minmax(0,1fr);gap:8px 18px;align-items:start;padding:16px 20px}
+.trow .no{font:600 22px/1.1 Fraunces,serif;color:var(--accent)}
+.trow.later .no{color:#bfae9b}
+.trow h3{margin:0;font:600 18px/1.2 Fraunces,serif}
+.trow p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.trow .st{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font:500 11px 'JetBrains Mono',monospace;color:var(--muted)}
+.trow .st .sn{color:#56703f}
+.pbar{position:relative;height:4px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden;max-width:200px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:#e9b796;border-radius:4px}
+.pbar i.v{background:var(--sage)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.chip{display:inline-flex;align-items:baseline;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:500 12.5px/1.35 Inter,sans-serif;text-decoration:none;transition:border-color .15s,background .15s,transform .1s}
+.chip .n{font:400 11px 'JetBrains Mono',monospace;color:var(--muted)}
+a.chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.chip.soon{background:transparent;border-style:dashed;color:#a89886}
+.chip.soon .n{color:#bfae9b}
+.chip.seen{background:#eef4e8;border-color:#bcd6a8}
+.chip.seen:after{content:"✓";font-size:11px;color:#56703f}
+.chip.last{box-shadow:0 0 0 2px rgba(217,130,90,.45)}
+@media(max-width:760px){
+  .trow{grid-template-columns:26px minmax(0,1fr)}
+  .chips{grid-column:1/-1}
+}
+/* sidebar: visited problems get a check instead of the orange dot */
+.it.live.seen .t:after{content:"✓";width:auto;height:auto;background:none;border-radius:0;margin-left:6px;font-size:11px;color:#6f9a5a;vertical-align:baseline}
+.it.active.seen .t:after{color:#bcd6a8;background:none}
 h2.sec{font:600 22px Fraunces,serif;margin:36px 0 4px}
 
 /* ---------- language selector ---------- */
 .langsel{position:absolute;top:16px;right:20px;z-index:20}
-.langsel select{padding:6px 30px 6px 14px;font-size:13px;-webkit-appearance:none;appearance:none}
-.langsel svg{position:absolute;right:12px;top:50%;width:10px;height:6px;margin-top:-3px;color:var(--muted);pointer-events:none}
+.langsel select{padding:6px 30px 6px 36px;font-size:13px;-webkit-appearance:none;appearance:none}
+.langsel svg{position:absolute;top:50%;pointer-events:none}
+.langsel .lico{left:13px;width:17px;height:17px;margin-top:-8.5px;color:var(--ink)}
+.langsel .lchev{right:12px;width:10px;height:6px;margin-top:-3px;color:var(--muted)}
+.langsel:hover .lico,.langsel:focus-within .lico{color:var(--accent)}
 @media(max-width:860px){
   .langsel{position:fixed;top:9px;right:14px}
-  .topbar{padding-right:120px}
+  .topbar{padding-right:140px}
 }
 
 /* ---------- problem statement + approach ---------- */

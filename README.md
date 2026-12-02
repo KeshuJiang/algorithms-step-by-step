@@ -50,6 +50,12 @@ python3 -m http.server 8000
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.
 
+## The landing page
+
+- **Continue where you left off** links back to the last problem you opened and suggests the next animation you have not visited yet. First-time visitors get a "Start here" link instead.
+- **Learning path** lists every topic in order, with a one-line summary of its techniques and a chip for each problem. Animated problems are links, visited ones get a ✓, and the rest are dashed.
+- Visits are stored only in your browser (`localStorage`); **Clear history** forgets them. The sidebar also marks visited problems with a ✓.
+
 ## Using a problem page
 
 - **Play / Back / Next / Reset** move through the steps. The speed menu sets playback to 0.5×, 1×, or 2×.
@@ -61,7 +67,7 @@ The sidebar lists the full curriculum: arrays, linked lists, hash tables, string
 ## Project structure
 
 ```
-index.html            Landing page; builds cards from the registered problems
+index.html            Landing page: "continue where you left off" card and the learning-path map
 assets/
   nav.js              Shared sidebar: problem catalog, LeetCode slugs, page registry
   style.css           Shared styles

@@ -203,6 +203,22 @@ function findItem(id){
   return null;
 }
 
+/* Reading history, kept only in this browser (localStorage).
+   algo-last = {id, t}: the last problem page opened; algo-visited = [ids]. */
+const HIST_LAST='algo-last',HIST_SEEN='algo-visited';
+const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const hist={
+  last(){const v=readJSON(HIST_LAST,null);return v&&FILES[v.id]?v:null},
+  visited(){return new Set(readJSON(HIST_SEEN,[]).filter(id=>FILES[id]))},
+  record(id){
+    if(!FILES[id])return;
+    const seen=readJSON(HIST_SEEN,[]);if(!seen.includes(id))seen.push(id);
+    try{localStorage.setItem(HIST_SEEN,JSON.stringify(seen));localStorage.setItem(HIST_LAST,JSON.stringify({id,t:Date.now()}))}catch(e){}
+  },
+  clear(){try{localStorage.removeItem(HIST_SEEN);localStorage.removeItem(HIST_LAST)}catch(e){}}
+};
+if(window.PROBLEM_ID)hist.record(window.PROBLEM_ID);
+
 const nav=document.getElementById('nav');
 const openCats=new Set();
 const activeId=window.PROBLEM_ID||null;
@@ -284,7 +300,8 @@ function sync(){
     el.querySelector('button').setAttribute('aria-expanded',open);
   });
   nav.querySelector('.nores').hidden=!q||total>0;
-  nav.querySelectorAll('.it').forEach(el=>el.classList.toggle('active',el.dataset.id===activeId));
+  const seen=hist.visited();
+  nav.querySelectorAll('.it').forEach(el=>{el.classList.toggle('active',el.dataset.id===activeId);el.classList.toggle('seen',seen.has(el.dataset.id))});
 }
 function openDrawer(){nav.classList.add('open');document.getElementById('scrim').classList.add('show')}
 function closeDrawer(){nav.classList.remove('open');document.getElementById('scrim').classList.remove('show')}
@@ -297,7 +314,7 @@ if(menu){menu.onclick=openDrawer;menu.textContent=T('☰ Problems','☰ 题目')
 /* Language selector, top-right corner of every page. */
 const langBox=document.createElement('div');langBox.className='langsel';
 langBox.innerHTML='<select aria-label="'+T('Language','语言')+'"><option value="en">English</option><option value="zh">中文</option></select>'+
-  '<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  '<svg class="lico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.2v2.1M1 3.6h9M3 3.6c.9 3.6 3.2 6.2 6.6 7.6M8 3.6c-.9 3.6-3.2 6.2-6.6 7.6"/><path d="M10.6 18.8L14.6 8.6l4 10.2M12 15.2h5.2"/></svg>'+'<svg class="lchev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const langSel=langBox.firstChild;
 langSel.value=LANG;
 langSel.onchange=()=>{try{localStorage.setItem(LANG_KEY,langSel.value)}catch(e){}location.reload()};
@@ -315,5 +332,5 @@ function finish(){
   if(url&&ey&&!ey.querySelector('.lc'))ey.insertAdjacentHTML('beforeend','<a class="lc" href="'+url+'" target="_blank" rel="noopener">'+T('Open on LeetCode ↗','在力扣上打开 ↗')+'</a>');
 }
 
-window.Algo={CATEGORIES,FILES,lcUrl,findItem,finish,lang:LANG,T,title,catName,ui,SITE};
+window.Algo={CATEGORIES,FILES,lcUrl,findItem,finish,lang:LANG,T,title,catName,ui,SITE,ZH,history:hist,esc};
 })();
