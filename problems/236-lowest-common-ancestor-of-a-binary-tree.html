@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lowest Common Ancestor of a Binary Tree · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='236';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const LCA_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> lowestCommonAncestor(self, root, p, q):',
+'        <span class="kw">if</span> root == q <span class="kw">or</span> root == p <span class="kw">or</span> root <span class="kw">is</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> root  <span class="cm"># '+T('found p or q, or an empty spot','找到了 p 或 q，或者是空位置')+'</span>',
+'        left = self.lowestCommonAncestor(root.left, p, q)  <span class="cm"># '+T('search the left subtree','搜索左子树')+'</span>',
+'        right = self.lowestCommonAncestor(root.right, p, q)  <span class="cm"># '+T('search the right subtree','搜索右子树')+'</span>',
+'        <span class="kw">if</span> left <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> right <span class="kw">is not</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> root  <span class="cm"># '+T('p and q are on different sides: root is the LCA','p 和 q 分在两边：root 就是最近公共祖先')+'</span>',
+'        <span class="kw">if</span> left <span class="kw">is</span> <span class="kw">None</span> <span class="kw">and</span> right <span class="kw">is not</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> right  <span class="cm"># '+T('pass up what the right side found','把右边找到的结果往上传')+'</span>',
+'        <span class="kw">elif</span> left <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> right <span class="kw">is</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> left  <span class="cm"># '+T('pass up what the left side found','把左边找到的结果往上传')+'</span>',
+'        <span class="kw">else</span>:',
+'            <span class="kw">return</span> <span class="kw">None</span>  <span class="cm"># '+T('neither p nor q is down here','这棵子树里没有 p 也没有 q')+'</span>'
+];
+
+const LCA_TEMPLATE=
+'<div class="eyebrow">'+T('Binary Tree','二叉树')+' · LeetCode 236</div>'+
+'<h1>'+T('Lowest common ancestor of a binary tree','二叉树的最近公共祖先')+'</h1>'+
+UI.statement(T('Given a binary tree and two different nodes <code>p</code> and <code>q</code> in it, return their <b>lowest common ancestor</b> (LCA): the deepest node that has both <code>p</code> and <code>q</code> as descendants. A node counts as a descendant of itself, so if <code>p</code> is above <code>q</code>, the answer is <code>p</code>.','给定一棵二叉树和树中两个不同的节点 <code>p</code> 和 <code>q</code>，返回它们的<b>最近公共祖先</b>（LCA）：同时以 <code>p</code> 和 <code>q</code> 为后代的最深的节点。一个节点也算是它自己的后代，所以如果 <code>p</code> 在 <code>q</code> 的上方，答案就是 <code>p</code>。'),
+  {input:'root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1',output:'3',explain:T('5 is in the left subtree of 3 and 1 is in the right subtree, so 3 is the deepest node above both.','5 在 3 的左子树，1 在 3 的右子树，所以 3 是同时在两者上方的最深节点。')})+
+UI.approach_(T('<b>Postorder recursion.</b> Each call answers one question about its subtree: "did I find p or q here, and if so, which node should I report?" It first asks its left and right subtrees, then decides, so answers bubble up from the leaves toward the root (that is postorder: children first, then the node). A call returns <b>root</b> when root is p or q, <b>None</b> when its subtree holds neither, and otherwise passes up whatever its children found. The first node whose left <i>and</i> right calls both report something is the LCA. If p is an ancestor of q, the call on p returns p at once without looking below; that is still right, because no other node reports anything, so p bubbles up to the top. Every node is visited at most once: O(n) time, O(h) stack space for a tree of height h.','<b>后序递归。</b>每次调用只回答关于自己子树的一个问题：“我在这里找到 p 或 q 了吗？如果找到了，该往上报告哪个节点？”它先问左右子树，再做决定，所以答案是从叶子一层层往根传上来的（这就是后序：先处理孩子，再处理自己）。如果 root 就是 p 或 q，调用返回 <b>root</b>；如果子树里两者都没有，返回 <b>None</b>；否则把孩子找到的结果往上传。第一个左右两边调用<i>都</i>有结果的节点，就是最近公共祖先。如果 p 是 q 的祖先，对 p 的调用会直接返回 p，不再往下看；这仍然是对的，因为别的节点都不会报告任何结果，p 会一路传到顶。每个节点最多访问一次：时间 O(n)，树高为 h 时栈空间 O(h)。'))+
+'<div class="legend">'+T('<span><b>Blue</b> = p</span><span><b>Purple</b> = q</span><span><b>Orange ring</b> = the call running now</span><span><b>↑ badge</b> = what that call returned</span><span><b>Green edge</b> = a found node passed up</span><span><b>Green node</b> = the answer</span><span><b>Gray</b> = never visited</span><span><b>lca(x)</b> = lowestCommonAncestor(root = x)</span>','<span><b>蓝色</b> = p</span><span><b>紫色</b> = q</span><span><b>橙色圈</b> = 正在运行的调用</span><span><b>↑ 标签</b> = 这次调用的返回值</span><span><b>绿色边</b> = 找到的节点被往上传</span><span><b>绿色节点</b> = 答案</span><span><b>灰色</b> = 从未访问</span><span><b>lca(x)</b> = lowestCommonAncestor(root = x)</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>root.val</small><strong id="vroot">–</strong></div><div><small>left</small><strong id="vleft">–</strong></div><div><small>right</small><strong id="vright">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">'+T('Tree (level order)','树（层序）')+'</label><input id="tin" style="width:340px" value="[3,5,1,6,2,0,8,null,null,7,4]"></div>'+
+ '<div><label for="pin">p</label><input id="pin" style="width:70px" value="5"></div>'+
+ '<div><label for="qin">q</label><input id="qin" style="width:70px" value="1"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Parse a LeetCode level-order list into nodes with (depth, pos) heap slots.
+   Returns {nodes, root} or {error}. Pure, so tests can use it. */
+function parseLcaTree(text){
+  let t=String(text).trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+  if(!t)return {error:'empty'};
+  const toks=t.split(/\s*,\s*/).map(x=>x.trim());
+  const vals=[];
+  for(const x of toks){
+    if(/^(null|none)$/i.test(x))vals.push(null);
+    else if(/^\d+$/.test(x)){const v=+x;if(v>99)return {error:'range'};vals.push(v)}
+    else return {error:'token'};
+  }
+  if(vals[0]===null)return {error:'rootnull'};
+  const nodes=[];
+  const mk=(v,depth,pos)=>{const n={id:nodes.length,val:v,left:null,right:null,depth,pos};nodes.push(n);return n};
+  const root=mk(vals[0],0,0);
+  const qu=[root];let k=1;
+  while(qu.length&&k<vals.length){
+    const n=qu.shift();
+    for(const side of ['left','right']){
+      if(k>=vals.length)break;
+      const v=vals[k++];
+      if(v!==null){const c=mk(v,n.depth+1,n.pos*2+(side==='right'?1:0));n[side]=c.id;qu.push(c)}
+    }
+  }
+  if(k<vals.length)return {error:'extra'};
+  if(nodes.length>15)return {error:'size'};
+  if(Math.max(...nodes.map(n=>n.depth))>3)return {error:'depth'};
+  const seen=new Set();for(const n of nodes){if(seen.has(n.val))return {error:'dup'};seen.add(n.val)}
+  return {nodes,root:0};
+}
+
+/* Pure step generator. p, q are node ids. */
+function buildLcaSteps(tree,p,q){
+  const N=tree.nodes,V=id=>id===null?'None':String(N[id].val);
+  const out=[];
+  let st={stack:[],line:1,ret:{},visited:[],okEdges:[],nil:null,answer:null,done:false,tag:'',msg:''};
+  const push=o=>{st={...st,...o};out.push(st)};
+  const who=id=>id===p?T('p ('+V(p)+')','p（'+V(p)+'）'):(id===q?T('q ('+V(q)+')','q（'+V(q)+'）'):V(id));
+  const setTop=o=>{const s=st.stack.slice();s[s.length-1]={...s[s.length-1],...o};return s};
+  push({line:1,tag:T('The problem','题目'),msg:T('Find the lowest common ancestor of <b>p = '+V(p)+'</b> and <b>q = '+V(q)+'</b>. The search starts with a call on the root, '+V(tree.root)+'.','找出 <b>p = '+V(p)+'</b> 和 <b>q = '+V(q)+'</b> 的最近公共祖先。搜索从对根节点 '+V(tree.root)+' 的调用开始。')});
+  let first=true;
+  function rec(id,parent,side){
+    if(id===null){
+      const sideTxt=side==='left'?T('left','左'):T('right','右');
+      push({line:3,nil:{parent,side},tag:T('Empty spot','空位置'),msg:T('lca('+V(parent)+') calls itself on root.'+side+', which is <b>None</b>: '+V(parent)+' has no '+sideTxt+' child. <code>root is None</code> is true, so this call returns None right away.','lca('+V(parent)+') 对 root.'+side+' 发起调用，它是 <b>None</b>：'+V(parent)+' 没有'+sideTxt+'孩子。<code>root is None</code> 成立，这次调用直接返回 None。')});
+      return null;
+    }
+    const n=N[id];
+    push({line:2,nil:null,stack:st.stack.concat([{id,left:undefined,right:undefined}]),visited:st.visited.concat([id]),tag:T('Call','调用'),
+      msg:(first?T('<code>self.lowestCommonAncestor(...)</code> calls the same method again on a smaller tree; each call gets its own <b>root</b>. ','<code>self.lowestCommonAncestor(...)</code> 在更小的树上再次调用同一个方法；每次调用都有自己的 <b>root</b>。'):'')+
+        T('Call on <b>'+who(id)+'</b>. Check: is root p, is it q, or is it None? (<code>==</code> compares the node objects, so this asks "is this the very node p?")','对 <b>'+who(id)+'</b> 发起调用。检查：root 是 p 吗？是 q 吗？是 None 吗？（<code>==</code> 比较的是节点对象本身，也就是在问“这就是节点 p 吗？”）')});
+    first=false;
+    if(id===p||id===q){
+      const ret={...st.ret,[id]:id};
+      const stack=st.stack.slice(0,-1);
+      const okEdges=parent!==null?st.okEdges.concat([id]):st.okEdges;
+      const other=id===p?q:p;
+      const below=isBelow(tree,id,other);
+      push({line:3,stack,ret,okEdges,tag:T('Found','找到'),msg:T('Yes, root is <b>'+who(id)+'</b>. Return it without looking any further down.'+(below?' (The other node, '+who(other)+', is somewhere below, but that does not matter: no other call will report anything, so '+V(id)+' will bubble all the way up as the answer.)':''),'是的，root 就是 <b>'+who(id)+'</b>。直接返回它，不再往下找。'+(below?'（另一个节点 '+who(other)+' 就在它下面，但没关系：别的调用都不会报告任何结果，所以 '+V(id)+' 会一路传到顶，成为答案。）':''))});
+      return id;
+    }
+    const left=rec(n.left,id,'left');
+    push({line:4,nil:null,stack:setTop({left}),okEdges:st.okEdges,tag:T('Back from left','左边返回'),msg:T('Back in lca('+V(id)+'): the left subtree returned <b>'+V(left)+'</b>'+(left===null?', so neither p nor q is on the left.':'.')+'','回到 lca('+V(id)+')：左子树返回 <b>'+V(left)+'</b>'+(left===null?'，说明左边没有 p 也没有 q。':'。'))});
+    const right=rec(n.right,id,'right');
+    push({line:5,nil:null,stack:setTop({right}),tag:T('Back from right','右边返回'),msg:T('Back in lca('+V(id)+'): the right subtree returned <b>'+V(right)+'</b>'+(right===null?', so neither p nor q is on the right.':'.')+' Now decide, using what both sides reported.','回到 lca('+V(id)+')：右子树返回 <b>'+V(right)+'</b>'+(right===null?'，说明右边没有 p 也没有 q。':'。')+'现在根据两边的结果做决定。')});
+    let r,line,msg;
+    if(left!==null&&right!==null){r=id;line=7;msg=T('Both sides found something: '+V(left)+' on the left and '+V(right)+' on the right. p and q are split across '+V(id)+', so <b>'+V(id)+' is the lowest common ancestor</b>. Return it.','两边都有结果：左边是 '+V(left)+'，右边是 '+V(right)+'。p 和 q 分在 '+V(id)+' 的两侧，所以 <b>'+V(id)+' 就是最近公共祖先</b>。返回它。')}
+    else if(left===null&&right!==null){r=right;line=9;msg=T('Only the right side found something, '+V(right)+'. Pass it up unchanged.','只有右边有结果 '+V(right)+'，原样往上传。')}
+    else if(left!==null&&right===null){r=left;line=11;msg=T('Only the left side found something, '+V(left)+'. Pass it up unchanged.','只有左边有结果 '+V(left)+'，原样往上传。')}
+    else{r=null;line=13;msg=T('Neither side found anything, so this subtree holds neither p nor q. Return None.','两边都没有结果，说明这棵子树里既没有 p 也没有 q。返回 None。')}
+    const ret={...st.ret,[id]:r};
+    const okEdges=(r!==null&&parent!==null)?st.okEdges.concat([id]):st.okEdges;
+    push({line,stack:st.stack.slice(0,-1),ret,okEdges,tag:T('Return','返回'),msg});
+    return r;
+  }
+  const ans=rec(tree.root,null,null);
+  push({line:1,stack:[],nil:null,answer:ans,done:true,tag:T('Done','完成'),msg:T('The call on the root returned <b>'+V(ans)+'</b>, so the lowest common ancestor of '+V(p)+' and '+V(q)+' is <b>'+V(ans)+'</b>.'+(st.visited.length<N.length?' Gray nodes were never visited: the search returned early at p or q.':''),'对根的调用返回了 <b>'+V(ans)+'</b>，所以 '+V(p)+' 和 '+V(q)+' 的最近公共祖先是 <b>'+V(ans)+'</b>。'+(st.visited.length<N.length?'灰色节点从未被访问：搜索在 p 或 q 处提前返回了。':''))});
+  return out;
+}
+function isBelow(tree,a,b){
+  const N=tree.nodes;const stack=[N[a].left,N[a].right];
+  while(stack.length){const x=stack.pop();if(x===null)continue;if(x===b)return true;stack.push(N[x].left,N[x].right)}
+  return false;
+}
+
+function mountLca(root){
+  const W=64,LEFT=20,TOP=40,ROWH=82,R=22;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=LCA_TEMPLATE;
+  $q('code').innerHTML=LCA_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  const NS='http://www.w3.org/2000/svg';
+  let steps=[],cur=0,timer=null,tree=null,P=0,Q=0,D=0,SW=0,SH=0,nodeEls=[],edgeEls=[],retEls=[],nilEl,stackEl,tagP,tagQ;
+  const cx=(depth,pos)=>LEFT+(pos+.5)*W*Math.pow(2,D-depth);
+  const cy=depth=>TOP+depth*ROWH+R;
+
+  function setup(t,p,q){
+    stop();
+    tree=t;P=p;Q=q;steps=buildLcaSteps(t,p,q);cur=0;
+    D=Math.max(2,Math.max(...t.nodes.map(n=>n.depth)));
+    const treeW=Math.pow(2,D)*W;
+    const SX=LEFT+treeW+34;
+    SW=SX+170;SH=Math.max(cy(D+1)+30,260);
+    stage.innerHTML='';
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    edgeEls=[];
+    t.nodes.forEach(n=>{['left','right'].forEach(s=>{
+      if(n[s]===null)return;const c=t.nodes[n[s]];
+      const l=document.createElementNS(NS,'line');l.setAttribute('class','tedge');
+      l.setAttribute('x1',cx(n.depth,n.pos));l.setAttribute('y1',cy(n.depth));l.setAttribute('x2',cx(c.depth,c.pos));l.setAttribute('y2',cy(c.depth));
+      svg.appendChild(l);edgeEls[c.id]=l;
+    })});
+    nodeEls=[];retEls=[];
+    t.nodes.forEach(n=>{
+      const d=document.createElement('div');d.className='tnode';d.textContent=n.val;
+      d.style.transform='translate('+(cx(n.depth,n.pos)-R)+'px,'+(cy(n.depth)-R)+'px)';
+      stage.appendChild(d);nodeEls[n.id]=d;
+      const b=document.createElement('div');b.className='lcaret';b.style.left=(cx(n.depth,n.pos)+R-4)+'px';b.style.top=(cy(n.depth)+R-10)+'px';b.style.opacity=0;
+      stage.appendChild(b);retEls[n.id]=b;
+    });
+    nilEl=document.createElement('div');nilEl.className='tnode nil';nilEl.textContent='None';nilEl.style.opacity=0;stage.appendChild(nilEl);
+    const mkTag=(cls,txt,id)=>{const e=document.createElement('div');e.className='lcatag '+cls;e.textContent=txt;const n=t.nodes[id];e.style.left=(cx(n.depth,n.pos)-11)+'px';e.style.top=(cy(n.depth)-R-20)+'px';stage.appendChild(e);return e};
+    tagP=mkTag('p','p',p);tagQ=mkTag('q','q',q);
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=SX+'px';stackEl.style.top='8px';stackEl.style.width='160px';stage.appendChild(stackEl);
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  const V=id=>id===null?'None':String(tree.nodes[id].val);
+  function render(k){
+    const s=steps[k];cur=k;
+    const top=s.stack.length?s.stack[s.stack.length-1]:null;
+    const vis=new Set(s.visited);
+    tree.nodes.forEach(n=>{
+      let c='tnode';
+      if(s.done&&s.answer===n.id)c+=' ok';
+      else if(n.id===P)c+=' alt';
+      else if(n.id===Q)c+=' win';
+      if(s.done&&!vis.has(n.id))c+=' dim';
+      if(top&&top.id===n.id)c+=' ring';
+      nodeEls[n.id].className=c;
+      const b=retEls[n.id];
+      if(n.id in s.ret){const r=s.ret[n.id];b.textContent='↑ '+V(r);b.className='lcaret'+(r!==null?' hit':'');b.style.opacity=1}
+      else b.style.opacity=0;
+    });
+    const ok=new Set(s.okEdges);
+    edgeEls.forEach((e,id)=>{if(!e)return;
+      let c='tedge';
+      if(ok.has(id))c+=' ok';else if(top&&top.id===id)c+=' act';
+      if(s.done&&!vis.has(id))c+=' dim';
+      e.setAttribute('class',c);
+    });
+    if(s.nil){
+      const pn=tree.nodes[s.nil.parent];
+      const x=LEFT+(pn.pos*2+(s.nil.side==='right'?1:0)+.5)*W*Math.pow(2,D-pn.depth-1);
+      nilEl.style.transform='translate('+(x-15)+'px,'+(cy(pn.depth+1)-15)+'px)';nilEl.style.opacity=1;
+    }else nilEl.style.opacity=0;
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    s.stack.slice().reverse().forEach((f,i)=>{
+      const lv=f.left===undefined?'':' <small>L='+V(f.left)+'</small>';
+      const rv=f.right===undefined?'':' <small>R='+V(f.right)+'</small>';
+      h+='<div class="fr'+(i===0?' top':'')+'">lca('+V(f.id)+')'+lv+rv+'</div>';
+    });
+    if(!s.stack.length)h+='<div class="fr base">'+(s.done?T('(finished)','（已结束）'):T('(empty)','（空）'))+'</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vroot').textContent=top?V(top.id):(s.done&&s.answer!==null?'–':'–');
+    $q('vleft').textContent=top&&top.left!==undefined?V(top.left):'–';
+    $q('vright').textContent=top&&top.right!==undefined?V(top.right):'–';
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const LC='[3,5,1,6,2,0,8,null,null,7,4]';
+  const PRESETS=[
+    [T('Different sides','分在两边'),LC,5,1],
+    [T('p above q','p 在 q 上方'),LC,5,4],
+    [T('Same deep subtree','同一棵深子树'),LC,7,4],
+    [T('Two nodes','两个节点'),'[1,2]',1,2]
+  ];
+  const ERR={
+    empty:T('Enter a tree in level order, like [3,5,1,null,2].','请按层序输入一棵树，例如 [3,5,1,null,2]。'),
+    token:T('Use whole numbers from 0 to 99 or null, separated by commas.','请使用 0 到 99 的整数或 null，用逗号分隔。'),
+    range:T('Node values must be from 0 to 99.','节点值必须在 0 到 99 之间。'),
+    rootnull:T('The root cannot be null.','根节点不能是 null。'),
+    extra:T('Some values have no parent: a null node cannot have children.','有些值没有父节点：null 节点不能有孩子。'),
+    size:T('Use at most 15 nodes.','最多 15 个节点。'),
+    depth:T('The tree can be at most 4 levels deep.','树最多 4 层。'),
+    dup:T('Node values must be unique, so p and q are unambiguous.','节点值不能重复，这样 p 和 q 才不会有歧义。'),
+    pq:T('p and q must be two different values that are in the tree.','p 和 q 必须是树中两个不同的值。')
+  };
+  function runInputs(){
+    const t=parseLcaTree($q('tin').value);
+    if(t.error){$q('err').textContent=ERR[t.error];return false}
+    const pv=$q('pin').value.trim(),qv=$q('qin').value.trim();
+    const pn=/^\d+$/.test(pv)?t.nodes.find(n=>n.val===+pv):null,qn=/^\d+$/.test(qv)?t.nodes.find(n=>n.val===+qv):null;
+    if(!pn||!qn||pn===qn){$q('err').textContent=ERR.pq;return false}
+    $q('err').textContent='';setup(t,pn.id,qn.id);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['tin','pin','qin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];$q('pin').value=p[2];$q('qin').value=p[3];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountLca(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

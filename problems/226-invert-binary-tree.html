@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invert Binary Tree · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='226';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const INVERT_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> invertTree(self, root):',
+'        <span class="kw">if not</span> root:  <span class="cm"># '+T('an empty subtree','空子树')+'</span>',
+'            <span class="kw">return</span> <span class="kw">None</span>  <span class="cm"># '+T('nothing to flip','没有可翻转的')+'</span>',
+'        root.left, root.right = root.right, root.left  <span class="cm"># '+T('swap the two children','交换左右孩子')+'</span>',
+'        self.invertTree(root.left)  <span class="cm"># '+T('flip the (new) left subtree','翻转（新的）左子树')+'</span>',
+'        self.invertTree(root.right)  <span class="cm"># '+T('flip the (new) right subtree','翻转（新的）右子树')+'</span>',
+'        <span class="kw">return</span> root'
+];
+
+const INVERT_TEMPLATE=
+'<div class="eyebrow">'+T('Binary Tree','二叉树')+' · LeetCode 226</div>'+
+'<h1>'+T('Invert binary tree','翻转二叉树')+'</h1>'+
+UI.statement(T('Given the <code>root</code> of a binary tree, invert the tree, and return its root. Inverting means mirroring it left to right: at every node, the left and right children trade places.','给你一棵二叉树的根节点 <code>root</code>，翻转这棵二叉树，并返回其根节点。翻转就是左右镜像：每个节点的左右孩子互换位置。'),
+  {input:'root = [4,2,7,1,3,6,9]',output:'[4,7,2,9,6,3,1]',explain:T('The tree is mirrored: 2 and 7 swap sides under 4, and the children of 2 and of 7 swap too.','整棵树被镜像：4 下面的 2 和 7 互换位置，2 和 7 各自的孩子也互换。')})+
+UI.approach_(T('<b>Recursion, preorder.</b> At each node, swap its two children, then invert the left subtree and the right subtree the same way. The swap uses Python\'s tuple assignment <b>a, b = b, a</b>: the right side is built as a pair first, then both names are assigned at once, so no temporary variable is needed. Postorder (swap after the two calls) works too, but plain inorder does not: after the swap in the middle, the subtree already flipped has moved to the right, so the second call flips it back and the other subtree is never touched. Every node is visited once: O(n) time, and O(h) space for the call stack, where h is the height of the tree.','<b>递归，前序。</b>在每个节点上先交换它的两个孩子，再用同样的方法翻转左子树和右子树。交换用的是 Python 的元组赋值 <b>a, b = b, a</b>：先把右边组成一个元组，再同时赋给两个名字，所以不需要临时变量。后序（两次递归之后再交换）也可以，但普通的中序不行：中间交换之后，已经翻转过的子树换到了右边，第二次调用会把它再翻回去，而另一棵子树从没被处理。每个节点只访问一次：时间 O(n)，调用栈占用 O(h) 空间，h 是树的高度。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = the call running now</span><span><b>Blue</b> = children swapped, subtrees still being flipped</span><span><b>Green</b> = whole subtree inverted</span><span><b>Dashed circle</b> = a None child being checked</span>','<span><b>橙色</b> = 正在执行的调用</span><span><b>蓝色</b> = 孩子已交换，子树还在翻转中</span><span><b>绿色</b> = 整棵子树已翻转</span><span><b>虚线圈</b> = 正在检查的 None 孩子</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>root</small><strong id="vnode">–</strong></div><div><small>'+T('depth','深度')+'</small><strong id="vdepth">–</strong></div><div><small>'+T('swaps','交换次数')+'</small><strong id="vswaps">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">'+T('Tree (level order)','树（层序）')+'</label><input id="tin" style="width:380px" value="[4,2,7,1,3,6,9]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Parse a LeetCode level-order list ("[3,9,null,1]") into {vals, kids, root}.
+   Returns {error} on bad input. Node ids are 0..n-1 in level order. */
+function parseTree(text){
+  let t=String(text).trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+  const toks=t===''?[]:t.split(/[\s,]+/).filter(Boolean);
+  const raw=[];
+  for(const tk of toks){
+    if(/^(null|none)$/i.test(tk)){raw.push(null);continue}
+    const s=tk.replace(/−/g,'-');
+    if(!/^-?\d+$/.test(s))return {error:'token'};
+    const v=parseInt(s,10);if(v<-99||v>99)return {error:'range'};
+    raw.push(v);
+  }
+  const vals=[],kids=[];
+  if(!raw.length||raw[0]===null){
+    if(raw.some(x=>x!==null))return {error:'rootnull'};
+    return {vals,kids,root:null};
+  }
+  vals.push(raw[0]);kids.push([null,null]);
+  const q=[0];let k=1;const depth=[1];
+  while(q.length&&k<raw.length){
+    const p=q.shift();
+    for(let side=0;side<2&&k<raw.length;side++,k++){
+      if(raw[k]===null)continue;
+      const id=vals.length;vals.push(raw[k]);kids.push([null,null]);kids[p][side]=id;depth[id]=depth[p]+1;q.push(id);
+    }
+  }
+  if(k<raw.length&&raw.slice(k).some(x=>x!==null))return {error:'orphan'};
+  if(vals.length>15)return {error:'size'};
+  if(Math.max(...depth)>4)return {error:'depth'};
+  return {vals,kids,root:0};
+}
+
+/* Level-order serialization in LeetCode form, trailing nulls trimmed. */
+function levelOrder(vals,kids,root){
+  if(root===null)return '[]';
+  const out=[],q=[root];
+  while(q.length){
+    const id=q.shift();
+    if(id===null){out.push('null');continue}
+    out.push(String(vals[id]));q.push(kids[id][0],kids[id][1]);
+  }
+  while(out.length&&out[out.length-1]==='null')out.pop();
+  return '['+out.join(',')+']';
+}
+
+/* Pure step generator (no DOM). Each step holds the current children map,
+   the call stack (frames {id} or {id:null,parent,side}), and node states. */
+function buildInvertSteps(tree){
+  const {vals,root}=tree;
+  const n=vals.length;
+  const out=[];
+  const frames=[];
+  let st={kids:tree.kids.map(c=>c.slice()),root,cur:null,stack:[],nil:null,swapped:[],done:[],swaps:0,act:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const V=id=>id===null?'None':String(vals[id]);
+  const fstack=()=>frames.map(f=>({...f}));
+  let firstSwap=true,firstCall=true;
+  push({line:1,tag:T('The problem','题目'),msg:n?T('Mirror this tree of <b>'+n+'</b> node'+(n>1?'s':'')+' left to right: at every node, the left and right children trade places. The level order now is <b>'+levelOrder(vals,st.kids,root)+'</b>.','把这棵有 <b>'+n+'</b> 个节点的树左右镜像：每个节点的左右孩子互换位置。当前层序是 <b>'+levelOrder(vals,st.kids,root)+'</b>。'):T('The tree is empty: <b>root</b> is None.','这棵树是空的：<b>root</b> 是 None。')});
+  function call(id,parent,side){
+    if(id===null){
+      frames.push({id:null,parent,side});
+      const where=parent===null?T('The root itself','根节点本身'):T('The '+(side===0?'left':'right')+' child of '+V(parent),V(parent)+' 的'+(side===0?'左':'右')+'孩子');
+      push({line:3,tag:T('Base case','终止条件'),cur:null,stack:fstack(),nil:{parent,side},act:null,msg:where+T(' is None. An empty subtree is already its own mirror, so <b>return None</b>.',' 是 None。空子树本身就是自己的镜像，所以 <b>return None</b>。')});
+      frames.pop();
+      return;
+    }
+    frames.push({id});
+    push({line:2,tag:T('Call','调用'),cur:id,stack:fstack(),nil:null,act:null,msg:firstCall
+      ?T('Call <b>invertTree</b> on the root, <b>'+V(id)+'</b>. <code>if not root</code> is False because the node exists, so the function goes on.','对根节点 <b>'+V(id)+'</b> 调用 <b>invertTree</b>。节点存在，所以 <code>if not root</code> 为假，函数继续执行。')
+      :T('<b>invertTree('+V(id)+')</b>: the node exists, so go on. The call stack is now '+frames.length+' deep.','<b>invertTree('+V(id)+')</b>：节点存在，继续执行。调用栈现在有 '+frames.length+' 层。')});
+    firstCall=false;
+    const [a,b]=st.kids[id];
+    const kids=st.kids.map(c=>c.slice());kids[id]=[b,a];
+    let m;
+    if(a===null&&b===null)m=T('Swap the children of <b>'+V(id)+'</b>. Both are None (it is a leaf), so nothing visibly changes.','交换 <b>'+V(id)+'</b> 的孩子。两个孩子都是 None（它是叶子），所以看不出变化。');
+    else m=T('Swap the children of <b>'+V(id)+'</b>: left was <b>'+V(a)+'</b>, right was <b>'+V(b)+'</b>. Now left = <b>'+V(b)+'</b> and right = <b>'+V(a)+'</b>. Each child brings its whole subtree along.','交换 <b>'+V(id)+'</b> 的孩子：原来左边是 <b>'+V(a)+'</b>，右边是 <b>'+V(b)+'</b>。现在左 = <b>'+V(b)+'</b>，右 = <b>'+V(a)+'</b>。每个孩子都带着它的整棵子树一起移动。');
+    if(firstSwap)m+=T(' Python builds the pair on the right first, (root.right, root.left) = ('+V(b)+', '+V(a)+'), then assigns both names at once, so no temporary variable is needed.',' Python 先算出右边的元组 (root.right, root.left) = ('+V(b)+', '+V(a)+')，再同时赋给两个名字，所以不需要临时变量。');
+    firstSwap=false;
+    push({line:4,tag:T('Swap','交换'),kids,act:id,swapped:st.swapped.concat([id]),swaps:st.swaps+1,msg:m});
+    const L=kids[id][0],R=kids[id][1];
+    push({line:5,tag:T('Recurse left','递归左子树'),act:null,msg:T('Recurse into the new left child of '+V(id)+', <b>'+V(L)+'</b>.','递归处理 '+V(id)+' 新的左孩子 <b>'+V(L)+'</b>。')});
+    call(L,id,0);
+    push({line:6,tag:T('Recurse right','递归右子树'),cur:id,stack:fstack(),nil:null,act:null,msg:T('Back in <b>invertTree('+V(id)+')</b>, its left subtree is done. Now recurse into the right child, <b>'+V(R)+'</b>.','回到 <b>invertTree('+V(id)+')</b>，左子树已经完成。现在递归处理右孩子 <b>'+V(R)+'</b>。')});
+    call(R,id,1);
+    push({line:7,tag:T('Return','返回'),cur:id,stack:fstack(),nil:null,act:null,done:st.done.concat([id]),msg:T('Both subtrees of <b>'+V(id)+'</b> are inverted, so the subtree rooted at '+V(id)+' is now a mirror image. <b>return root</b> hands '+V(id)+' back to '+(frames.length>1?'invertTree('+V(frames[frames.length-2].id)+')':'the caller')+'.','<b>'+V(id)+'</b> 的两棵子树都已翻转，所以以 '+V(id)+' 为根的子树现在是镜像。<b>return root</b> 把 '+V(id)+' 交回给'+(frames.length>1?' invertTree('+V(frames[frames.length-2].id)+')':'调用者')+'。')});
+    frames.pop();
+  }
+  call(root,null,0);
+  const res=levelOrder(vals,st.kids,root);
+  push({line:7,tag:T('Done','完成'),cur:null,stack:[],nil:null,act:null,done:true,msg:n
+    ?T('Done. The inverted tree in level order is <b>'+res+'</b>. Each of the '+n+' nodes was swapped once: O(n) time, and the call stack never went deeper than the tree is tall.','完成。翻转后的层序是 <b>'+res+'</b>。'+n+' 个节点各交换一次：时间 O(n)，调用栈的深度不超过树的高度。')
+    :T('Done. The result is the empty tree, <b>[]</b>.','完成。结果是空树 <b>[]</b>。')});
+  return out;
+}
+
+function mountInvert(root){
+  const TX=20,TW=544,TY=34,LH=78,SX=TX+TW+34,SW=SX+170,SH=TY+4*LH+70;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=INVERT_TEMPLATE;
+  $q('code').innerHTML=INVERT_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,tree=null,nodeEls=[],edgeEls=[],edgePos=[],svg,nilEl,stackEl,lvlEl,raf=null;
+  const NS='http://www.w3.org/2000/svg';
+  const X=(d,k)=>TX+(k+0.5)*TW/Math.pow(2,d),Y=d=>TY+22+d*LH;
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function layout(kids,r){
+    const pos={};
+    (function walk(id,d,k){if(id===null)return;pos[id]={d,k};walk(kids[id][0],d+1,2*k);walk(kids[id][1],d+1,2*k+1)})(r,0,0);
+    return pos;
+  }
+
+  function setup(t){
+    stop();
+    tree=t;steps=buildInvertSteps(t);cur=0;
+    stage.innerHTML='';
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);stage.appendChild(svg);
+    nodeEls=[];edgeEls=[];edgePos=[];
+    t.vals.forEach((v,id)=>{
+      const ln=document.createElementNS(NS,'line');ln.setAttribute('class','tedge');svg.appendChild(ln);edgeEls[id]=ln;
+      const d=document.createElement('div');d.className='tnode';d.textContent=v;stage.appendChild(d);nodeEls[id]=d;
+    });
+    nilEl=document.createElement('div');nilEl.className='tnode nil ring';nilEl.textContent='None';nilEl.style.opacity=0;stage.appendChild(nilEl);
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=SX+'px';stackEl.style.top='6px';stage.appendChild(stackEl);
+    lvlEl=document.createElement('div');lvlEl.className='sqlab ivlvl';lvlEl.style.left=TX+'px';lvlEl.style.top=(SH-30)+'px';stage.appendChild(lvlEl);
+    doFit();
+    render(0,true);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function setLine(ln,p){ln.setAttribute('x1',p[0]);ln.setAttribute('y1',p[1]);ln.setAttribute('x2',p[2]);ln.setAttribute('y2',p[3])}
+  function tweenEdges(targets,instant){
+    if(raf){cancelAnimationFrame(raf);raf=null}
+    const from=edgePos.map(p=>p&&p.slice());
+    if(instant||reduce||typeof requestAnimationFrame!=='function'){
+      targets.forEach((p,id)=>{edgePos[id]=p;if(p)setLine(edgeEls[id],p)});return;
+    }
+    const t0=performance.now(),D=500;
+    const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+    const stepF=now=>{
+      const a=Math.min(1,(now-t0)/D),e=ease(a);
+      targets.forEach((p,id)=>{
+        if(!p)return;const f=from[id]||p;
+        const c=p.map((v,j)=>f[j]+(v-f[j])*e);edgePos[id]=c;setLine(edgeEls[id],c);
+      });
+      if(a<1)raf=requestAnimationFrame(stepF);else raf=null;
+    };
+    raf=requestAnimationFrame(stepF);
+  }
+
+  function render(k,instant){
+    const s=steps[k];cur=k;
+    const pos=layout(s.kids,s.root);
+    const done=s.done===true?null:new Set(s.done),swapped=new Set(s.swapped);
+    const allDone=s.done===true;
+    const targets=[];
+    tree.vals.forEach((v,id)=>{
+      const p=pos[id],el=nodeEls[id];
+      const x=X(p.d,p.k),y=Y(p.d);
+      el.style.transform='translate('+(x-22)+'px,'+(y-22)+'px)';
+      let cls='tnode';
+      if(allDone||done.has(id))cls+=' ok';
+      else if(s.cur===id)cls+=' act ring';
+      else if(swapped.has(id))cls+=' alt';
+      el.className=cls;
+      targets[id]=null;
+    });
+    // edges: one per non-root node, from its parent
+    tree.vals.forEach((v,pid)=>{
+      s.kids[pid].forEach(c=>{
+        if(c===null)return;
+        const a=pos[pid],b=pos[c];
+        targets[c]=[X(a.d,a.k),Y(a.d)+22,X(b.d,b.k),Y(b.d)-22];
+        let cls='tedge';
+        if(s.act===pid)cls+=' act';else if(allDone||done.has(c))cls+=' ok';
+        edgeEls[c].setAttribute('class',cls);
+      });
+    });
+    if(s.root!==null)edgeEls[s.root].setAttribute('class','tedge dim'),edgeEls[s.root].style.opacity=0;
+    tweenEdges(targets,instant);
+    if(s.nil){
+      let x,y;
+      if(s.nil.parent===null){x=X(0,0);y=Y(0)}
+      else{const p=pos[s.nil.parent];x=X(p.d+1,2*p.k+s.nil.side);y=Y(p.d+1)}
+      nilEl.style.opacity=1;nilEl.style.transform='translate('+(x-15)+'px,'+(y-15)+'px)';
+    }else nilEl.style.opacity=0;
+    // call stack, newest on top
+    const MAX=6,fr=s.stack.slice().reverse();
+    const lab=f=>f.id===null?'invertTree(None)':'invertTree('+tree.vals[f.id]+')';
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    if(!fr.length)h+='<div class="fr base">'+T('(empty)','（空）')+'</div>';
+    fr.slice(0,MAX).forEach((f,q)=>{h+='<div class="fr'+(q===0?' top':'')+'">'+lab(f)+'</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    stackEl.innerHTML=h;
+    lvlEl.innerHTML=T('level order now','当前层序')+': <b>'+levelOrder(tree.vals,s.kids,s.root)+'</b>';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const top=s.stack[s.stack.length-1];
+    $q('vnode').textContent=top?(top.id===null?'None':tree.vals[top.id]):'–';
+    $q('vdepth').textContent=s.stack.length?s.stack.length:'–';
+    const vs=$q('vswaps');const prev=vs.textContent;vs.textContent=k===0?'–':s.swaps;
+    if(prev!==vs.textContent&&k>0){vs.classList.add('pop');setTimeout(()=>vs.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,650*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0,true)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0,true)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'[4,2,7,1,3,6,9]'],
+    [T('Small','小树'),'[2,1,3]'],
+    [T('Lopsided','一边倒'),'[1,2,null,3,4,null,null,5]'],
+    [T('Empty','空树'),'[]']
+  ];
+  const ERR={
+    token:T('Use whole numbers and null, separated by commas, like [4,2,7,null,3].','请用整数和 null，以逗号分隔，例如 [4,2,7,null,3]。'),
+    range:T('Node values must be between −99 and 99.','节点值必须在 −99 到 99 之间。'),
+    rootnull:T('If the root is null, the tree is empty, so nothing may follow it.','根是 null 时整棵树为空，后面不能再有节点。'),
+    orphan:T('Some values have no parent: there are more entries than open child slots.','有些值没有父节点：条目比可用的孩子位置多。'),
+    size:T('Use at most 15 nodes.','最多 15 个节点。'),
+    depth:T('Keep the tree at most 4 levels deep.','树最多 4 层。')
+  };
+  function runInputs(){
+    const t=parseTree($q('tin').value);
+    if(t.error){$q('err').textContent=ERR[t.error];return false}
+    $q('err').textContent='';setup(t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountInvert(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

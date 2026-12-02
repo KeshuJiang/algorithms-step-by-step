@@ -610,3 +610,55 @@ h2.sec{font:600 22px Fraunces,serif;margin:36px 0 4px}
 .acell.tkcell{width:58px;font-size:12px;font-weight:500}
 .tkedge{stroke:#c9b8a3;stroke-width:2;transition:opacity .3s}
 .tkoutlab{transition:opacity .3s}
+
+/* ---------- 101 symmetric tree ---------- */
+.tnode.sybad{--t:#f1b9ad;--l:#d98f80}
+.syaxis{stroke:#cdbba5;stroke-width:1.5;stroke-dasharray:2 6;stroke-linecap:round}
+.syarc{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 5;stroke-linecap:round;transition:opacity .25s,stroke .3s}
+.syarc.ok{stroke:var(--sage)}
+.syarc.bad{stroke:#c4553a}
+.syniledge{stroke-dasharray:3 4;transition:opacity .3s}
+.syempty{position:absolute;width:160px;text-align:center;font:500 13px 'JetBrains Mono',monospace;color:var(--muted)}
+
+/* ---------- 102 binary tree level order traversal ---------- */
+.loband{position:absolute;top:0;height:56px;border-radius:14px;background:rgba(213,200,232,.32);border:1px dashed #b3a2cf;pointer-events:none;transition:transform .4s cubic-bezier(.5,0,.2,1),opacity .3s}
+.lores{position:absolute}
+.lorow{position:absolute;left:0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.lorow .lolab{width:18px;font:500 11px 'JetBrains Mono',monospace;color:var(--muted)}
+.lorow .hent.lochip{position:static;min-width:34px;padding:0 8px}
+.lorow.building{padding:3px 6px 3px 0;border-radius:10px;outline:1.5px dashed #e0875c;outline-offset:2px}
+.loph{font:500 12px 'JetBrains Mono',monospace;color:var(--muted)}
+.loempty{position:absolute;font:500 14px Inter,sans-serif;color:var(--muted)}
+.state strong.losm{font-size:20px;line-height:1.35;padding-top:8px;word-break:break-word}
+
+/* ---------- 104 maximum depth of binary tree ---------- */
+.mdbadge{position:absolute;left:0;top:0;padding:2px 7px;border-radius:99px;background:#86a672;color:#fff;font:600 11px/1.35 'JetBrains Mono',monospace;white-space:nowrap;pointer-events:none;z-index:4;transition:opacity .3s,background .3s}
+.mdbadge.zero{background:#a89886}
+.mdbadge.calc{background:var(--accent)}
+.mdrow{position:absolute;left:0;width:56px;font:500 11px 'JetBrains Mono',monospace;color:var(--muted);text-align:left}
+.mdempty{position:absolute;font:500 12px 'JetBrains Mono',monospace;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.mdbadge{transition-duration:.01s}}
+
+/* ---------- 144 binary tree preorder traversal ---------- */
+.pt-modes{margin:0 0 10px;align-items:center}
+.pt-modes button:disabled{opacity:.4;cursor:default}
+.pt-modes button:disabled:hover{background:var(--card)}
+.pt-sep{display:inline-block;width:1px;height:22px;background:var(--line);margin:0 6px}
+.pt-empty{position:absolute;text-align:center;font:500 13px 'JetBrains Mono',monospace;color:var(--muted)}
+
+/* ---------- 236 lowest common ancestor ---------- */
+.lcatag{position:absolute;width:22px;text-align:center;font:600 11px/18px 'JetBrains Mono',monospace;border-radius:99px;color:#fff;pointer-events:none}
+.lcatag.p{background:#4d6f8f}
+.lcatag.q{background:#7a62a8}
+.lcaret{position:absolute;font:500 11px/1 'JetBrains Mono',monospace;padding:4px 6px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--muted);white-space:nowrap;pointer-events:none;z-index:2;transition:opacity .3s,background .3s}
+.lcaret.hit{background:#bcd6a8;border-color:#9cbc87;color:var(--ink)}
+.istack .fr small{font-size:10.5px;opacity:.8;margin-left:2px}
+@media(prefers-reduced-motion:reduce){.lcaret{transition-duration:.01s}}
+
+/* ---------- 98 validate binary search tree ---------- */
+.tnode.vbbad,.acell.vbbad{--t:#f1b4a8;--l:#d98b7c}
+.tedge.vbnil{stroke-dasharray:3 4;transition:opacity .25s}
+.istack.vbstk{width:200px}
+.vbcmp{position:absolute;font:500 13px 'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;transition:opacity .25s}
+.vbcmp .ok{color:#56703f}
+.vbcmp .bad{color:#b4452a}

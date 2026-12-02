@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Tree Level Order Traversal · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='102';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const kw=t=>'<span class="kw">'+t+'</span>',nb=t=>'<span class="nb">'+t+'</span>',cm=t=>'  <span class="cm"># '+t+'</span>';
+const LEVEL_CODE=[
+kw('from')+' collections '+kw('import')+' deque'+cm(T('a double-ended queue','双端队列')),
+kw('class')+' Solution:',
+'    '+kw('def')+' levelOrder(self, root):',
+'        '+kw('if not')+' root:'+cm(T('empty tree','空树')),
+'            '+kw('return')+' []',
+'        queue = deque([root])'+cm(T('start with the root','从根节点开始')),
+'        result = []',
+'        '+kw('while')+' queue:'+cm(T('one pass = one level','每一轮处理一层')),
+'            level = []',
+'            '+kw('for')+' _ '+kw('in')+' '+nb('range')+'('+nb('len')+'(queue)):'+cm(T('size frozen for this level','本层的节点数在此固定')),
+'                cur = queue.popleft()'+cm(T('take from the front','从队头取出')),
+'                level.append(cur.val)',
+'                '+kw('if')+' cur.left:',
+'                    queue.append(cur.left)'+cm(T('add to the back','加到队尾')),
+'                '+kw('if')+' cur.right:',
+'                    queue.append(cur.right)',
+'            result.append(level)',
+'        '+kw('return')+' result'
+];
+
+const LEVEL_TEMPLATE=
+'<div class="eyebrow">'+T('Binary Tree','二叉树')+' · LeetCode 102</div>'+
+'<h1>'+T('Binary tree level order traversal','二叉树的层序遍历')+'</h1>'+
+UI.statement(T('Given the <code>root</code> of a binary tree, return the level order traversal of its node values: the values of each level from left to right, one list per level, from the top level down.','给定二叉树的根节点 <code>root</code>，返回其节点值的层序遍历：从上到下逐层，每层从左到右，每层的值组成一个列表。'),
+  {input:'root = [3,9,20,null,null,15,7]',output:'[[3],[9,20],[15,7]]',explain:T('Level 0 is 3, level 1 is 9 and 20, level 2 is 15 and 7.','第 0 层是 3，第 1 层是 9 和 20，第 2 层是 15 和 7。')})+
+UI.approach_(T('<b>Breadth-first search with a queue.</b> A queue hands nodes out in the order they went in, so if every node adds its children to the back, all of level <i>d</i> comes out before any of level <i>d</i> + 1. To split the output into levels, read <b>len(queue)</b> at the start of each pass: at that moment the queue holds exactly one whole level, so popping that many nodes finishes the level, and the children added meanwhile wait for the next pass. Every node is added and removed once: O(n) time, O(n) space for the queue.','<b>用队列做广度优先搜索。</b>队列按进入的顺序把节点交出来，所以只要每个节点把自己的孩子加到队尾，第 <i>d</i> 层的节点就会全部在第 <i>d</i> + 1 层之前出队。为了按层分组，每一轮开始时先读 <b>len(queue)</b>：这一刻队列里恰好是完整的一层，弹出这么多个节点就处理完这一层，期间加入的孩子留到下一轮。每个节点进队、出队各一次：时间 O(n)，队列占用 O(n) 空间。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = cur, just taken from the queue</span><span><b>Blue</b> = waiting in the queue</span><span><b>Green</b> = already visited</span><span><b>Purple band</b> = the level being read</span><span><b>Dashed circle</b> = a None child that was checked</span>','<span><b>橙色</b> = cur，刚从队列取出</span><span><b>蓝色</b> = 在队列中等待</span><span><b>绿色</b> = 已访问</span><span><b>紫色带</b> = 正在读取的这一层</span><span><b>虚线圆</b> = 被检查到的空孩子 None</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>'+T('level','层')+'</small><strong id="vlev">–</strong></div><div><small>len(queue)</small><strong id="vlen">–</strong></div><div><small>level</small><strong id="vcur" class="losm">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">root</label><input id="tin" style="width:380px" value="[3,9,20,null,null,15,7]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure helpers (no DOM), so they are easy to test.
+   parseLevelTree: LeetCode level-order text -> {nodes, root} or {error}. Each node has
+   id, val, left, right (ids or null), d (depth) and p (slot within its depth, heap style). */
+function parseLevelTree(text){
+  const MAXN=15,MAXD=3;
+  let t=String(text).trim();
+  if(t.startsWith('['))t=t.slice(1);
+  if(t.endsWith(']'))t=t.slice(0,-1);
+  t=t.trim();
+  if(t==='')return {nodes:[],root:null};
+  const parts=t.split(',').map(x=>x.trim());
+  const toks=[];
+  for(const x of parts){
+    if(/^(null|none)$/i.test(x)){toks.push(null);continue}
+    if(!/^[-−]?\d+$/.test(x))return {error:'bad'};
+    const v=parseInt(x.replace('−','-'),10);
+    if(v<-99||v>99)return {error:'range'};
+    toks.push(v);
+  }
+  if(toks[0]===null)return toks.every(x=>x===null)?{nodes:[],root:null}:{error:'rootnull'};
+  const nodes=[{id:0,val:toks[0],left:null,right:null,d:0,p:0}];
+  const q=[0];let k=1;
+  while(k<toks.length){
+    if(!q.length)return {error:'extra'};
+    const par=nodes[q.shift()];
+    for(const side of ['left','right']){
+      if(k>=toks.length)break;
+      const v=toks[k++];
+      if(v===null)continue;
+      const nd={id:nodes.length,val:v,left:null,right:null,d:par.d+1,p:par.p*2+(side==='left'?0:1)};
+      if(nd.d>MAXD)return {error:'deep'};
+      nodes.push(nd);par[side]=nd.id;q.push(nd.id);
+      if(nodes.length>MAXN)return {error:'many'};
+    }
+  }
+  return {nodes,root:0};
+}
+
+function buildLevelSteps(tree){
+  const nodes=tree.nodes,V=id=>nodes[id].val;
+  const list=a=>'['+a.join(', ')+']';
+  const out=[];
+  let st={line:2,tag:'',msg:'',queue:[],visited:[],cur:null,popped:null,levelIdx:null,level:null,result:[],edge:null,nil:null,done:false};
+  const push=p=>{st={...st,popped:null,edge:null,nil:null,...p};out.push(st)};
+  const n=nodes.length;
+  push({line:2,tag:T('The problem','题目'),msg:n?T('Read the tree <b>level by level</b>, left to right. The tree has '+n+' node'+(n>1?'s':'')+'. A queue will hand the nodes out in exactly that order.','<b>逐层</b>、从左到右读取这棵树。树中共有 '+n+' 个节点。队列会恰好按这个顺序把节点交出来。'):T('Read the tree level by level, left to right. This tree is empty.','逐层、从左到右读取这棵树。这棵树是空的。')});
+  if(tree.root===null){
+    push({line:3,tag:T('Check','检查'),msg:T('<b>root</b> is None, so <b>not root</b> is True: there is nothing to traverse.','<b>root</b> 是 None，所以 <b>not root</b> 为 True：没有可以遍历的节点。')});
+    push({line:4,tag:T('Done','完成'),done:true,msg:T('Return <b>[]</b>, an empty list.','返回空列表 <b>[]</b>。')});
+    return out;
+  }
+  push({line:3,tag:T('Check','检查'),msg:T('<b>root</b> is node '+V(0)+', not None, so <b>not root</b> is False. Keep going.','<b>root</b> 是节点 '+V(0)+'，不是 None，所以 <b>not root</b> 为 False，继续。')});
+  push({line:5,tag:T('Queue','队列'),queue:[0],msg:T('<b>deque</b> (from the collections module) is a double-ended queue: <b>append</b> adds at the back and <b>popleft</b> removes from the front, both in O(1). A plain list would need pop(0), which shifts every element. Start the queue with the root, <b>'+V(0)+'</b>.','<b>deque</b>（来自 collections 模块）是双端队列：<b>append</b> 在队尾添加，<b>popleft</b> 从队头取出，都是 O(1)。普通列表要用 pop(0)，会让后面的元素全部前移。先把根节点 <b>'+V(0)+'</b> 放进队列。')});
+  push({line:6,tag:T('Setup','初始化'),msg:T('<b>result</b> will collect one list per level.','<b>result</b> 会为每一层收集一个列表。')});
+  let queue=[0],visited=[],result=[],d=0;
+  while(queue.length){
+    push({line:7,tag:T('Level '+d,'第 '+d+' 层'),levelIdx:d,level:null,cur:null,msg:(d===0?T('A deque with items in it counts as True, so the loop runs. ','非空的 deque 视为 True，所以循环会执行。'):'')+T('The queue holds '+queue.length+' node'+(queue.length>1?'s':'')+' ('+list(queue.map(V))+'): exactly level '+d+'.','队列中有 '+queue.length+' 个节点（'+list(queue.map(V))+'）：恰好是第 '+d+' 层。')});
+    let level=[];
+    push({line:8,tag:T('Level '+d,'第 '+d+' 层'),level:[],msg:T('Start an empty list <b>level</b> for the values of level '+d+'.','为第 '+d+' 层的值新建空列表 <b>level</b>。')});
+    const size=queue.length;
+    push({line:9,tag:T('Freeze size','固定数量'),msg:d===0
+      ?T('<b>len(queue)</b> = <b>'+size+'</b>. <b>range('+size+')</b> is built once, right now, so the loop runs exactly '+size+' time'+(size>1?'s':'')+' even though children get appended during it: they belong to the next level. <b>_</b> is a normal variable name that says "I never use this value".','<b>len(queue)</b> = <b>'+size+'</b>。<b>range('+size+')</b> 只在此刻计算一次，所以即使循环中不断加入孩子，循环也只执行 '+size+' 次：这些孩子属于下一层。<b>_</b> 是一个普通变量名，表示"这个值用不到"。')
+      :T('<b>len(queue)</b> = <b>'+size+'</b>, read once: this pass pops exactly '+size+' node'+(size>1?'s':'')+', the whole of level '+d+'.','<b>len(queue)</b> = <b>'+size+'</b>，只读一次：这一轮恰好弹出 '+size+' 个节点，即第 '+d+' 层全部节点。')});
+    for(let k=0;k<size;k++){
+      const id=queue[0];queue=queue.slice(1);
+      push({line:10,tag:T('Pop','出队'),queue,cur:id,popped:id,msg:T('<b>popleft()</b> takes node <b>'+V(id)+'</b> from the front. That is pop '+(k+1)+' of '+size+'.','<b>popleft()</b> 从队头取出节点 <b>'+V(id)+'</b>。这是 '+size+' 次中的第 '+(k+1)+' 次。')});
+      level=level.concat([V(id)]);visited=visited.concat([id]);
+      push({line:11,tag:T('Record','记录'),level,visited,msg:T('Append '+V(id)+': <b>level</b> = '+list(level)+'.','追加 '+V(id)+'：<b>level</b> = '+list(level)+'。')});
+      const nd=nodes[id];
+      for(const side of ['left','right']){
+        const c=nd[side],L=side==='left';
+        const nm=L?T('left','左'):T('right','右');
+        if(c===null){
+          push({line:L?12:14,tag:T('Children','孩子'),nil:{d:nd.d+1,p:nd.p*2+(L?0:1)},msg:T('<b>cur.'+side+'</b> is None, which counts as False: nothing to add.','<b>cur.'+side+'</b> 是 None，视为 False：不添加。')});
+        }else{
+          queue=queue.concat([c]);
+          push({line:L?13:15,tag:T('Children','孩子'),queue,edge:c,msg:T('<b>cur.'+side+'</b> is node <b>'+V(c)+'</b>: append it to the back. Queue: '+list(queue.map(V))+'.','<b>cur.'+side+'</b> 是节点 <b>'+V(c)+'</b>：把它加到队尾。队列：'+list(queue.map(V))+'。')});
+        }
+      }
+    }
+    result=result.concat([level]);
+    push({line:16,tag:T('Level done','本层完成'),result,cur:null,msg:T('Level '+d+' is done: append '+list(level)+' to <b>result</b>.'+(queue.length?' The queue now holds level '+(d+1)+'.':''),'第 '+d+' 层完成：把 '+list(level)+' 追加到 <b>result</b>。'+(queue.length?'队列里现在是第 '+(d+1)+' 层。':''))});
+    d++;
+  }
+  push({line:7,tag:T('Loop ends','循环结束'),levelIdx:null,level:null,msg:T('The queue is empty, which counts as False: every node has been visited, so the loop stops.','队列为空，视为 False：所有节点都已访问，循环结束。')});
+  push({line:17,tag:T('Done','完成'),done:true,msg:T('Return <b>['+result.map(list).join(', ')+']</b>: '+result.length+' level'+(result.length>1?'s':'')+'.','返回 <b>['+result.map(list).join(', ')+']</b>：共 '+result.length+' 层。')});
+  return out;
+}
+
+function mountLevelOrder(root){
+  const TX=96,TW=464,RY0=36,RH=66,QY=352,CW=56,RX=TX+TW+44,SW=RX+250,SH=QY+64+40;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=LEVEL_TEMPLATE;
+  $q('code').innerHTML=LEVEL_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,tree=null,nodeEls=[],edgeEls=[],qEls=[],band,nilEl,resEl,emptyEl;
+  const cx=(d,p)=>TX+(p+.5)*TW/Math.pow(2,d),cy=d=>RY0+d*RH;
+  const qx=k=>TX+8+k*CW;
+
+  function setup(t){
+    stop();
+    tree=t;steps=buildLevelSteps(t);cur=0;
+    let h='<div class="rowlabel" style="top:'+(QY+12)+'px">'+T('<b>queue</b>front →','<b>queue</b>队头 →')+'</div>'+
+      '<div class="qtube" style="left:'+TX+'px;top:'+QY+'px;width:'+(8*CW+16)+'px"></div>'+
+      '<div class="sqlab" style="left:'+(TX-2)+'px;top:'+(QY+70)+'px">'+T('front','队头')+'</div>'+
+      '<div class="sqlab" style="left:'+(TX+8*CW-14)+'px;top:'+(QY+70)+'px">'+T('back','队尾')+'</div>'+
+      '<div class="hhd" style="left:'+RX+'px;top:6px">result</div>';
+    stage.innerHTML=h;
+    band=document.createElement('div');band.className='loband';band.style.cssText='left:'+(TX-10)+'px;width:'+(TW+20)+'px;opacity:0';stage.appendChild(band);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);stage.appendChild(svg);
+    nodeEls=[];edgeEls=[];qEls=[];
+    t.nodes.forEach(nd=>{
+      if(nd.id===0)return;
+      const par=t.nodes.find(x=>x.left===nd.id||x.right===nd.id);
+      const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+      ln.setAttribute('x1',cx(par.d,par.p));ln.setAttribute('y1',cy(par.d));ln.setAttribute('x2',cx(nd.d,nd.p));ln.setAttribute('y2',cy(nd.d));
+      ln.setAttribute('class','tedge');svg.appendChild(ln);edgeEls[nd.id]=ln;
+    });
+    nilEl=document.createElement('div');nilEl.className='tnode nil';nilEl.textContent='None';nilEl.style.opacity=0;stage.appendChild(nilEl);
+    t.nodes.forEach(nd=>{
+      const e=document.createElement('div');e.className='tnode';e.textContent=nd.val;
+      e.style.transform='translate('+(cx(nd.d,nd.p)-22)+'px,'+(cy(nd.d)-22)+'px)';
+      stage.appendChild(e);nodeEls[nd.id]=e;
+      const q=document.createElement('div');q.className='acell alt';q.textContent=nd.val;q.style.opacity=0;
+      q.style.transform='translate('+qx(9)+'px,'+(QY+8)+'px)';stage.appendChild(q);qEls[nd.id]=q;
+    });
+    emptyEl=document.createElement('div');emptyEl.className='loempty';emptyEl.style.cssText='left:'+(TX+TW/2-80)+'px;top:'+(RY0+90)+'px;width:160px;text-align:center';
+    emptyEl.textContent=T('(empty tree: root is None)','（空树：root 是 None）');emptyEl.style.display=t.nodes.length?'none':'block';stage.appendChild(emptyEl);
+    resEl=document.createElement('div');resEl.className='lores';resEl.style.cssText='left:'+RX+'px;top:32px';stage.appendChild(resEl);
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const inQ=new Set(s.queue),vis=new Set(s.visited);
+    tree.nodes.forEach(nd=>{
+      const e=nodeEls[nd.id];
+      let c='tnode';
+      if(s.cur===nd.id)c+=' act ring';else if(inQ.has(nd.id))c+=' alt';else if(vis.has(nd.id))c+=' ok';
+      e.className=c;
+      if(edgeEls[nd.id])edgeEls[nd.id].setAttribute('class','tedge'+(s.edge===nd.id?' act':(vis.has(nd.id)||inQ.has(nd.id)?' ok':'')));
+      const q=qEls[nd.id],slot=s.queue.indexOf(nd.id);
+      if(slot>=0){q.style.opacity=1;q.className='acell alt'+(s.edge===nd.id?' ring':'');q.style.transform='translate('+qx(slot)+'px,'+(QY+8)+'px)'}
+      else if(s.popped===nd.id){q.className='acell act';q.style.opacity=0;q.style.transform='translate('+(qx(0)-70)+'px,'+(QY+8)+'px)'}
+      else{q.style.opacity=0;q.style.transform='translate('+qx(s.queue.length+1)+'px,'+(QY+8)+'px)'}
+    });
+    if(s.levelIdx===null||!tree.nodes.length)band.style.opacity=0;
+    else{band.style.opacity=1;band.style.transform='translateY('+(cy(s.levelIdx)-28)+'px)'}
+    if(s.nil){nilEl.style.opacity=1;nilEl.style.transform='translate('+(cx(s.nil.d,s.nil.p)-15)+'px,'+(cy(s.nil.d)-15-12)+'px)'}else nilEl.style.opacity=0;
+    let h='';
+    s.result.forEach((lv,r)=>{h+='<div class="lorow" style="top:'+(r*40)+'px"><span class="lolab">'+r+'</span>'+lv.map(v=>'<span class="hent ok lochip"><span class="hk">'+v+'</span></span>').join('')+'</div>'});
+    if(s.level)h+='<div class="lorow building" style="top:'+(s.result.length*40)+'px"><span class="lolab">'+s.result.length+'</span>'+(s.level.length?s.level.map((v,i)=>'<span class="hent act lochip'+(i===s.level.length-1&&s.line===11?' new':'')+'"><span class="hk">'+v+'</span></span>').join(''):'<span class="loph">[ ]</span>')+'</div>';
+    if(!s.result.length&&!s.level)h+='<div class="lorow" style="top:0"><span class="loph">[ ]</span></div>';
+    resEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vlev').textContent=s.levelIdx===null?'–':s.levelIdx;
+    const vl=$q('vlen');const prev=vl.textContent;vl.textContent=(s.line<=4&&!s.queue.length)?'–':s.queue.length;
+    if(prev!==vl.textContent){vl.classList.add('pop');setTimeout(()=>vl.classList.remove('pop'),500)}
+    $q('vcur').textContent=s.level?'['+s.level.join(', ')+']':'–';
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'[3,9,20,null,null,15,7]'],
+    [T('Uneven','不均匀'),'[1,2,3,4,null,null,5,null,6,7]'],
+    [T('Full','满二叉树'),'[1,2,3,4,5,6,7]'],
+    [T('Single node','单个节点'),'[1]'],
+    [T('Empty','空树'),'[]']
+  ];
+  const ERR={
+    bad:T('Use numbers and null separated by commas, like [3,9,20,null,null,15,7].','请用逗号分隔数字和 null，例如 [3,9,20,null,null,15,7]。'),
+    range:T('Values must be whole numbers from −99 to 99.','节点值必须是 −99 到 99 之间的整数。'),
+    rootnull:T('The first value is the root; it cannot be null unless the tree is empty ([]).','第一个值是根节点；除非是空树 ([])，否则不能是 null。'),
+    extra:T('Too many values: some of them have no parent to attach to.','值太多了：有些值找不到可以挂靠的父节点。'),
+    deep:T('The tree can be at most 4 levels deep.','树最多只能有 4 层。'),
+    many:T('Use at most 15 nodes.','最多使用 15 个节点。')
+  };
+  function runInputs(){
+    const r=parseLevelTree($q('tin').value);
+    if(r.error){$q('err').textContent=ERR[r.error];return false}
+    $q('err').textContent='';setup(r);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountLevelOrder(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

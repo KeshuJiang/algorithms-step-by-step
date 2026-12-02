@@ -53,6 +53,13 @@ python3 -m http.server 8000
 | 150 | Evaluate Reverse Polish Notation | Stack & Queue | `problems/150-evaluate-reverse-polish-notation.html` |
 | 239 | Sliding Window Maximum | Stack & Queue | `problems/239-sliding-window-maximum.html` |
 | 347 | Top K Frequent Elements | Stack & Queue | `problems/347-top-k-frequent-elements.html` |
+| 144 | Binary Tree Preorder Traversal | Binary Tree | `problems/144-binary-tree-preorder-traversal.html` |
+| 102 | Binary Tree Level Order Traversal | Binary Tree | `problems/102-binary-tree-level-order-traversal.html` |
+| 226 | Invert Binary Tree | Binary Tree | `problems/226-invert-binary-tree.html` |
+| 101 | Symmetric Tree | Binary Tree | `problems/101-symmetric-tree.html` |
+| 104 | Maximum Depth of Binary Tree | Binary Tree | `problems/104-maximum-depth-of-binary-tree.html` |
+| 98 | Validate Binary Search Tree | Binary Tree | `problems/98-validate-binary-search-tree.html` |
+| 236 | Lowest Common Ancestor of a Binary Tree | Binary Tree | `problems/236-lowest-common-ancestor-of-a-binary-tree.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |

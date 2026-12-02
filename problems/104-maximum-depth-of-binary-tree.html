@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximum Depth of Binary Tree · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='104';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const MD_CODE=[
+K('class')+' Solution:',
+'    '+K('def')+' maxDepth(self, root):',
+'        '+K('return')+' self.getdepth(root)'+C(T('the depth of the tree = the height of its root','树的深度 = 根节点的高度')),
+'',
+'    '+K('def')+' getdepth(self, node):',
+'        '+K('if not')+' node:'+C(T('None counts as False, so this means "no node here"','None 视为 False，所以这表示“这里没有节点”')),
+'            '+K('return')+' '+N('0')+C(T('an empty subtree has height 0','空子树的高度为 0')),
+'        leftheight = self.getdepth(node.left)'+C(T('left child first','先算左孩子')),
+'        rightheight = self.getdepth(node.right)'+C(T('then the right child','再算右孩子')),
+'        height = '+N('1')+' + '+N('max')+'(leftheight, rightheight)'+C(T('postorder: combine the two answers','后序：合并两个孩子的答案')),
+'        '+K('return')+' height'
+];
+
+const MD_TEMPLATE=
+'<div class="eyebrow">'+T('Binary Tree','二叉树')+' · LeetCode 104</div>'+
+'<h1>'+T('Maximum depth of binary tree','二叉树的最大深度')+'</h1>'+
+UI.statement(T('Given the <code>root</code> of a binary tree, return its maximum depth: the number of nodes along the longest path from the root down to the farthest leaf.','给定二叉树的根节点 <code>root</code>，返回它的最大深度：从根节点到最远叶子节点的最长路径上的节点数。'),
+  {input:'root = [3,9,20,null,null,15,7]',output:'3',explain:T('The longest paths are 3 → 20 → 15 and 3 → 20 → 7, with 3 nodes each.','最长的路径是 3 → 20 → 15 和 3 → 20 → 7，各有 3 个节点。')})+
+UI.approach_(T('<b>Postorder recursion.</b> The <b>depth</b> of a node counts the nodes from the root down to it; the <b>height</b> of a node counts the nodes from it down to its deepest leaf. The maximum depth of the tree is simply the height of the root. A node can only know its height after both children have answered, so the code visits left, then right, then the node itself (postorder): height = 1 + max(left height, right height), and an empty subtree has height 0. Every node is visited once: O(n) time, and O(h) space for the call stack, where h is the height of the tree.','<b>后序递归。</b>节点的<b>深度</b>是从根节点到它经过的节点数；节点的<b>高度</b>是从它到最深叶子经过的节点数。整棵树的最大深度就是根节点的高度。一个节点只有等两个孩子都给出答案后才能知道自己的高度，所以代码先左、再右、最后处理节点本身（后序）：高度 = 1 + max(左高度, 右高度)，空子树的高度为 0。每个节点访问一次：时间 O(n)，调用栈占用 O(h) 空间，h 是树的高度。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = the call that is running</span><span><b>Ring</b> = waiting for a child (on the call stack)</span><span><b>Green</b> = returned; the badge is its height</span><span><b>Dashed circle</b> = a None child, returns 0</span>','<span><b>橙色</b> = 正在运行的调用</span><span><b>圆环</b> = 正在等孩子返回（在调用栈上）</span><span><b>绿色</b> = 已返回，徽标是它的高度</span><span><b>虚线圆</b> = None 孩子，返回 0</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>node</small><strong id="vnode">–</strong></div><div><small>leftheight</small><strong id="vl">–</strong></div><div><small>rightheight</small><strong id="vr">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">root</label><input id="tin" style="width:380px" value="[3,9,20,null,null,15,7]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure helpers (no DOM), so they are easy to test.
+   parseTree: text -> list of numbers / null, or null if the text is not a list.
+   buildTree: level-order list -> {nodes, root, depth} or {error}. Node ids are their order in nodes.
+   buildDepthSteps: tree -> steps. Frame keys: 'n'+id for a node, 'zL'+id / 'zR'+id for a None child, 'zroot' for an empty tree. */
+function parseTree(text){
+  let t=String(text).replace(/[−–]/g,'-').trim();
+  if(t.startsWith('['))t=t.slice(1);
+  if(t.endsWith(']'))t=t.slice(0,-1);
+  t=t.trim();
+  if(t==='')return [];
+  const parts=t.split(/[\s,]+/).filter(Boolean),out=[];
+  for(const p of parts){
+    if(/^(null|none)$/i.test(p))out.push(null);
+    else if(/^-?\d+$/.test(p))out.push(parseInt(p,10));
+    else return null;
+  }
+  return out;
+}
+function buildTree(list){
+  const nodes=[];
+  if(!list.length)return {nodes,root:-1,depth:0};
+  if(list[0]===null)return {error:'root'};
+  const mk=(v,d,s)=>{nodes.push({id:nodes.length,val:v,left:-1,right:-1,depth:d,slot:s});return nodes.length-1};
+  const root=mk(list[0],0,0);
+  const q=[root];let i=1;
+  while(q.length&&i<list.length){
+    const p=nodes[q.shift()];
+    for(const side of ['left','right']){
+      if(i>=list.length)break;
+      const v=list[i++];
+      if(v!==null){const c=mk(v,p.depth+1,p.slot*2+(side==='left'?0:1));p[side]=c;q.push(c)}
+    }
+  }
+  if(i<list.length)return {error:'extra'};
+  const depth=1+Math.max(...nodes.map(n=>n.depth));
+  return {nodes,root,depth};
+}
+function buildDepthSteps(tree){
+  const {nodes,root}=tree;
+  const out=[];
+  let st={line:1,tag:'',msg:'',stack:[],h:{},nils:[],calc:null,cur:null,result:null,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const val=id=>nodes[id].val;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  let firstNode=true,firstNil=true,firstMax=true;
+  push({line:1,tag:T('The problem','题目'),msg:root<0?T('The tree is empty. The maximum depth counts nodes on the longest root-to-leaf path, so here it must be 0.','这棵树是空的。最大深度数的是从根到叶子最长路径上的节点数，所以这里应当是 0。'):T('The tree has <b>'+nodes.length+'</b> node'+(nodes.length>1?'s':'')+'. Find the number of nodes on the longest path from the root down to a leaf.','这棵树有 <b>'+nodes.length+'</b> 个节点。求从根节点到叶子的最长路径上有多少个节点。')});
+  push({line:2,tag:T('Start','开始'),msg:T('maxDepth hands the work to <b>getdepth(root)</b>: the depth of the whole tree is the height of its root.','maxDepth 把工作交给 <b>getdepth(root)</b>：整棵树的深度就是根节点的高度。')});
+  function rec(id,key,parentName){
+    const before=st.stack;
+    if(id<0){
+      const h={...st.h,[key]:0};
+      push({line:6,tag:T('Base case','递归终止'),stack:before.concat([{k:'z',key}]),nils:st.nils.concat([key]),h,calc:null,cur:{val:'None',l:null,r:null},
+        msg:(firstNil?T('<b>getdepth(None)</b>: '+parentName+' has no node here. None counts as False, so <code>not node</code> is True and we hit the base case. ','<b>getdepth(None)</b>：'+parentName+'这里没有节点。None 视为 False，所以 <code>not node</code> 为 True，进入递归终止条件。'):T('<b>getdepth(None)</b>: '+parentName+' has no node here. ','<b>getdepth(None)</b>：'+parentName+'这里没有节点。'))+T('An empty subtree has height <b>0</b>, so return 0.','空子树的高度为 <b>0</b>，返回 0。')});
+      firstNil=false;
+      return 0;
+    }
+    const v=val(id),n=nodes[id],stack=before.concat([{k:'n',id}]);
+    push({line:5,tag:T('Call','调用'),stack,calc:null,cur:{val:v,l:null,r:null},
+      msg:firstNode?T('Call <b>getdepth('+fmt(v)+')</b>. The node exists, so <code>not node</code> is False and we skip the base case. Before it can answer, it needs the heights of both children.','调用 <b>getdepth('+fmt(v)+')</b>。节点存在，<code>not node</code> 为 False，跳过终止条件。它要先拿到两个孩子的高度才能回答。'):T('Call <b>getdepth('+fmt(v)+')</b>. The node exists; first get the heights of its children.','调用 <b>getdepth('+fmt(v)+')</b>。节点存在；先求它两个孩子的高度。')});
+    firstNode=false;
+    const l=rec(n.left,'zL'+id,T('the left child of '+fmt(v),fmt(v)+' 的左孩子'));
+    push({line:7,tag:T('Left done','左边完成'),stack,calc:null,cur:{val:v,l,r:null},
+      msg:T('Back in getdepth('+fmt(v)+'): the left subtree has height <b>'+l+'</b>, so leftheight = '+l+'. Now ask the right child.','回到 getdepth('+fmt(v)+')：左子树高度为 <b>'+l+'</b>，所以 leftheight = '+l+'。接着问右孩子。')});
+    const r=rec(n.right,'zR'+id,T('the right child of '+fmt(v),fmt(v)+' 的右孩子'));
+    push({line:8,tag:T('Right done','右边完成'),stack,calc:null,cur:{val:v,l,r},
+      msg:T('Back in getdepth('+fmt(v)+'): the right subtree has height <b>'+r+'</b>, so rightheight = '+r+'. Both answers are in.','回到 getdepth('+fmt(v)+')：右子树高度为 <b>'+r+'</b>，所以 rightheight = '+r+'。两个答案都有了。')});
+    const m=Math.max(l,r),h=1+m;
+    push({line:9,tag:T('Combine','合并'),stack,calc:{key:'n'+id,text:'1 + max('+l+', '+r+') = '+h},cur:{val:v,l,r},
+      msg:firstMax?T('Postorder: the node combines its children\'s answers. <code>max(a, b)</code> returns the larger value, so max('+l+', '+r+') = '+m+'. Add 1 for node '+fmt(v)+' itself: height = 1 + '+m+' = <b>'+h+'</b>.','后序：节点合并孩子们的答案。<code>max(a, b)</code> 返回较大的那个，所以 max('+l+', '+r+') = '+m+'。再加上节点 '+fmt(v)+' 自己的 1：height = 1 + '+m+' = <b>'+h+'</b>。'):T('height = 1 + max('+l+', '+r+') = 1 + '+m+' = <b>'+h+'</b>.','height = 1 + max('+l+', '+r+') = 1 + '+m+' = <b>'+h+'</b>。')});
+    firstMax=false;
+    push({line:10,tag:T('Return','返回'),stack,calc:null,h:{...st.h,['n'+id]:h},cur:{val:v,l,r},
+      msg:T('getdepth('+fmt(v)+') returns <b>'+h+'</b>'+(id===root?' to maxDepth.':' to its parent.'),'getdepth('+fmt(v)+') 返回 <b>'+h+'</b>'+(id===root?' 给 maxDepth。':' 给它的父节点。'))});
+    return h;
+  }
+  const ans=rec(root,'zroot',T('the root','根节点'));
+  push({line:2,tag:T('Done','完成'),stack:[],calc:null,cur:null,result:ans,done:true,
+    msg:root<0?T('maxDepth returns <b>0</b>: an empty tree has no nodes on any path.','maxDepth 返回 <b>0</b>：空树的任何路径上都没有节点。'):T('maxDepth returns <b>'+ans+'</b>: the longest root-to-leaf path has '+ans+' node'+(ans>1?'s':'')+'.','maxDepth 返回 <b>'+ans+'</b>：从根到叶子的最长路径上有 '+ans+' 个节点。')});
+  return out;
+}
+/* GENERATOR-END */
+
+function mountMaxDepth(root){
+  const NS='http://www.w3.org/2000/svg',SW_SLOT=72,RH=80,Y0=44,X0=70;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=MD_TEMPLATE;
+  $q('code').innerHTML=MD_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,tree=null,W=0,SW=0,SH=0,nodeEls=[],nilEls={},edgeEls={},badgeEls={},stackEl,svg;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const cx=(d,s)=>X0+(s+.5)*W/Math.pow(2,d),cy=d=>Y0+d*RH;
+  const el=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+  /* position of a frame key (node or None child) */
+  function keyPos(key){
+    if(key==='zroot')return {x:cx(0,0),y:cy(0),nil:true};
+    if(key[0]==='n'){const n=tree.nodes[+key.slice(1)];return {x:cx(n.depth,n.slot),y:cy(n.depth),nil:false}}
+    const p=tree.nodes[+key.slice(2)],side=key[1]==='L'?0:1;
+    return {x:cx(p.depth+1,p.slot*2+side),y:cy(p.depth+1)-8,nil:true};
+  }
+
+  function setup(t){
+    stop();
+    tree=t;steps=buildDepthSteps(t);cur=0;
+    const D=t.depth;
+    W=Math.max(Math.pow(2,Math.max(D-1,0)),4)*SW_SLOT;
+    SW=X0+W+40+160;SH=Math.max(Y0+D*RH+40,280);
+    stage.innerHTML='';nodeEls=[];nilEls={};edgeEls={};badgeEls={};
+    for(let d=0;d<D;d++)stage.insertAdjacentHTML('beforeend','<div class="mdrow" style="top:'+(cy(d)-8)+'px">'+T('depth ','深度 ')+(d+1)+'</div>');
+    svg=el('svg',{class:'lsvg',width:SW,height:SH});stage.appendChild(svg);
+    const line=(key,a,b,dim)=>{const e=el('line',{class:'tedge'+(dim?' dim':''),x1:a.x,y1:a.y,x2:b.x,y2:b.y});if(dim)e.setAttribute('stroke-dasharray','3 5');svg.appendChild(e);edgeEls[key]=e};
+    t.nodes.forEach(n=>{
+      const me=keyPos('n'+n.id);
+      if(n.left>=0)line('n'+n.left,me,keyPos('n'+n.left));
+      if(n.right>=0)line('n'+n.right,me,keyPos('n'+n.right));
+      if(n.left<0)line('zL'+n.id,me,keyPos('zL'+n.id),true);
+      if(n.right<0)line('zR'+n.id,me,keyPos('zR'+n.id),true);
+    });
+    const nilKeys=t.root<0?['zroot']:[].concat(...t.nodes.map(n=>[n.left<0?'zL'+n.id:null,n.right<0?'zR'+n.id:null])).filter(Boolean);
+    nilKeys.forEach(k=>{
+      const p=keyPos(k),d=document.createElement('div');d.className='tnode nil';d.textContent='None';
+      d.style.transform='translate('+(p.x-15)+'px,'+(p.y-15)+'px)';stage.appendChild(d);nilEls[k]=d;
+    });
+    t.nodes.forEach(n=>{
+      const p=keyPos('n'+n.id),d=document.createElement('div');d.className='tnode';d.textContent=fmt(n.val);
+      d.style.transform='translate('+(p.x-22)+'px,'+(p.y-22)+'px)';stage.appendChild(d);nodeEls[n.id]=d;
+    });
+    nilKeys.concat(t.nodes.map(n=>'n'+n.id)).forEach(k=>{
+      const p=keyPos(k),b=document.createElement('div');b.className='mdbadge';b.style.opacity=0;
+      b.style.transform='translate('+(p.x+(p.nil?10:15))+'px,'+(p.y-(p.nil?30:36))+'px)';stage.appendChild(b);badgeEls[k]=b;
+    });
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=(X0+W+40)+'px';stackEl.style.top='6px';stage.appendChild(stackEl);
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function frameName(f){return f.k==='z'?'getdepth(None)':'getdepth('+fmt(tree.nodes[f.id].val)+')'}
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const top=s.stack[s.stack.length-1];
+    const onStack=new Set(s.stack.map(f=>f.k==='n'?'n'+f.id:f.key));
+    tree.nodes.forEach(n=>{
+      const key='n'+n.id,done=s.h[key]!==undefined;
+      let c='tnode';
+      if(top&&top.k==='n'&&top.id===n.id)c+=done?' ok ring':' act ring';
+      else if(done)c+=' ok';
+      else if(onStack.has(key))c+=' ring';
+      nodeEls[n.id].className=c;
+    });
+    for(const key in nilEls){
+      const vis=s.nils.includes(key);
+      nilEls[key].style.opacity=vis?1:0;
+      nilEls[key].className='tnode nil'+(top&&top.k==='z'&&top.key===key?' ring':'');
+    }
+    for(const key in edgeEls){
+      const e=edgeEls[key],isNil=key[0]==='z';
+      let c='tedge'+(isNil?' dim':'');
+      if(top&&((top.k==='n'&&'n'+top.id===key)||(top.k==='z'&&top.key===key)))c+=' act';
+      else if(s.h[key]!==undefined&&!isNil)c+=' ok';
+      e.setAttribute('class',c);
+      if(isNil)e.style.opacity=s.nils.includes(key)?1:0;
+    }
+    for(const key in badgeEls){
+      const b=badgeEls[key];
+      if(s.calc&&s.calc.key===key){b.textContent=s.calc.text;b.className='mdbadge calc';b.style.opacity=1}
+      else if(s.h[key]!==undefined){b.textContent=key[0]==='z'?'0':'h = '+s.h[key];b.className='mdbadge'+(key[0]==='z'?' zero':'');b.style.opacity=1}
+      else{b.style.opacity=0}
+    }
+    const MAX=6,fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((f,q)=>{h+='<div class="fr'+(q===0?' top':'')+'">'+frameName(f)+'</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    h+='<div class="fr base">maxDepth</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const c=s.cur;
+    $q('vnode').textContent=c?(typeof c.val==='number'?fmt(c.val):c.val):(s.done?T('done','完成'):'–');
+    $q('vl').textContent=c&&c.l!==null?c.l:'–';
+    $q('vr').textContent=c&&c.r!==null?c.r:'–';
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'[3,9,20,null,null,15,7]'],
+    [T('Right chain','右链'),'[1,null,2]'],
+    [T('Lopsided','一边倒'),'[1,2,3,4,null,null,null,5]'],
+    [T('Full, depth 4','满二叉树，深度 4'),'[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]'],
+    [T('Empty','空树'),'[]']
+  ];
+  function runInputs(){
+    const list=parseTree($q('tin').value);
+    let t=list?buildTree(list):null;
+    const bad=!t||t.error||t.nodes.length>15||t.depth>4||t.nodes.some(n=>n.val<-99||n.val>99);
+    if(bad){
+      $q('err').textContent=t&&t.error==='root'?T('The root cannot be null. Use [] for an empty tree.','根节点不能是 null。空树请输入 []。'):
+        T('Enter a level-order list like [3,9,20,null,null,15,7]: up to 15 nodes, depth at most 4, values from −99 to 99.','请输入层序列表，例如 [3,9,20,null,null,15,7]：最多 15 个节点，深度不超过 4，取值 −99 到 99。');
+      return false;
+    }
+    $q('err').textContent='';setup(t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountMaxDepth(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

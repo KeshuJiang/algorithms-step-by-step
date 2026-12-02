@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetric Tree · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='101';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const SYM_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> isSymmetric(self, root):',
+'        <span class="kw">if not</span> root:  <span class="cm"># '+T('not root is True when root is None: an empty tree','root 为 None（空树）时 not root 为 True')+'</span>',
+'            <span class="kw">return</span> <span class="kw">True</span>',
+'        <span class="kw">return</span> self.compare(root.left, root.right)  <span class="cm"># '+T('do the two halves mirror?','左右两半是否互为镜像？')+'</span>',
+'',
+'    <span class="kw">def</span> compare(self, left, right):',
+'        <span class="kw">if</span> left <span class="kw">is</span> <span class="kw">None</span> <span class="kw">and</span> right <span class="kw">is not</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># '+T('only the right side has a node','只有右边有节点')+'</span>',
+'        <span class="kw">elif</span> left <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> right <span class="kw">is</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># '+T('only the left side has a node','只有左边有节点')+'</span>',
+'        <span class="kw">elif</span> left <span class="kw">is</span> <span class="kw">None</span> <span class="kw">and</span> right <span class="kw">is</span> <span class="kw">None</span>:',
+'            <span class="kw">return</span> <span class="kw">True</span>  <span class="cm"># '+T('two empty subtrees mirror each other','两棵空子树互为镜像')+'</span>',
+'        <span class="kw">elif</span> left.val != right.val:',
+'            <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># '+T('both exist, values differ','都存在但值不同')+'</span>',
+'        outside = self.compare(left.left, right.right)  <span class="cm"># '+T('outside pair','外侧一对')+'</span>',
+'        inside = self.compare(left.right, right.left)  <span class="cm"># '+T('inside pair','内侧一对')+'</span>',
+'        <span class="kw">return</span> outside <span class="kw">and</span> inside  <span class="cm"># '+T('True only if both are True','两个都为 True 才是 True')+'</span>'
+];
+
+const SYM_TEMPLATE=
+'<div class="eyebrow">'+T('Binary Tree','二叉树')+' · LeetCode 101</div>'+
+'<h1>'+T('Symmetric tree','对称二叉树')+'</h1>'+
+UI.statement(T('Given the <code>root</code> of a binary tree, check whether it is a mirror of itself, that is, whether it is symmetric around its center.','给你一个二叉树的根节点 <code>root</code>，检查它是否轴对称，也就是它是否是自身的镜像。'),
+  {input:'root = [1,2,2,3,4,4,3]',output:'true',explain:T('The left subtree 2 → (3, 4) is the mirror image of the right subtree 2 → (4, 3).','左子树 2 → (3, 4) 正好是右子树 2 → (4, 3) 的镜像。')})+
+UI.approach_(T('<b>Recursion on pairs of nodes.</b> A tree is symmetric when its left and right subtrees are mirror images. Two subtrees <b>a</b> and <b>b</b> mirror each other when their roots have the same value, the <b>outside</b> pair (a.left, b.right) mirrors, and the <b>inside</b> pair (a.right, b.left) mirrors. <b>compare</b> checks one pair, then recurses on those two pairs. A None on one side only means no mirror; None on both sides is a match. Each node is compared once: O(n) time, and O(h) space for the call stack of a tree of height h.','<b>对节点成对递归。</b>一棵树对称，就是它的左右子树互为镜像。两棵子树 <b>a</b> 和 <b>b</b> 互为镜像，需要两个根的值相同，<b>外侧</b>一对 (a.left, b.right) 互为镜像，<b>内侧</b>一对 (a.right, b.left) 也互为镜像。<b>compare</b> 检查一对节点，再对这两对递归。只有一边是 None 说明不对称；两边都是 None 则匹配。每个节点只比较一次：时间 O(n)，高度为 h 的树调用栈占 O(h) 空间。'))+
+'<div class="legend">'+T('<span><b>Dashed arc</b> = the pair being compared</span><span><b>Blue</b> = values match, children being checked</span><span><b>Green</b> = this pair mirrors</span><span><b>Red</b> = not a mirror</span><span><b>Dashed circle</b> = a None child</span><span><b>Dotted line</b> = the mirror axis</span>','<span><b>虚线弧</b> = 正在比较的一对</span><span><b>蓝色</b> = 值相同，正在检查孩子</span><span><b>绿色</b> = 这一对互为镜像</span><span><b>红色</b> = 不是镜像</span><span><b>虚线圆</b> = 为 None 的孩子</span><span><b>点线</b> = 对称轴</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>left.val</small><strong id="vl">–</strong></div><div><small>right.val</small><strong id="vr">–</strong></div><div><small>depth</small><strong id="vd">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">'+T('Tree (level order)','树（层序）')+'</label><input id="tin" style="width:380px" value="[1,2,2,3,4,4,3]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* ==== pure: parsing, tree building, and the step generator (no DOM) ==== */
+/* Text like "[1,2,2,null,3]" → list of numbers and nulls, or {err}. */
+function symParse(text){
+  const t=String(text).replace(/−/g,'-').trim().replace(/^\[/,'').replace(/\]$/,'').trim();
+  if(t==='')return {list:[]};
+  const toks=t.split(/[\s,]+/).filter(Boolean),list=[];
+  for(const k of toks){
+    if(/^(null|none)$/i.test(k)){list.push(null);continue}
+    if(!/^-?\d+$/.test(k))return {err:'parse'};
+    const v=parseInt(k,10);if(v<-99||v>99)return {err:'parse'};
+    list.push(v);
+  }
+  return {list};
+}
+/* LeetCode level order → nodes [{id,val,left,right,d,slot}], root is nodes[0]. */
+function symBuild(list){
+  if(!list.length||list[0]===null){
+    return list.some(v=>v!==null)?{err:'extra'}:{nodes:[]};
+  }
+  const nodes=[{id:0,val:list[0],left:null,right:null,d:0,slot:0}];
+  const queue=[0];let k=1;
+  while(queue.length&&k<list.length){
+    const p=nodes[queue.shift()];
+    for(const side of ['left','right']){
+      if(k>=list.length)break;
+      const v=list[k++];
+      if(v===null)continue;
+      const n={id:nodes.length,val:v,left:null,right:null,d:p.d+1,slot:p.slot*2+(side==='right'?1:0)};
+      if(n.d>3)return {err:'depth'};
+      nodes.push(n);p[side]=n.id;queue.push(n.id);
+    }
+  }
+  if(list.slice(k).some(v=>v!==null))return {err:'extra'};
+  return {nodes};
+}
+/* Steps for isSymmetric/compare. A "ref" is a node id (number) or a None child 'n<parent><L|R>'.
+   meta.pairs[key] = {a, b}; meta.nils[ref] = {pid, side, d, slot}. */
+function buildSymmetricSteps(nodes){
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const P=r=>typeof r==='number'?fmt(nodes[r].val):'None';
+  const Py=b=>b?'True':'False';
+  const meta={pairs:{},nils:{}};
+  const out=[];
+  let st={line:1,tag:'',msg:'',stack:[],cur:null,ps:{},nils:[],lv:null,rv:null,result:null,rootState:null,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const child=(id,side)=>{
+    const c=nodes[id][side==='L'?'left':'right'];
+    if(c!==null)return c;
+    const ref='n'+id+side;
+    if(!meta.nils[ref])meta.nils[ref]={pid:id,side,d:nodes[id].d+1,slot:nodes[id].slot*2+(side==='R'?1:0)};
+    return ref;
+  };
+  let toldIs=false,toldBoth=false;
+  push({line:1,tag:T('The problem','题目'),msg:nodes.length?T('Is this tree of <b>'+nodes.length+'</b> node'+(nodes.length>1?'s':'')+' a mirror image of itself? Fold it along the dotted axis: every node on the left must land on a node with the same value on the right.','这棵有 <b>'+nodes.length+'</b> 个节点的树是不是自身的镜像？沿点线对折：左边的每个节点都必须落在右边一个值相同的节点上。'):T('The tree is empty. Is it symmetric?','这是一棵空树。它对称吗？')});
+  if(!nodes.length){
+    push({line:2,tag:T('Check','检查'),msg:T('root is None, so <b>not root</b> is True.','root 是 None，所以 <b>not root</b> 为 True。')});
+    push({line:3,tag:T('Done','完成'),result:true,done:true,msg:T('Return <b>True</b>: an empty tree is symmetric.','返回 <b>True</b>：空树是对称的。')});
+    return {steps:out,meta};
+  }
+  push({line:2,tag:T('Check','检查'),msg:T('root is '+P(0)+', not None, so <b>not root</b> is False and we go on. (<b>not</b> flips True and False; a missing node, None, counts as False.)','root 是 '+P(0)+'，不是 None，所以 <b>not root</b> 为 False，继续。（<b>not</b> 会把 True 和 False 互换；不存在的节点 None 被当作 False。）')});
+
+  function cmp(a,b,how){
+    const key=a+'|'+b;meta.pairs[key]={a,b};
+    const stack=st.stack.concat([key]);
+    const nils=st.nils.concat([a,b].filter(r=>typeof r==='string'&&!st.nils.includes(r)));
+    const A=typeof a==='number'?nodes[a]:null,B=typeof b==='number'?nodes[b]:null;
+    const lv=A?A.val:'None',rv=B?B.val:'None';
+    const set=s=>({...st.ps,[key]:s});
+    const pr='compare('+P(a)+', '+P(b)+')';
+    const call=how==='root'
+      ?T('Compare the root\'s two children: <b>'+pr+'</b>. ','比较根节点的两个孩子：<b>'+pr+'</b>。')
+      :how==='outside'
+        ?T('Outside pair, the two nodes farthest from the axis: <b>compare(left.left, right.right)</b> = '+pr+'. ','外侧一对，离对称轴最远的两个节点：<b>compare(left.left, right.right)</b> = '+pr+'。')
+        :T('Inside pair, the two nodes next to the axis: <b>compare(left.right, right.left)</b> = '+pr+'. ','内侧一对，挨着对称轴的两个节点：<b>compare(left.right, right.left)</b> = '+pr+'。');
+    const isNote=!toldIs&&(!A||!B)?T(' (<b>x is None</b> checks whether x holds no node. Python compares with None using <b>is</b>, not ==.)','（<b>x is None</b> 判断 x 是否没有节点。Python 用 <b>is</b> 而不是 == 来和 None 比较。）'):'';
+    if(!A||!B)toldIs=true;
+    const base={stack,nils,cur:key,lv,rv,tag:T('Compare','比较')};
+    if(!A&&B){push({...base,line:8,ps:set('bad'),msg:call+T('left is None but right is '+P(b)+': one side has a node and the other does not, so they cannot mirror. <b>Return False.</b>','left 是 None，right 却是 '+P(b)+'：一边有节点另一边没有，不可能是镜像。<b>返回 False。</b>')+isNote});return false}
+    if(A&&!B){push({...base,line:10,ps:set('bad'),msg:call+T('left is '+P(a)+' but right is None: one side has a node and the other does not, so they cannot mirror. <b>Return False.</b>','left 是 '+P(a)+'，right 却是 None：一边有节点另一边没有，不可能是镜像。<b>返回 False。</b>')+isNote});return false}
+    if(!A&&!B){push({...base,line:12,ps:set('ok'),msg:call+T('Both are None: two empty subtrees mirror each other. <b>Return True.</b>','两边都是 None：两棵空子树互为镜像。<b>返回 True。</b>')+isNote});return true}
+    if(A.val!==B.val){push({...base,line:14,ps:set('bad'),msg:call+T('Both nodes exist, but '+P(a)+' ≠ '+P(b)+'. <b>Return False.</b>','两个节点都存在，但 '+P(a)+' ≠ '+P(b)+'。<b>返回 False。</b>')});return false}
+    push({...base,line:13,ps:set('eq'),msg:call+T('Both nodes exist and both are <b>'+P(a)+'</b>, so none of the four checks fires. So far a mirror; now their children must mirror too: first the outside pair, then the inside pair.','两个节点都存在，值都是 <b>'+P(a)+'</b>，四个判断都没有命中。目前是镜像；接下来它们的孩子也要互为镜像：先外侧一对，再内侧一对。')});
+    const o=cmp(child(a,'L'),child(b,'R'),'outside');
+    push({line:15,tag:T('Back','返回'),stack,cur:key,lv,rv,msg:T('Back in '+pr+': <b>outside = '+Py(o)+'</b>.'+(o?'':' The outside pair does not mirror.'),'回到 '+pr+'：<b>outside = '+Py(o)+'</b>。'+(o?'':'外侧一对不是镜像。'))});
+    const i=cmp(child(a,'R'),child(b,'L'),'inside');
+    let note='';
+    if(!o&&!toldBoth){toldBoth=true;note=T(' Notice that the inside pair was still checked even though outside was already False: they are two separate lines, and only the last line combines them. (Returning early when outside is False would save that work.)','注意：虽然 outside 已经是 False，内侧一对还是被检查了：它们是两行独立的代码，只有最后一行才把两者合起来。（如果 outside 为 False 就提前返回，可以省下这部分工作。）')}
+    push({line:16,tag:T('Back','返回'),stack,cur:key,lv,rv,msg:T('Back in '+pr+': <b>inside = '+Py(i)+'</b>.','回到 '+pr+'：<b>inside = '+Py(i)+'</b>。')+note});
+    const r=o&&i;
+    push({line:17,tag:T('Return','返回'),stack,cur:key,lv,rv,ps:set(r?'ok':'bad'),msg:T('<b>return outside and inside</b> = '+Py(o)+' and '+Py(i)+' = <b>'+Py(r)+'</b>. (<b>and</b> is True only when both sides are True.) '+(r?'The two subtrees under this pair mirror each other.':'These two subtrees do not mirror.'),'<b>return outside and inside</b> = '+Py(o)+' and '+Py(i)+' = <b>'+Py(r)+'</b>。（<b>and</b> 只有两边都为 True 时才是 True。）'+(r?'这一对下面的两棵子树互为镜像。':'这两棵子树不是镜像。'))});
+    return r;
+  }
+  const r=cmp(child(0,'L'),child(0,'R'),'root');
+  push({line:4,tag:T('Done','完成'),stack:[],cur:null,lv:null,rv:null,result:r,rootState:r?'ok':'bad',done:true,msg:T('compare returns <b>'+Py(r)+'</b>, so isSymmetric returns <b>'+Py(r)+'</b>: the tree '+(r?'is':'is not')+' symmetric.','compare 返回 <b>'+Py(r)+'</b>，所以 isSymmetric 返回 <b>'+Py(r)+'</b>：这棵树'+(r?'是':'不是')+'对称的。')});
+  return {steps:out,meta};
+}
+/* ==== end pure ==== */
+
+function mountSymmetric(root){
+  const LEFT=20,TW=560,TOP=40,RH=76,R=22,NR=15,SX=LEFT+TW+30,SW=SX+180,SH=TOP+R+4*RH+NR+50;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=SYM_TEMPLATE;
+  $q('code').innerHTML=SYM_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],meta=null,nodes=[],cur=0,timer=null,nodeEls=[],nilEls={},nilEdges={},arcEl,stackEl,node2pair={},nil2pair={};
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const cx=(d,slot)=>LEFT+(slot+.5)*TW/Math.pow(2,d);
+  const cy=d=>TOP+R+d*RH;
+  const pos=r=>typeof r==='number'?{x:cx(nodes[r].d,nodes[r].slot),y:cy(nodes[r].d),r:R}:{x:cx(meta.nils[r].d,meta.nils[r].slot),y:cy(meta.nils[r].d),r:NR};
+  const el=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const label=r=>typeof r==='number'?fmt(nodes[r].val):'None';
+
+  function setup(n){
+    stop();
+    nodes=n;const g=buildSymmetricSteps(n);steps=g.steps;meta=g.meta;cur=0;
+    node2pair={};nil2pair={};
+    for(const key in meta.pairs){const {a,b}=meta.pairs[key];[a,b].forEach(r=>{if(typeof r==='number')node2pair[r]=key;else nil2pair[r]=key})}
+    stage.innerHTML='';nodeEls=[];nilEls={};nilEdges={};
+    const svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    svg.appendChild(el('line',{class:'syaxis',x1:LEFT+TW/2,y1:6,x2:LEFT+TW/2,y2:SH-8}));
+    nodes.forEach(nd=>{
+      [['left',nd.left],['right',nd.right]].forEach(([,c])=>{if(c!==null)svg.appendChild(el('line',{class:'tedge',x1:cx(nd.d,nd.slot),y1:cy(nd.d),x2:cx(nodes[c].d,nodes[c].slot),y2:cy(nodes[c].d)}))});
+    });
+    for(const ref in meta.nils){
+      const m=meta.nils[ref],p=nodes[m.pid];
+      const ln=el('line',{class:'tedge dim syniledge',x1:cx(p.d,p.slot),y1:cy(p.d),x2:cx(m.d,m.slot),y2:cy(m.d)});
+      ln.style.opacity=0;svg.appendChild(ln);nilEdges[ref]=ln;
+    }
+    arcEl=el('path',{class:'syarc',d:''});svg.appendChild(arcEl);
+    stage.appendChild(svg);
+    nodes.forEach(nd=>{
+      const d=document.createElement('div');d.className='tnode';d.textContent=fmt(nd.val);
+      d.style.transform='translate('+(cx(nd.d,nd.slot)-R)+'px,'+(cy(nd.d)-R)+'px)';
+      stage.appendChild(d);nodeEls[nd.id]=d;
+    });
+    for(const ref in meta.nils){
+      const m=meta.nils[ref],d=document.createElement('div');d.className='tnode nil';d.textContent='None';
+      d.style.transform='translate('+(cx(m.d,m.slot)-NR)+'px,'+(cy(m.d)-NR)+'px)';d.style.opacity=0;
+      stage.appendChild(d);nilEls[ref]=d;
+    }
+    if(!nodes.length){const e=document.createElement('div');e.className='syempty';e.style.left=(LEFT+TW/2-80)+'px';e.style.top=(TOP+40)+'px';e.textContent=T('empty tree (root is None)','空树（root 为 None）');stage.appendChild(e)}
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=SX+'px';stackEl.style.top='2px';stackEl.style.width='170px';stage.appendChild(stackEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  const stateCls=s=>s==='eq'?' alt':s==='ok'?' ok':s==='bad'?' sybad':'';
+  function render(k){
+    const s=steps[k];cur=k;
+    nodes.forEach(nd=>{
+      const key=node2pair[nd.id];
+      let c='tnode';
+      if(nd.id===0&&s.rootState)c+=s.rootState==='ok'?' ok':' sybad';
+      else if(key){const ps=s.ps[key];c+=ps?stateCls(ps):(key===s.cur?' act':'');if(key===s.cur)c+=' ring'}
+      nodeEls[nd.id].className=c;
+    });
+    for(const ref in nilEls){
+      const on=s.nils.includes(ref),key=nil2pair[ref];
+      nilEls[ref].style.opacity=on?1:0;nilEdges[ref].style.opacity=on?1:0;
+      nilEls[ref].className='tnode nil'+(on&&key?stateCls(s.ps[key]):'')+(on&&key===s.cur?' ring':'');
+    }
+    if(s.cur){
+      const {a,b}=meta.pairs[s.cur],p1=pos(a),p2=pos(b);
+      const y1=p1.y+p1.r,y2=p2.y+p2.r,c=Math.max(y1,y2)+46;
+      arcEl.setAttribute('d','M'+p1.x+' '+y1+' Q'+((p1.x+p2.x)/2)+' '+c+' '+p2.x+' '+y2);
+      const ps=s.ps[s.cur];
+      arcEl.setAttribute('class','syarc'+(ps==='ok'?' ok':ps==='bad'?' bad':''));
+      arcEl.style.opacity=1;
+    }else{arcEl.style.opacity=0}
+    const MAX=7,fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((key,q)=>{const {a,b}=meta.pairs[key];h+='<div class="fr'+(q===0?' top':'')+'">compare('+label(a)+', '+label(b)+')</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    h+='<div class="fr base">isSymmetric</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const show=v=>v===null?'–':(v==='None'?'None':fmt(v));
+    $q('vl').textContent=show(s.lv);$q('vr').textContent=show(s.rv);
+    const vd=$q('vd'),prev=vd.textContent;vd.textContent=s.stack.length?s.stack.length:'–';
+    if(prev!==vd.textContent){vd.classList.add('pop');setTimeout(()=>vd.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Symmetric','对称'),'[1,2,2,3,4,4,3]'],
+    [T('Not symmetric','不对称'),'[1,2,2,null,3,null,3]'],
+    [T('Outside differs','外侧不同'),'[1,2,2,3,4,4,5]'],
+    [T('Full tree','满二叉树'),'[1,2,2,3,4,4,3,5,6,7,8,8,7,6,5]'],
+    [T('Single node','单个节点'),'[1]']
+  ];
+  const ERR={
+    parse:T('Enter a level-order list like [1,2,2,3,4,4,3]: integers from −99 to 99, or null for a missing node.','请输入层序列表，例如 [1,2,2,3,4,4,3]：−99 到 99 的整数，缺失的节点写 null。'),
+    depth:T('The tree can be at most 4 levels deep here (up to 15 nodes).','这里的树最多 4 层（最多 15 个节点）。'),
+    extra:T('Some values have no parent: a null node cannot have children.','有些值没有父节点：null 节点不能有孩子。')
+  };
+  function runInputs(){
+    const p=symParse($q('tin').value);
+    const b=p.err?p:symBuild(p.list);
+    if(b.err){$q('err').textContent=ERR[b.err];return false}
+    $q('err').textContent='';setup(b.nodes);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountSymmetric(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validate Binary Search Tree · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='98';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const VBST_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> __init__(self):',
+'        self.pre = <span class="kw">None</span>  <span class="cm"># '+T('the node visited just before, in inorder','中序遍历中上一个访问的节点')+'</span>',
+'    <span class="kw">def</span> isValidBST(self, root):',
+'        <span class="kw">if</span> root <span class="kw">is None</span>:',
+'            <span class="kw">return True</span>  <span class="cm"># '+T('an empty tree is a valid BST','空树是合法的二叉搜索树')+'</span>',
+'        left = self.isValidBST(root.left)  <span class="cm"># '+T('1. left subtree','1. 左子树')+'</span>',
+'        <span class="kw">if</span> self.pre <span class="kw">is not None and</span> self.pre.val >= root.val:',
+'            <span class="kw">return False</span>  <span class="cm"># '+T('inorder must strictly increase','中序序列必须严格递增')+'</span>',
+'        self.pre = root  <span class="cm"># '+T('2. visit root','2. 访问根节点')+'</span>',
+'        right = self.isValidBST(root.right)  <span class="cm"># '+T('3. right subtree','3. 右子树')+'</span>',
+'        <span class="kw">return</span> left <span class="kw">and</span> right'
+];
+
+const VBST_TEMPLATE=
+'<div class="eyebrow">'+T('Binary Tree','二叉树')+' · LeetCode 98</div>'+
+'<h1>'+T('Validate binary search tree','验证二叉搜索树')+'</h1>'+
+UI.statement(T('Given the <code>root</code> of a binary tree, decide whether it is a valid <b>binary search tree</b> (BST). In a BST, every value in a node\'s left subtree is strictly less than the node, every value in its right subtree is strictly greater, and both subtrees are BSTs too.','给你一棵二叉树的根节点 <code>root</code>，判断它是否是一棵合法的<b>二叉搜索树</b>（BST）。在二叉搜索树中，节点左子树上的所有值都严格小于该节点，右子树上的所有值都严格大于该节点，并且左右子树也都是二叉搜索树。'),
+  {input:'root = [5,1,4,null,null,3,6]',output:'false',explain:T('The root is 5, but its right child is 4, which is smaller than 5.','根节点是 5，但它的右孩子是 4，比 5 小。')})+
+UI.approach_(T('<b>Inorder traversal.</b> Visiting a tree in inorder (left subtree, node, right subtree) lists a BST\'s values in <b>strictly increasing</b> order, because everything on the left is smaller and everything on the right is bigger. So walk the tree in inorder and remember the previous node in <b>self.pre</b>: if any node is not bigger than the one before it, the tree is not a BST. Comparing each node only with its own children is not enough: in [5,4,6,null,null,3,7], node 3 is fine next to its parent 6, but it sits in the right subtree of 5, so it must be bigger than 5. Each node is visited once: O(n) time, O(h) stack space for a tree of height h.','<b>中序遍历。</b>按中序（左子树、节点、右子树）遍历二叉搜索树，得到的值是<b>严格递增</b>的，因为左边的都更小，右边的都更大。所以按中序遍历整棵树，用 <b>self.pre</b> 记住上一个节点：只要有一个节点不比前一个大，就不是二叉搜索树。只把每个节点和它自己的孩子比较是不够的：在 [5,4,6,null,null,3,7] 中，节点 3 和它的父节点 6 比没有问题，但它在 5 的右子树里，所以必须比 5 大。每个节点访问一次：时间 O(n)，树高为 h 时栈空间 O(h)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = the call that is running</span><span><b>Purple</b> = waiting on the call stack</span><span><b>Green</b> = visited in inorder, in order</span><span><b>Red</b> = breaks the order</span><span><b>pre badge</b> = self.pre</span><span><b>Dashed circle</b> = an empty (None) child</span>','<span><b>橙色</b> = 正在运行的调用</span><span><b>紫色</b> = 在调用栈中等待</span><span><b>绿色</b> = 已按中序访问，顺序正确</span><span><b>红色</b> = 破坏了顺序</span><span><b>pre 标记</b> = self.pre</span><span><b>虚线圆</b> = 空（None）孩子</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>root.val</small><strong id="vroot">–</strong></div><div><small>pre.val</small><strong id="vpre">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">'+T('Tree (level order)','树（层序）')+'</label><input id="tin" style="width:380px" value="[5,4,6,null,null,3,7]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Parse a LeetCode level-order list such as [5,1,4,null,null,3,6].
+   Returns {nodes, root} (nodes[id] = {val, left, right, parent, side, depth, slot}) or null if invalid.
+   Limits: at most 15 nodes, at most 4 levels, values -99..99. Pure, no DOM. */
+function parseLevelTree(text){
+  let t=String(text).trim().replace(/[−‒–]/g,'-');
+  if(t.startsWith('['))t=t.slice(1);
+  if(t.endsWith(']'))t=t.slice(0,-1);
+  t=t.trim();
+  const toks=t===''?[]:t.split(/[\s,]+/).filter(x=>x!=='');
+  const vals=[];
+  for(const tok of toks){
+    if(/^(null|none)$/i.test(tok)){vals.push(null);continue}
+    if(!/^-?\d+$/.test(tok))return null;
+    const v=parseInt(tok,10);if(v<-99||v>99)return null;
+    vals.push(v);
+  }
+  const nodes=[];
+  if(vals.length===0||vals[0]===null){
+    if(vals.some(v=>v!==null))return null;
+    return {nodes,root:null};
+  }
+  const mk=(v,parent,side,depth,slot)=>{nodes.push({val:v,left:null,right:null,parent,side,depth,slot});return nodes.length-1};
+  const root=mk(vals[0],null,null,0,0);
+  const q=[root];let i=1;
+  while(q.length&&i<vals.length){
+    const id=q.shift(),nd=nodes[id];
+    if(i<vals.length){const v=vals[i++];if(v!==null){const c=mk(v,id,'L',nd.depth+1,nd.slot*2);nd.left=c;q.push(c)}}
+    if(i<vals.length){const v=vals[i++];if(v!==null){const c=mk(v,id,'R',nd.depth+1,nd.slot*2+1);nd.right=c;q.push(c)}}
+  }
+  if(vals.slice(i).some(v=>v!==null))return null;
+  if(nodes.length>15||nodes.some(nd=>nd.depth>3))return null;
+  return {nodes,root};
+}
+
+/* Pure step generator (no DOM). Simulates the Python code exactly, including that the
+   traversal keeps going after a False is returned from one call.
+   stack: open calls as {id (null for None), left (result of the left call, once known)}. */
+function buildValidateSteps(tree){
+  const nodes=tree.nodes,V=id=>nodes[id].val;
+  const P=b=>b?'True':'False';
+  const out=[];
+  let st={line:0,tag:'',msg:'',stack:[],cur:null,nil:null,pre:null,inorder:[],bad:[],result:null,cmp:null,done:false,final:null};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const n=nodes.length;
+  push({line:0,tag:T('The problem','题目'),msg:n?T('Is this tree a valid <b>binary search tree</b>? Every node must be bigger than everything in its left subtree and smaller than everything in its right subtree. The tree has <b>'+n+'</b> node'+(n>1?'s':'')+'.','这棵树是合法的<b>二叉搜索树</b>吗？每个节点都必须大于它左子树中的所有值，小于它右子树中的所有值。这棵树有 <b>'+n+'</b> 个节点。'):T('The tree is empty. Is an empty tree a valid <b>binary search tree</b>?','这是一棵空树。空树是合法的<b>二叉搜索树</b>吗？')});
+  push({line:2,tag:T('Setup','初始化'),result:true,msg:T('<b>__init__</b> runs once, when <code>Solution()</code> is created, and sets <b>self.pre = None</b>: the node visited just before the current one in inorder. Because pre is stored on <code>self</code>, not in a local variable, every recursive call reads and updates the same one.','<b>__init__</b> 在创建 <code>Solution()</code> 时运行一次，设置 <b>self.pre = None</b>：中序遍历里当前节点之前刚访问过的节点。因为 pre 存在 <code>self</code> 上而不是局部变量里，所有递归调用读写的都是同一个变量。')});
+  const stack=[];
+  const frames=()=>stack.map(f=>({id:f.id,left:f.left}));
+  const first={node:true,none:true,cmp:true,pre:true,ret:true};
+  let firstBad=null;
+  const where=(parent,side)=>parent===null?T('the root','根节点'):(side==='L'?T('the left child of '+V(parent),V(parent)+' 的左孩子'):T('the right child of '+V(parent),V(parent)+' 的右孩子'));
+  function call(id,parent,side){
+    if(id===null){
+      stack.push({id:null});
+      let msg;
+      if(parent===null)msg=T('<b>root is None</b>: the tree is empty. An empty tree has nothing out of order, so return <b>True</b>.','<b>root is None</b>：树是空的。空树里没有顺序不对的值，所以返回 <b>True</b>。');
+      else msg=T('isValidBST(None): '+where(parent,side)+' is empty. '+(first.none?'An empty subtree is a valid BST, so ':'')+'return <b>True</b>.','isValidBST(None)：'+where(parent,side)+'为空。'+(first.none?'空子树是合法的二叉搜索树，所以':'')+'返回 <b>True</b>。');
+      first.none=false;
+      push({line:5,tag:T('Empty subtree','空子树'),stack:frames(),cur:null,nil:parent===null?null:{parent,side},cmp:null,msg});
+      stack.pop();
+      return true;
+    }
+    stack.push({id,left:undefined});
+    const isNone=first.node?T(' <code>root is None</code> checks whether root is the None object itself (<code>is</code> compares identity); it is the usual way to test for None.',' <code>root is None</code> 判断 root 是不是 None 这个对象本身（<code>is</code> 比较的是同一性），这是判断 None 的惯用写法。'):'';
+    first.node=false;
+    push({line:4,tag:T('Call','调用'),stack:frames(),cur:id,nil:null,cmp:null,msg:T('Call <b>isValidBST('+V(id)+')</b> on '+where(parent,side)+'.'+isNone+' root is '+V(id)+', not None, so go down its left subtree first.','对'+where(parent,side)+'调用 <b>isValidBST('+V(id)+')</b>。'+isNone+'root 是 '+V(id)+'，不是 None，所以先进入它的左子树。')});
+    const left=call(nodes[id].left,id,'L');
+    stack[stack.length-1].left=left;
+    const pre=st.pre;
+    const back=T('Back in isValidBST('+V(id)+'): the left subtree returned <b>'+P(left)+'</b>. ','回到 isValidBST('+V(id)+')：左子树返回了 <b>'+P(left)+'</b>。');
+    if(pre!==null&&V(pre)>=V(id)){
+      const a=V(pre),b=V(id);
+      push({line:7,tag:T('Check order','检查顺序'),stack:frames(),cur:id,nil:null,cmp:{a,b,ok:false},msg:back+T('Is pre.val <b>'+a+'</b> ≥ root.val <b>'+b+'</b>? <b>Yes.</b> In inorder, '+b+' would come right after '+a+', and the sequence must strictly increase.','pre.val <b>'+a+'</b> ≥ root.val <b>'+b+'</b> 吗？<b>是。</b>按中序，'+b+' 紧跟在 '+a+' 后面，而这个序列必须严格递增。')});
+      if(!firstBad)firstBad={a,b};
+      let note='';
+      const p=nodes[id].parent;
+      if(p!==null&&p!==pre){
+        const localOk=nodes[id].side==='L'?b<V(p):b>V(p);
+        if(localOk)note=T(' Checked only against its parent '+V(p)+', node '+b+' would look fine ('+b+(nodes[id].side==='L'?' < ':' > ')+V(p)+'). It is out of place compared with '+a+', which came earlier in inorder: that is why comparing a node only with its parent and children is not enough.',' 如果只和父节点 '+V(p)+' 比，节点 '+b+' 看起来没问题（'+b+(nodes[id].side==='L'?' < ':' > ')+V(p)+'）。它的问题出在和中序里更早的 '+a+' 相比：这就是为什么只比较父子节点是不够的。');
+      }
+      push({line:8,tag:T('Out of order','顺序错误'),inorder:st.inorder.concat([{id,bad:true}]),bad:st.bad.concat([id]),result:false,msg:T('Return <b>False</b> from isValidBST('+b+'). self.pre is not updated, and the right subtree of '+b+' is skipped.'+note,'isValidBST('+b+') 返回 <b>False</b>。self.pre 不会更新，'+b+' 的右子树也被跳过。'+note)});
+      stack.pop();
+      return false;
+    }
+    let msg;
+    if(pre===null){
+      msg=back+T('<b>self.pre is None</b>: '+V(id)+' is the first node in inorder, the smallest so far, so there is nothing to compare.'+(first.cmp?' <code>and</code> stops at the first False part, so <code>self.pre.val</code> is never read while pre is None.':''),'<b>self.pre is None</b>：'+V(id)+' 是中序遍历的第一个节点，也是目前最小的，没有可比较的。'+(first.cmp?'<code>and</code> 遇到第一个为 False 的部分就停下，所以 pre 为 None 时不会去读 <code>self.pre.val</code>。':''));
+    }else{
+      msg=back+T('Is pre.val <b>'+V(pre)+'</b> ≥ root.val <b>'+V(id)+'</b>? <b>No</b>, '+V(pre)+' < '+V(id)+', so the inorder sequence still increases.','pre.val <b>'+V(pre)+'</b> ≥ root.val <b>'+V(id)+'</b> 吗？<b>否</b>，'+V(pre)+' < '+V(id)+'，中序序列仍在递增。');
+    }
+    first.cmp=false;
+    push({line:7,tag:T('Check order','检查顺序'),stack:frames(),cur:id,nil:null,cmp:pre===null?null:{a:V(pre),b:V(id),ok:true},msg});
+    push({line:9,tag:T('Visit','访问'),pre:id,inorder:st.inorder.concat([{id}]),msg:T('Set <b>self.pre = root</b>: '+V(id)+' is now the last node visited in inorder.'+(first.pre?' Since pre lives on self, every call sees this change.':'')+' Next, the right subtree of '+V(id)+'.','设置 <b>self.pre = root</b>：'+V(id)+' 现在是中序遍历中最后访问的节点。'+(first.pre?'pre 存在 self 上，所以所有调用都能看到这个变化。':'')+'接下来处理 '+V(id)+' 的右子树。')});
+    first.pre=false;
+    const right=call(nodes[id].right,id,'R');
+    const ret=left&&right;
+    push({line:11,tag:T('Return','返回'),stack:frames(),cur:id,nil:null,cmp:null,msg:T('The right subtree of '+V(id)+' returned <b>'+P(right)+'</b>. Return <b>left and right</b> = '+P(left)+' and '+P(right)+' = <b>'+P(ret)+'</b>.'+(first.ret?' <code>and</code> is True only when both sides are True.':''),V(id)+' 的右子树返回了 <b>'+P(right)+'</b>。返回 <b>left and right</b> = '+P(left)+' and '+P(right)+' = <b>'+P(ret)+'</b>。'+(first.ret?'<code>and</code> 只有两边都为 True 时才是 True。':''))});
+    first.ret=false;
+    stack.pop();
+    return ret;
+  }
+  const res=call(tree.root,null,null);
+  const seq=st.inorder.map(x=>V(x.id)+(x.bad?'✗':'')).join(', ');
+  let msg;
+  if(!n)msg=T('Return <b>True</b>: an empty tree is a valid BST.','返回 <b>True</b>：空树是合法的二叉搜索树。');
+  else if(res)msg=T('isValidBST(root) returns <b>True</b>. The inorder sequence '+seq+' is strictly increasing, so this is a valid BST.','isValidBST(root) 返回 <b>True</b>。中序序列 '+seq+' 严格递增，所以这是一棵合法的二叉搜索树。');
+  else msg=T('isValidBST(root) returns <b>False</b>. The inorder sequence '+seq+' is not strictly increasing: '+firstBad.b+' comes after '+firstBad.a+'.','isValidBST(root) 返回 <b>False</b>。中序序列 '+seq+' 不是严格递增的：'+firstBad.b+' 排在 '+firstBad.a+' 后面。');
+  push({tag:T('Done','完成'),stack:[],cur:null,nil:null,cmp:null,done:true,final:res,result:res,msg});
+  return out;
+}
+
+function mountValidateBST(root){
+  const PADL=10,TW=464,TOP=60,RH=72,R=22,SX=PADL+TW+26,STRIPY=TOP+3*RH+R+56,CX0=90,CW=52;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=VBST_TEMPLATE;
+  $q('code').innerHTML=VBST_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,tree=null,nodeEls=[],edgeEls=[],cellEls=[],nilEl,nilEdge,stackEl,cmpEl,SW=0,SH=0;
+  const NS='http://www.w3.org/2000/svg';
+  const nx=id=>{const nd=tree.nodes[id];return PADL+(nd.slot+.5)*TW/Math.pow(2,nd.depth)};
+  const ny=id=>TOP+tree.nodes[id].depth*RH;
+  const fmtV=v=>v<0?'−'+(-v):''+v;
+
+  function setup(t){
+    stop();
+    tree=t;steps=buildValidateSteps(t);cur=0;
+    const n=t.nodes.length;
+    SW=Math.max(SX+210,CX0+Math.max(n,1)*CW+10);SH=STRIPY+48+50;
+    stage.innerHTML='<div class="rowlabel" style="top:'+(STRIPY+4)+'px">'+T('<b>inorder</b>visited','<b>中序</b>已访问')+'</div>';
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    edgeEls=[];
+    t.nodes.forEach((nd,id)=>{
+      if(nd.parent===null)return;
+      const l=document.createElementNS(NS,'line');l.setAttribute('class','tedge');
+      l.setAttribute('x1',nx(nd.parent));l.setAttribute('y1',ny(nd.parent));l.setAttribute('x2',nx(id));l.setAttribute('y2',ny(id));
+      svg.appendChild(l);edgeEls[id]=l;
+    });
+    nilEdge=document.createElementNS(NS,'line');nilEdge.setAttribute('class','tedge vbnil');nilEdge.style.opacity=0;svg.appendChild(nilEdge);
+    stage.appendChild(svg);
+    nodeEls=t.nodes.map((nd,id)=>{
+      const d=document.createElement('div');d.className='tnode';d.textContent=fmtV(nd.val);
+      d.style.transform='translate('+(nx(id)-R)+'px,'+(ny(id)-R)+'px)';
+      stage.appendChild(d);return d;
+    });
+    nilEl=document.createElement('div');nilEl.className='tnode nil';nilEl.textContent='None';nilEl.style.opacity=0;stage.appendChild(nilEl);
+    cellEls=t.nodes.map(()=>{const c=document.createElement('div');c.className='acell';c.style.opacity=0;stage.appendChild(c);return c});
+    cmpEl=document.createElement('div');cmpEl.className='vbcmp';cmpEl.style.left=CX0+'px';cmpEl.style.top=(STRIPY+60)+'px';stage.appendChild(cmpEl);
+    stackEl=document.createElement('div');stackEl.className='istack vbstk';stackEl.style.left=SX+'px';stackEl.style.top='4px';stage.appendChild(stackEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const onStack=new Set(s.stack.filter(f=>f.id!==null).map(f=>f.id));
+    const visited=new Set(s.inorder.filter(x=>!x.bad).map(x=>x.id));
+    const bad=new Set(s.bad);
+    nodeEls.forEach((d,id)=>{
+      let c='tnode';
+      if(bad.has(id))c+=' vbbad';
+      else if(s.cur===id)c+=' act';
+      else if(visited.has(id))c+=' ok';
+      else if(onStack.has(id))c+=' win';
+      if(s.pre===id)c+=' ring';
+      d.className=c;
+      d.innerHTML=fmtV(tree.nodes[id].val)+(s.pre===id?'<span class="ibadge">pre</span>':'');
+    });
+    edgeEls.forEach((l,id)=>{
+      if(!l)return;
+      const active=s.cur===id&&onStack.has(tree.nodes[id].parent);
+      l.setAttribute('class','tedge'+(active?' act':(visited.has(id)||bad.has(id)?' ok':'')));
+    });
+    if(s.nil){
+      const p=s.nil.parent,dx=TW/Math.pow(2,tree.nodes[p].depth+2)*.8;
+      const x=nx(p)+(s.nil.side==='L'?-dx:dx),y=ny(p)+50;
+      nilEl.style.opacity=1;nilEl.style.transform='translate('+(x-15)+'px,'+(y-15)+'px)';
+      nilEdge.setAttribute('x1',nx(p));nilEdge.setAttribute('y1',ny(p));nilEdge.setAttribute('x2',x);nilEdge.setAttribute('y2',y-15);nilEdge.style.opacity=1;
+    }else{nilEl.style.opacity=0;nilEdge.style.opacity=0}
+    cellEls.forEach(c=>{c.style.opacity=0});
+    s.inorder.forEach((x,j)=>{
+      const c=cellEls[x.id];
+      c.textContent=fmtV(tree.nodes[x.id].val);
+      c.className='acell '+(x.bad?'vbbad':'ok')+(s.pre===x.id?' ring':'');
+      c.style.opacity=1;c.style.transform='translate('+(CX0+j*CW)+'px,'+STRIPY+'px)';
+    });
+    if(s.cmp){
+      cmpEl.style.opacity=1;
+      cmpEl.innerHTML='pre.val '+fmtV(s.cmp.a)+(s.cmp.ok?' &lt; ':' ≥ ')+'root.val '+fmtV(s.cmp.b)+' <span class="'+(s.cmp.ok?'ok">✓ '+T('in order','顺序正确'):'bad">✗ '+T('out of order','顺序错误'))+'</span>';
+    }else{cmpEl.style.opacity=0}
+    const MAX=7,fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((f,q)=>{
+      const name='isValidBST('+(f.id===null?'None':fmtV(tree.nodes[f.id].val))+')';
+      const lf=f.left===undefined?'':' · left='+(f.left?'True':'False');
+      h+='<div class="fr'+(q===0?' top':'')+'">'+name+lf+'</div>';
+    });
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    if(!fr.length)h+='<div class="more">'+T('(empty)','（空）')+'</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const top=s.stack[s.stack.length-1];
+    $q('vroot').textContent=top?(top.id===null?'None':fmtV(tree.nodes[top.id].val)):'–';
+    $q('vpre').textContent=s.line===0?'–':(s.pre===null?'None':fmtV(tree.nodes[s.pre].val));
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':(s.result?'True':'False');
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Grandparent rule','祖先规则'),'[5,4,6,null,null,3,7]'],
+    [T('Valid','合法'),'[2,1,3]'],
+    [T('LeetCode example','力扣示例'),'[5,1,4,null,null,3,6]'],
+    [T('Duplicate value','重复值'),'[2,2]'],
+    [T('Full tree','满二叉树'),'[8,4,12,2,6,10,14,1,3,5,7,9,11,13,15]']
+  ];
+  function runInputs(){
+    const t=parseLevelTree($q('tin').value);
+    if(!t){$q('err').textContent=T('Enter a tree in level order, like [2,1,3] or [5,1,4,null,null,3,6]: up to 15 nodes, at most 4 levels, values from −99 to 99.','请按层序输入一棵树，例如 [2,1,3] 或 [5,1,4,null,null,3,6]：最多 15 个节点、最多 4 层，取值 −99 到 99。');return false}
+    $q('err').textContent='';setup(t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountValidateBST(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
