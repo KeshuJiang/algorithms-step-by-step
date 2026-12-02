@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiggle Subsequence · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='376';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const WIGGLE_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> wiggleMaxLength(self, nums):',
+'        <span class="kw">if</span> <span class="nb">len</span>(nums) <= <span class="nb">1</span>:',
+'            <span class="kw">return</span> <span class="nb">len</span>(nums)',
+'        preDiff = <span class="nb">0</span>  <span class="cm"># '+T('slope of the last counted turn','上一次计入的坡度')+'</span>',
+'        curDiff = <span class="nb">0</span>  <span class="cm"># '+T('slope between nums[i] and nums[i+1]','nums[i] 到 nums[i+1] 的坡度')+'</span>',
+'        result = <span class="nb">1</span>  <span class="cm"># '+T('nums[0] always counts','nums[0] 总是计入')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(nums) - <span class="nb">1</span>):',
+'            curDiff = nums[i + <span class="nb">1</span>] - nums[i]',
+'            <span class="kw">if</span> (preDiff <= <span class="nb">0</span> <span class="kw">and</span> curDiff > <span class="nb">0</span>) <span class="kw">or</span> (preDiff >= <span class="nb">0</span> <span class="kw">and</span> curDiff < <span class="nb">0</span>):',
+'                result += <span class="nb">1</span>  <span class="cm"># '+T('the slope changed direction','坡度改变了方向')+'</span>',
+'                preDiff = curDiff  <span class="cm"># '+T('update only on a turn','只在拐弯时更新')+'</span>',
+'        <span class="kw">return</span> result'
+];
+
+const WIGGLE_TEMPLATE=
+'<div class="eyebrow">'+T('Greedy','贪心')+' · LeetCode 376</div>'+
+'<h1>'+T('Wiggle subsequence','摆动序列')+'</h1>'+
+UI.statement(T('A <b>wiggle sequence</b> is one where the differences between neighboring numbers strictly alternate between positive and negative. The first difference can be either. A single number, or two different numbers, also count as a wiggle sequence. Given an integer array <code>nums</code>, return the length of its longest wiggle <b>subsequence</b>: the longest wiggle sequence you can get by deleting some elements (possibly none) and keeping the rest in order.','如果相邻数字的差严格地在正数和负数之间交替，这个序列就叫<b>摆动序列</b>。第一个差可正可负。只有一个数，或两个不相等的数，也算摆动序列。给定整数数组 <code>nums</code>，返回它最长的摆动<b>子序列</b>的长度：即删除若干元素（也可以不删）、保持其余元素顺序后，能得到的最长摆动序列。'),
+  {input:'nums = [1,7,4,9,2,5]',output:'6',explain:T('The differences (6, −3, 5, −7, 3) already alternate, so the whole array is a wiggle sequence.','差值 (6, −3, 5, −7, 3) 正负交替，所以整个数组就是摆动序列。')})+
+UI.approach_(T('<b>Greedy.</b> Draw the numbers as a mountain line. Only the peaks and valleys matter: on a slope that keeps rising or falling, drop the middle points and keep the far end. So the answer is the number of times the slope changes direction, plus one. <b>preDiff</b> holds the slope of the last counted turn and changes only on a turn, so flat stretches (curDiff = 0) never break a run. O(n) time, O(1) space.','<b>贪心。</b>把数字画成一条山脉折线。只有山峰和山谷有用：在一段持续上升或下降的坡上，去掉中间的点，只保留最远的端点。所以答案就是坡度改变方向的次数加一。<b>preDiff</b> 记录上一次计入的拐弯的坡度，只在拐弯时更新，所以平坡（curDiff = 0）不会打断判断。时间 O(n)，空间 O(1)。'))+
+'<div class="legend">'+T('<span><b>Each dot</b> = one number, higher = larger</span><span><b>Orange</b> = pair being compared</span><span><b>Green / blue line</b> = going up / down</span><span><b>Green dot + band</b> = kept in the wiggle</span><span><b>Gray dot</b> = dropped</span>','<span><b>每个点</b> = 一个数，越高越大</span><span><b>橙色</b> = 正在比较的一对</span><span><b>绿线 / 蓝线</b> = 上升 / 下降</span><span><b>绿点 + 色带</b> = 保留在摆动序列中</span><span><b>灰点</b> = 被丢弃</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>preDiff</small><strong id="vpre">–</strong></div><div><small>curDiff</small><strong id="vcur">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:380px" value="1, 17, 5, 10, 13, 15, 10, 5, 16, 8"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   kept = indices of one longest wiggle subsequence found so far. The code only
+   counts, but the kept list always has exactly `result` entries. */
+function buildWiggleSteps(nums){
+  const n=nums.length;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const out=[];
+  let st={i:null,act:null,pre:null,cur:null,result:null,diffs:[],kept:[],seen:-1,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('Find the longest subsequence of these <b>'+n+'</b> number'+(n>1?'s':'')+' whose differences go up, down, up, down… Picture them as a mountain line: we only need its peaks and valleys.','在这 <b>'+n+'</b> 个数中找出最长的子序列，让相邻差值一升一降交替出现。把它们想成一条山脉折线：只需要找出山峰和山谷。')});
+  if(n<=1){
+    push({line:2,tag:T('Check','检查'),msg:T('len(nums) = <b>'+n+'</b> ≤ 1. There is nothing to compare.','len(nums) = <b>'+n+'</b> ≤ 1，没有可比较的。')});
+    push({line:3,tag:T('Done','完成'),kept:n?[0]:[],seen:n-1,result:n,done:true,msg:T('Return <b>'+n+'</b>. A single number is a wiggle sequence on its own.','返回 <b>'+n+'</b>。单个数本身就是摆动序列。')});
+    return out;
+  }
+  push({line:2,tag:T('Check','检查'),msg:T('len(nums) = <b>'+n+'</b> > 1, so keep going.','len(nums) = <b>'+n+'</b> > 1，继续。')});
+  push({line:4,tag:T('Setup','初始化'),pre:0,msg:T('<b>preDiff</b> = 0: no slope has been counted yet.','<b>preDiff</b> = 0：还没有计入任何坡度。')});
+  push({line:5,tag:T('Setup','初始化'),cur:0,msg:T('<b>curDiff</b> will hold the slope of the pair we are looking at.','<b>curDiff</b> 用来存放当前这一对的坡度。')});
+  push({line:6,tag:T('Setup','初始化'),result:1,kept:[0],seen:0,msg:T('<b>result</b> = 1. The first number always belongs to the wiggle.','<b>result</b> = 1。第一个数总是属于摆动序列。')});
+  let pre=0,res=1,kept=[0];
+  for(let i=0;i<n-1;i++){
+    const a=nums[i],b=nums[i+1];
+    push({line:7,tag:T('Next pair','下一对'),i,act:i,msg:T((i===0?'Walk over every pair of neighbors. ':'')+'Look at nums['+i+'] = <b>'+a+'</b> and nums['+(i+1)+'] = <b>'+b+'</b>.',(i===0?'依次查看每一对相邻的数。':'')+'看 nums['+i+'] = <b>'+a+'</b> 和 nums['+(i+1)+'] = <b>'+b+'</b>。')});
+    const cur=b-a,dir=cur>0?T('up','上升'):T('down','下降');
+    push({line:8,tag:T('Slope','坡度'),cur,diffs:st.diffs.concat([cur]),msg:cur===0?T('curDiff = '+b+' − '+a+' = <b>0</b>. The line is flat here.','curDiff = '+b+' − '+a+' = <b>0</b>，这里是平的。'):T('curDiff = '+b+' − '+fmt(a)+' = <b>'+fmt(cur)+'</b>. The line goes <b>'+dir+'</b>.','curDiff = '+b+' − '+fmt(a)+' = <b>'+fmt(cur)+'</b>，折线<b>'+dir+'</b>。')});
+    const turn=(pre<=0&&cur>0)||(pre>=0&&cur<0);
+    const cond=T('preDiff = <b>'+fmt(pre)+'</b>, curDiff = <b>'+fmt(cur)+'</b>. ','preDiff = <b>'+fmt(pre)+'</b>，curDiff = <b>'+fmt(cur)+'</b>。');
+    if(turn){
+      let why;
+      if(pre===0)why=T('No slope has counted yet and this one is not flat, so it is the first real slope. <b>It counts.</b>','还没有计入过坡度，而这段不是平的，所以它是第一段真正的坡。<b>计入。</b>');
+      else if(cur>0)why=T('The line was going down and now goes up, so nums['+i+'] is a <b>valley</b>. <b>A turn.</b>','折线原本下降，现在上升，所以 nums['+i+'] 是<b>山谷</b>。<b>拐弯了。</b>');
+      else why=T('The line was going up and now goes down, so nums['+i+'] is a <b>peak</b>. <b>A turn.</b>','折线原本上升，现在下降，所以 nums['+i+'] 是<b>山峰</b>。<b>拐弯了。</b>');
+      push({line:9,tag:T('Turn?','拐弯？'),msg:cond+why});
+      res++;kept=kept.concat([i+1]);
+      push({line:10,tag:T('Count','计数'),result:res,kept,seen:i+1,msg:T('<b>result</b> becomes <b>'+res+'</b>. nums['+(i+1)+'] = <b>'+b+'</b> joins as the end of the new slope. If the slope keeps going '+dir+', a farther point will replace it.','<b>result</b> 变为 <b>'+res+'</b>。nums['+(i+1)+'] = <b>'+b+'</b> 作为新坡段的终点加入。如果坡继续'+dir+'，更远的点会替换它。')});
+      pre=cur;
+      push({line:11,tag:T('Remember','记录'),pre,msg:T('<b>preDiff</b> = <b>'+fmt(cur)+'</b> remembers that the counted slope goes '+dir+'.','<b>preDiff</b> = <b>'+fmt(cur)+'</b>，记住计入的这段坡是'+dir+'的。')});
+    }else if(cur===0){
+      push({line:9,tag:T('Turn?','拐弯？'),seen:i+1,msg:cond+T('<b>No.</b> A flat step can never be part of a wiggle, so nums['+(i+1)+'] is dropped. preDiff is left alone, so the direction before the flat stretch is not forgotten.','<b>否。</b>平的一步不可能属于摆动序列，所以丢弃 nums['+(i+1)+']。preDiff 保持不变，平坡之前的方向不会丢失。')});
+    }else{
+      const last=kept[kept.length-1];
+      kept=kept.slice(0,-1).concat([i+1]);
+      push({line:9,tag:T('Turn?','拐弯？'),kept,seen:i+1,msg:cond+T('<b>No.</b> Both point '+dir+', so the slope just continues and the code does nothing. Think of it as dropping the middle of the slope: the kept end slides from nums['+last+'] to nums['+(i+1)+'] = <b>'+b+'</b>, the farther point, which is never a worse choice.','<b>否。</b>两者都是'+dir+'，坡只是在延续，代码什么都不做。可以理解为丢掉坡的中间点：保留的端点从 nums['+last+'] 滑到更远的 nums['+(i+1)+'] = <b>'+b+'</b>，这样选不会更差。')});
+    }
+  }
+  const sub='['+kept.map(k=>nums[k]).join(', ')+']';
+  push({line:12,tag:T('Done','完成'),i:null,act:null,done:true,msg:T('Return <b>'+res+'</b>. One longest wiggle subsequence is <b>'+sub+'</b>.','返回 <b>'+res+'</b>。其中一个最长摆动子序列是 <b>'+sub+'</b>。')});
+  return out;
+}
+
+function mountWiggle(root){
+  const LEFT=90,W=64,CT=46,CH=170,R=14,SH=CT+CH+80;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=WIGGLE_TEMPLATE;
+  $q('code').innerHTML=WIGGLE_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],segEls=[],diffEls=[],ptEls=[],keepEl,ptr,SW=0;
+  const cx=j=>LEFT+j*W+W/2;
+  let cy=()=>0;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+
+  function setup(a){
+    stop();
+    nums=a;steps=buildWiggleSteps(a);cur=0;
+    const n=a.length,mn=Math.min(...a),mx=Math.max(...a);
+    cy=v=>CT+(mx===mn?CH/2:(1-(v-mn)/(mx-mn))*CH);
+    SW=LEFT+Math.max(n,4)*W+10;
+    stage.innerHTML='<div class="rowlabel" style="top:'+(CT+CH/2-20)+'px">'+T('<b>nums</b>height = value','<b>nums</b>高度 = 数值')+'</div>';
+    const svg=el('svg',{id:'wsvg',width:SW,height:SH});
+    keepEl=el('path',{class:'wkeep',d:''});svg.appendChild(keepEl);
+    segEls=[];diffEls=[];ptEls=[];
+    for(let j=0;j<n-1;j++){
+      const s=el('line',{class:'wseg',x1:cx(j),y1:cy(a[j]),x2:cx(j+1),y2:cy(a[j+1])});svg.appendChild(s);segEls[j]=s;
+    }
+    for(let j=0;j<n-1;j++){
+      const t=el('text',{class:'wdiff',x:(cx(j)+cx(j+1))/2,y:(cy(a[j])+cy(a[j+1]))/2-8});t.textContent=fmt(a[j+1]-a[j]);svg.appendChild(t);diffEls[j]=t;
+    }
+    a.forEach((v,j)=>{
+      const g=el('g',{class:'wpt'});
+      g.appendChild(el('circle',{class:'wdot',cx:cx(j),cy:cy(v),r:R}));
+      g.appendChild(el('circle',{class:'wring',cx:cx(j),cy:cy(v),r:R+4}));
+      const t=el('text',{class:'num',x:cx(j),y:cy(v)+4.5});t.textContent=v;g.appendChild(t);
+      svg.appendChild(g);ptEls[j]=g;
+      const ix=el('text',{class:'widx',x:cx(j),y:CT+CH+38});ix.textContent='['+j+']';svg.appendChild(ix);
+    });
+    stage.appendChild(svg);
+    ptr=document.createElement('div');ptr.className='ptr up';ptr.innerHTML='<span></span>';stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    segEls.forEach((e,j)=>{
+      const d=s.diffs[j];
+      e.setAttribute('class','wseg'+(d===undefined?'':d>0?' up':d<0?' down':' flat')+(s.act===j?' act':''));
+    });
+    diffEls.forEach((e,j)=>{
+      const d=s.diffs[j];
+      e.setAttribute('class','wdiff'+(d===undefined?'':d>0?' up':d<0?' down':' flat'));
+      e.style.opacity=d===undefined?0:1;
+    });
+    ptEls.forEach((g,j)=>{
+      const kept=s.kept.includes(j);
+      g.setAttribute('class','wpt'+(kept?' kept':(j<=s.seen?' drop':''))+(s.act!==null&&(j===s.act||j===s.act+1)?' on':''));
+    });
+    keepEl.setAttribute('d',s.kept.length>1?'M'+s.kept.map(j=>cx(j)+' '+cy(nums[j])).join(' L'):'');
+    if(s.i===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(cx(s.i)-42)+'px,'+(CT+CH+50)+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vpre').textContent=s.pre===null?'–':fmt(s.pre);
+    $q('vcur').textContent=s.cur===null?'–':fmt(s.cur);
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Long slopes','长坡'),[1,17,5,10,13,15,10,5,16,8]],
+    [T('Classic','经典'),[1,7,4,9,2,5]],
+    [T('Flat peak','平顶'),[1,4,4,4,2,6]],
+    [T('Flat on a slope','坡上的平台'),[1,2,2,2,3,4]],
+    [T('All equal','全部相等'),[5,5,5]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=0&&x<=99)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('nin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from 0 to 99, separated by commas.','请输入 1 到 12 个 0 到 99 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountWiggle(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ python3 -m http.server 8000
 | # | Problem | Category | Page |
 |---|---------|----------|------|
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
+| 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.
@@ -56,6 +57,7 @@ assign-cookies.html   Original standalone version of 455 (not linked from the si
    ```js
    const FILES={
      '455':'problems/455-assign-cookies.html',
+     '376':'problems/376-wiggle-subsequence.html',
      '56':'problems/56-merge-intervals.html',
      '<id>':'problems/<id>-<name>.html'
    };

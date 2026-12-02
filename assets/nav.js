@@ -169,6 +169,7 @@ const lcUrl=it=>SLUGS[it.id]?LC_BASE+SLUGS[it.id]+'/':null;
 /* id -> page file, relative to the folder that holds index.html */
 const FILES={
   '455':'problems/455-assign-cookies.html',
+  '376':'problems/376-wiggle-subsequence.html',
   '56':'problems/56-merge-intervals.html'
 };
 
