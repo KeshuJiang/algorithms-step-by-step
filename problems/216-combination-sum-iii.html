@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combination Sum III · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='216';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K_='<span class="kw">',N_='<span class="nb">',C_='<span class="cm">',E_='</span>';
+const C3_CODE=[
+K_+'class'+E_+' Solution:',
+'    '+K_+'def'+E_+' combinationSum3(self, k, n):',
+'        result = []  '+C_+'# '+T('every combination found so far','找到的所有组合')+E_,
+'        self.backtracking(n, k, '+N_+'0'+E_+', '+N_+'1'+E_+', [], result)  '+C_+'# '+T('sum 0, start at 1, empty path','和为 0，从 1 开始，路径为空')+E_,
+'        '+K_+'return'+E_+' result',
+'',
+'    '+K_+'def'+E_+' backtracking(self, targetSum, k, currentSum, startIndex, path, result):',
+'        '+K_+'if'+E_+' currentSum > targetSum:  '+C_+'# '+T('prune 1: the sum is already too big','剪枝 1：和已经太大')+E_,
+'            '+K_+'return'+E_,
+'        '+K_+'if'+E_+' '+N_+'len'+E_+'(path) == k:  '+C_+'# '+T('the path has k numbers','路径已有 k 个数')+E_,
+'            '+K_+'if'+E_+' currentSum == targetSum:',
+'                result.append(path[:])  '+C_+'# '+T('save a COPY of path','保存 path 的副本')+E_,
+'            '+K_+'return'+E_,
+'        '+K_+'for'+E_+' i '+K_+'in'+E_+' '+N_+'range'+E_+'(startIndex, '+N_+'9'+E_+' - (k - '+N_+'len'+E_+'(path)) + '+N_+'2'+E_+'):  '+C_+'# '+T('prune 2: leave room for the numbers still needed','剪枝 2：给还需要的数留出位置')+E_,
+'            currentSum += i  '+C_+'# '+T('choose i','选择 i')+E_,
+'            path.append(i)',
+'            self.backtracking(targetSum, k, currentSum, i + '+N_+'1'+E_+', path, result)  '+C_+'# '+T('only bigger numbers next','之后只选更大的数')+E_,
+'            currentSum -= i  '+C_+'# '+T('undo the sum …','撤销和 …')+E_,
+'            path.pop()  '+C_+'# '+T('… and the choice: this is the backtrack','… 和这次选择：这就是回溯')+E_
+];
+
+const C3_TEMPLATE=
+'<div class="eyebrow">'+T('Backtracking','回溯')+' · LeetCode 216</div>'+
+'<h1>'+T('Combination sum III','组合总和 III')+'</h1>'+
+UI.statement(T('Find all valid combinations of <code>k</code> numbers that add up to <code>n</code>, where only the numbers 1 to 9 may be used and each number is used at most once. Return the list of all such combinations. It must not contain the same combination twice, and the combinations may be returned in any order.','找出所有相加之和为 <code>n</code> 的 <code>k</code> 个数的组合，只能使用数字 1 到 9，并且每个数字最多使用一次。返回所有这样的组合的列表。列表中不能有重复的组合，组合可以按任意顺序返回。'),
+  {input:'k = 3, n = 9',output:'[[1,2,6],[1,3,5],[2,3,4]]',explain:T('1 + 2 + 6 = 9, 1 + 3 + 5 = 9 and 2 + 3 + 4 = 9. No other set of three different numbers from 1 to 9 adds up to 9.','1 + 2 + 6 = 9，1 + 3 + 5 = 9，2 + 3 + 4 = 9。1 到 9 中没有其他三个不同数字之和为 9。')})+
+UI.approach_(T('<b>Backtracking.</b> Build the combination one number at a time: <b>choose</b> a number i (add it to <code>path</code> and to <code>currentSum</code>), <b>explore</b> by calling the function again with only numbers bigger than i, then <b>undo</b> the choice and try the next i. Every call is a node in the tree below. Two <b>prunings</b> cut the tree: (1) if <code>currentSum</code> is already bigger than <code>n</code>, adding more positive numbers can only make it bigger, so the call returns at once; (2) the loop stops early when there are not enough bigger numbers left to finish a combination of <code>k</code>. <code>currentSum</code> is undone together with <code>path</code> because both describe the same choice: after the call, the next i must start from the same sum the path had before i was added.','<b>回溯。</b>一次放一个数来构造组合：<b>选择</b>一个数 i（加入 <code>path</code> 并加到 <code>currentSum</code>），再只用比 i 大的数递归<b>探索</b>，然后<b>撤销</b>这次选择，尝试下一个 i。每次调用都是下面这棵树里的一个节点。有两个<b>剪枝</b>：(1) 如果 <code>currentSum</code> 已经大于 <code>n</code>，再加正数只会更大，所以这次调用直接返回；(2) 如果剩下更大的数已经不够凑满 <code>k</code> 个，循环就提前结束。<code>currentSum</code> 要和 <code>path</code> 一起撤销，因为它们描述的是同一次选择：递归回来后，下一个 i 必须从加入 i 之前的那个和开始。'))+
+'<div class="legend">'+T('<span><b>Tree</b> = one node per call, labeled with the number chosen</span><span><b>Orange ring</b> = the call running now</span><span><b>Purple</b> = calls waiting on the stack</span><span><b>Green</b> = a combination that adds up to n</span><span><b>Gray ✗</b> = k numbers but the wrong sum</span><span><b>Dashed ✂</b> = pruned</span>','<span><b>树</b> = 每次调用一个节点，标着所选的数</span><span><b>橙色圈</b> = 正在运行的调用</span><span><b>紫色</b> = 在栈中等待的调用</span><span><b>绿色</b> = 和为 n 的组合</span><span><b>灰色 ✗</b> = 已有 k 个数但和不对</span><span><b>虚线 ✂</b> = 被剪枝</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>currentSum</small><strong id="vsum">–</strong></div><div><small>path</small><strong id="vpath" class="c3sv">–</strong></div><div><small>len(result)</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="kin">k</label><input id="kin" style="width:90px" value="3"></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:90px" value="7"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure step generator (no DOM). The tree has one node per call, created in call
+   (depth-first) order. To keep the drawing readable, calls that end at once are
+   grouped: a run of numbers i whose call returns at the first "if" (sum too big)
+   becomes one dashed node, and at the last level a run of full-length paths whose
+   sum is too small becomes one gray node. Each group is one step. */
+const C3_MAX_NODES=60;
+function buildC3Steps(k,n){
+  const show=a=>'['+a.join(', ')+']';
+  const nodes=[],out=[],result=[];
+  const stack=[];
+  let st={line:1,tag:'',msg:'',path:[],sum:0,stack:[],shown:0,focus:null,result:[],strip:null,ghost:null,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const add=o=>{o.id=nodes.length;nodes.push(o);return o};
+  const endOf=len=>9-(k-len)+2;           /* range end (exclusive) */
+  const rangeTxt=(a,b)=>'range('+a+', '+b+')';
+  const pruneTxt=(len,end)=>{
+    const need=k-len;                      /* numbers still needed, including i */
+    if(end>9)return T('Nothing is cut here: i can go all the way to 9.','这里没有剪掉什么：i 可以一直取到 9。');
+    return T('It stops at '+(end-1)+', not 9 (prune 2): after choosing i the path still needs '+(need-1)+' more number'+(need-1===1?'':'s')+', all bigger than i, and 9 is the largest, so i = '+end+' or more could never finish.','只到 '+(end-1)+' 而不是 9（剪枝 2）：选了 i 之后路径还需要 '+(need-1)+' 个比 i 大的数，而最大只有 9，所以 i ≥ '+end+' 永远凑不满。');
+  };
+  push({line:1,tag:T('The problem','题目'),msg:T('Find every set of <b>'+k+'</b> different numbers from 1 to 9 that add up to <b>'+n+'</b>. We will build each set one number at a time and back up whenever a choice cannot work.','找出所有由 1 到 9 中 <b>'+k+'</b> 个不同数字组成、和为 <b>'+n+'</b> 的组合。我们一次放一个数，一旦某个选择行不通就退回去。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>result = []</b> is an empty list. Each combination we find is appended to it.','<b>result = []</b> 是一个空列表，找到的每个组合都会追加进去。')});
+  const root=add({parent:null,depth:0,kind:'root',path:[],sum:0});
+  stack.push(root.id);
+  const rEnd=endOf(0);
+  push({line:3,tag:T('First call','第一次调用'),shown:nodes.length,stack:stack.slice(),strip:{start:1,end:rEnd,tried:[],lo:null,hi:null},
+    msg:T('Call <b>self.backtracking</b> (a method of the same object, hence <code>self.</code>) with targetSum = '+n+', k = '+k+', currentSum = 0, startIndex = 1 and an empty path <code>[]</code>. This call is the root of the tree.','调用 <b>self.backtracking</b>（同一个对象的方法，所以写 <code>self.</code>），参数是 targetSum = '+n+'、k = '+k+'、currentSum = 0、startIndex = 1，以及空路径 <code>[]</code>。这次调用就是树根。')});
+  push({line:13,tag:T('Loop range','循环范围'),msg:T('0 ≤ '+n+' and the path is empty, so neither <code>if</code> returns. The loop is <b>'+rangeTxt(1,rEnd)+'</b>: range(a, b) counts a, a+1, …, b − 1 and stops <i>before</i> b, so i = 1 … '+(rEnd-1)+'. '+pruneTxt(0,rEnd),'0 ≤ '+n+' 且路径为空，两个 <code>if</code> 都不返回。循环是 <b>'+rangeTxt(1,rEnd)+'</b>：range(a, b) 依次取 a、a+1、…、b − 1，在 b <i>之前</i>停下，所以 i = 1 … '+(rEnd-1)+'。'+pruneTxt(0,rEnd))});
+  let firstChoose=true,firstUndo=true,firstHit=true,firstCut=true,firstMiss=true;
+  function rec(node,cs,si,path){
+    const len=path.length,end=endOf(len),leaf=len+1===k;
+    const tried=[];
+    const strip=extra=>({start:si,end,tried:tried.slice(),lo:null,hi:null,...extra});
+    let i=si;
+    while(i<end){
+      if(cs+i>n){
+        const hi=end-1;
+        const g=add({parent:node.id,depth:len+1,kind:'cut',lo:i,hi,path:path.slice(),sumLo:cs+i,sumHi:cs+hi});
+        const list=[];for(let j=i;j<=hi;j++)list.push(j);
+        push({line:8,tag:T('Prune 1','剪枝 1'),shown:nodes.length,focus:g.id,ghost:[i,hi],strip:strip({lo:i,hi,kind:'cut'}),
+          msg:T((i===hi?'Try i = <b>'+i+'</b>: ':'Try i = <b>'+list.join(', ')+'</b>: ')+'currentSum would be '+(i===hi?'<b>'+(cs+i)+'</b>':'<b>'+(cs+i)+'</b> … <b>'+(cs+hi)+'</b>')+', more than n = '+n+', so '+(i===hi?'that call returns':'each call returns')+' right away at the first <code>if</code>.'+(firstCut?' This is <b>prune 1</b>: adding more positive numbers can only make the sum bigger, so nothing below can work.':'')+(i<hi?' (The loop still makes these calls one by one; they are drawn as one node.)':''),
+            (i===hi?'试 i = <b>'+i+'</b>：':'试 i = <b>'+list.join('、')+'</b>：')+'currentSum 会是 '+(i===hi?'<b>'+(cs+i)+'</b>':'<b>'+(cs+i)+'</b> … <b>'+(cs+hi)+'</b>')+'，大于 n = '+n+'，所以'+(i===hi?'这次调用':'每次调用')+'在第一个 <code>if</code> 就直接返回。'+(firstCut?'这就是<b>剪枝 1</b>：再加正数只会让和更大，下面不可能有解。':'')+(i<hi?'（循环仍然逐个调用它们，这里画成一个节点。）':''))});
+        firstCut=false;
+        for(let j=i;j<=hi;j++)tried.push(j);
+        break;
+      }
+      if(leaf&&cs+i<n){
+        let j=i;while(j+1<end&&cs+j+1<n)j++;
+        const g=add({parent:node.id,depth:len+1,kind:'miss',lo:i,hi:j,path:path.slice(),sumLo:cs+i,sumHi:cs+j});
+        const ex='['+path.concat([i]).join(', ')+']';
+        push({line:12,tag:T('Wrong sum','和不对'),shown:nodes.length,focus:g.id,ghost:[i,j],strip:strip({lo:i,hi:j,kind:'miss'}),
+          msg:T((i===j?'Try i = <b>'+i+'</b>':'Try i = <b>'+i+'</b> … <b>'+j+'</b>')+': the path, e.g. '+ex+', now has k = '+k+' numbers, but its sum '+(i===j?'<b>'+(cs+i)+'</b> is':'(<b>'+(cs+i)+'</b> … <b>'+(cs+j)+'</b>) is')+' less than '+n+'. The second <code>if</code> is true, the inner one is false, so the call just returns.'+(firstMiss?' (Each call still adds i, returns, and undoes it; they are drawn as one node.)':''),
+            (i===j?'试 i = <b>'+i+'</b>':'试 i = <b>'+i+'</b> … <b>'+j+'</b>')+'：路径（如 '+ex+'）已经有 k = '+k+' 个数，但和'+(i===j?' <b>'+(cs+i)+'</b>':'（<b>'+(cs+i)+'</b> … <b>'+(cs+j)+'</b>）')+'小于 '+n+'。第二个 <code>if</code> 成立，里面的不成立，调用直接返回。'+(firstMiss?'（每次调用仍会加上 i、返回、再撤销，这里画成一个节点。）':''))});
+        firstMiss=false;
+        for(let t=i;t<=j;t++)tried.push(t);
+        i=j+1;continue;
+      }
+      /* choose i */
+      const np=path.concat([i]);
+      push({line:15,tag:T('Choose','选择'),path:np,sum:cs+i,focus:null,ghost:null,strip:strip({lo:i,hi:i,kind:'try'}),
+        msg:T('Choose i = <b>'+i+'</b>: <code>currentSum += i</code> makes it '+cs+' + '+i+' = <b>'+(cs+i)+'</b>, and <code>path.append(i)</code> adds '+i+' to the end of the list: '+show(np)+'.'+(firstChoose?' (<code>a += b</code> is short for <code>a = a + b</code>.)':''),
+          '选择 i = <b>'+i+'</b>：<code>currentSum += i</code> 让它变成 '+cs+' + '+i+' = <b>'+(cs+i)+'</b>，<code>path.append(i)</code> 把 '+i+' 加到列表末尾：'+show(np)+'。'+(firstChoose?'（<code>a += b</code> 是 <code>a = a + b</code> 的简写。）':''))});
+      firstChoose=false;
+      if(leaf){
+        /* cs + i === n : a hit */
+        const h=add({parent:node.id,depth:len+1,kind:'hit',lo:i,hi:i,path:np,sum:cs+i});
+        stack.push(h.id);
+        result.push(np.slice());
+        push({line:11,tag:T('Found one','找到一个'),shown:nodes.length,stack:stack.slice(),focus:h.id,result:result.map(r=>r.slice()),
+          msg:T('Call with path '+show(np)+': the sum '+(cs+i)+' is not too big, the path has k = '+k+' numbers, and '+(cs+i)+' == '+n+'. <b>result.append(path[:])</b> saves it.'+(firstHit?' <code>path[:]</code> is a slice of the whole list, i.e. a <b>copy</b>. Appending <code>path</code> itself would store the one shared list, which the later <code>pop()</code> calls empty out again.':''),
+            '用路径 '+show(np)+' 调用：和 '+(cs+i)+' 不算大，路径已有 k = '+k+' 个数，并且 '+(cs+i)+' == '+n+'。<b>result.append(path[:])</b> 把它保存下来。'+(firstHit?'<code>path[:]</code> 是整个列表的切片，也就是一个<b>副本</b>。如果直接追加 <code>path</code>，存进去的是同一个共享列表，之后的 <code>pop()</code> 又会把它清空。':''))});
+        firstHit=false;
+        stack.pop();
+      }else{
+        const c=add({parent:node.id,depth:len+1,kind:'call',lo:i,hi:i,path:np,sum:cs+i});
+        stack.push(c.id);
+        const cEnd=endOf(len+1);
+        push({line:13,tag:T('Go deeper','深入一层'),shown:nodes.length,stack:stack.slice(),focus:null,strip:{start:i+1,end:cEnd,tried:[],lo:null,hi:null},
+          msg:T('Call backtracking with path '+show(np)+', currentSum '+(cs+i)+' and startIndex '+(i+1)+' (only numbers bigger than '+i+', so no number is used twice). '+(cs+i)+' ≤ '+n+' and the path has '+(len+1)+' &lt; '+k+' numbers, so neither <code>if</code> returns. The loop is <b>'+rangeTxt(i+1,cEnd)+'</b>, i = '+(i+1)+' … '+(cEnd-1)+'. '+pruneTxt(len+1,cEnd),
+            '用路径 '+show(np)+'、currentSum '+(cs+i)+'、startIndex '+(i+1)+' 调用 backtracking（只取比 '+i+' 大的数，所以不会重复使用）。'+(cs+i)+' ≤ '+n+'，路径只有 '+(len+1)+' &lt; '+k+' 个数，两个 <code>if</code> 都不返回。循环是 <b>'+rangeTxt(i+1,cEnd)+'</b>，i = '+(i+1)+' … '+(cEnd-1)+'。'+pruneTxt(len+1,cEnd))});
+        rec(c,cs+i,i+1,np);
+        stack.pop();
+      }
+      tried.push(i);
+      push({line:18,tag:T('Undo','撤销'),path:path.slice(),sum:cs,stack:stack.slice(),focus:null,ghost:null,strip:strip({}),
+        msg:T('Back in the call with path '+show(path)+'. Undo the choice: <code>currentSum -= i</code> gives '+(cs+i)+' − '+i+' = <b>'+cs+'</b>, and <code>path.pop()</code> removes the last item, '+i+', so path is '+show(path)+' again.'+(firstUndo?' Why both? <code>currentSum</code> is a plain number that belongs to this call, so it must be put back before the next i. <code>path</code> is one list shared by every call, so <code>pop()</code> is the only way to take '+i+' out of it. That undo is the "back" in backtracking.':''),
+          '回到路径为 '+show(path)+' 的调用。撤销这次选择：<code>currentSum -= i</code> 得到 '+(cs+i)+' − '+i+' = <b>'+cs+'</b>，<code>path.pop()</code> 删掉最后一项 '+i+'，path 又变回 '+show(path)+'。'+(firstUndo?'为什么两个都要撤销？<code>currentSum</code> 是这次调用自己的一个数，必须在试下一个 i 之前改回来；<code>path</code> 是所有调用共享的同一个列表，只能用 <code>pop()</code> 把 '+i+' 拿掉。这个撤销就是“回溯”里的“回”。':''))});
+      firstUndo=false;
+      i++;
+    }
+  }
+  rec(root,0,1,[]);
+  stack.pop();
+  push({line:4,tag:T('Done','完成'),path:[],sum:0,stack:[],focus:null,ghost:null,strip:null,done:true,result:result.map(r=>r.slice()),
+    msg:result.length?T('The tree is fully explored. Return <b>'+show(result.map(show))+'</b>: '+result.length+' combination'+(result.length>1?'s':'')+'.','整棵树都探索完了。返回 <b>'+show(result.map(show))+'</b>：共 '+result.length+' 个组合。'):T('The tree is fully explored and nothing added up to '+n+'. Return <b>[]</b>.','整棵树都探索完了，没有和为 '+n+' 的组合。返回 <b>[]</b>。')});
+  return {steps:out,nodes,result};
+}
+/* GENERATOR-END */
+
+function mountC3(root){
+  const SW=40,DY=66,NR=17,CELL=42;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=C3_TEMPLATE;
+  $q('code').innerHTML=C3_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],nodes=[],cur=0,timer=null,K=3,N=7,W=0,H=0,TY=0,pos=[],nodeEls=[],badgeEls=[],edgeEls=[],chEls=[],pathEls=[],sumEl,capEl,stackEl,resEl,resHd;
+
+  function layout(){
+    /* leaves get consecutive slots in call order; parents sit above the middle of their children */
+    const kids=nodes.map(()=>[]);nodes.forEach(nd=>{if(nd.parent!==null)kids[nd.parent].push(nd.id)});
+    let slot=0;pos=[];
+    const place=id=>{
+      if(!kids[id].length){pos[id]={x:slot*SW+SW/2};slot++;return}
+      kids[id].forEach(place);
+      pos[id]={x:(pos[kids[id][0]].x+pos[kids[id][kids[id].length-1]].x)/2};
+    };
+    place(0);
+    return slot;
+  }
+
+  function setup(k,n){
+    stop();
+    K=k;N=n;
+    const g=buildC3Steps(k,n);steps=g.steps;nodes=g.nodes;cur=0;
+    const leaves=layout();
+    const treeW=leaves*SW;
+    W=Math.max(treeW+40,780);
+    TY=Math.max(150,46+(k+2)*31+30);
+    const maxDepth=Math.max(...nodes.map(d=>d.depth));
+    const resY=TY+maxDepth*DY+48;
+    H=resY+46;
+    const TX=(W-treeW)/2;
+    nodes.forEach(nd=>{pos[nd.id].x+=TX;pos[nd.id].y=TY+nd.depth*DY});
+    let h='';
+    h+='<div class="rowlabel" style="top:12px">'+T('<b>choices</b>i = 1 … 9','<b>可选数</b>i = 1 … 9')+'</div>';
+    h+='<div class="rowlabel" style="top:66px">'+T('<b>path</b>current picks','<b>path</b>当前选择')+'</div>';
+    h+='<div class="c3cap" id="c3cap" style="left:90px;top:-4px"></div>';
+    h+='<div class="c3cap c3sum" id="c3sum" style="left:'+(96+k*CELL)+'px;top:76px"></div>';
+    h+='<div class="hhd" style="left:0;top:'+(resY+6)+'px">result</div>';
+    stage.innerHTML=h;
+    capEl=$q('c3cap');sumEl=$q('c3sum');
+    chEls=[];for(let i=1;i<=9;i++){const d=document.createElement('div');d.className='acell c3s';d.textContent=i;d.style.transform='translate('+(90+(i-1)*CELL)+'px,14px)';stage.appendChild(d);chEls[i]=d}
+    pathEls=[];for(let j=0;j<k;j++){const d=document.createElement('div');d.className='acell c3s empty';d.style.transform='translate('+(90+j*CELL)+'px,68px)';stage.appendChild(d);pathEls[j]=d}
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',W);svg.setAttribute('height',H);
+    edgeEls=[];
+    nodes.forEach(nd=>{
+      if(nd.parent===null)return;
+      const p=pos[nd.parent],c=pos[nd.id];
+      const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+      l.setAttribute('x1',p.x);l.setAttribute('y1',p.y+NR);l.setAttribute('x2',c.x);l.setAttribute('y2',c.y-NR);
+      svg.appendChild(l);edgeEls[nd.id]=l;
+    });
+    stage.appendChild(svg);
+    nodeEls=[];badgeEls=[];
+    nodes.forEach(nd=>{
+      const d=document.createElement('div');
+      const lab=nd.kind==='root'?'[ ]':(nd.lo===nd.hi?String(nd.lo):nd.lo+'–'+nd.hi);
+      d.className='tnode c3n';d.textContent=lab;
+      d.style.transform='translate('+(pos[nd.id].x-NR)+'px,'+(pos[nd.id].y-NR)+'px)';
+      stage.appendChild(d);nodeEls[nd.id]=d;
+      const b=document.createElement('div');b.className='c3b';
+      b.textContent=nd.kind==='cut'?'✂':nd.kind==='miss'?'✗':'Σ'+nd.sum;
+      if(nd.kind==='hit')b.classList.add('hit');if(nd.kind==='cut')b.classList.add('cut');
+      b.style.left=(pos[nd.id].x-30)+'px';b.style.top=(pos[nd.id].y+NR+2)+'px';
+      stage.appendChild(b);badgeEls[nd.id]=b;
+    });
+    stackEl=document.createElement('div');stackEl.className='istack c3stk';stackEl.style.left=(W-214)+'px';stackEl.style.top='0px';stage.appendChild(stackEl);
+    resEl=document.createElement('div');resEl.className='c3res';resEl.style.left='70px';resEl.style.top=resY+'px';stage.appendChild(resEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/W);
+    stage.style.width=W+'px';stage.style.height=H+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(H*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const top=s.stack.length?s.stack[s.stack.length-1]:null;
+    nodes.forEach(nd=>{
+      const e=nodeEls[nd.id],b=badgeEls[nd.id],ed=edgeEls[nd.id];
+      const vis=nd.id<s.shown;
+      e.style.opacity=vis?1:0;b.style.opacity=vis?1:0;if(ed)ed.style.opacity=vis?1:0;
+      let c='tnode c3n'+(nd.lo!==nd.hi&&nd.kind!=='root'?' c3g':'');
+      if(nd.kind==='hit')c+=' ok';
+      else if(nd.kind==='miss')c+=' dim';
+      else if(nd.kind==='cut')c+=' c3cut';
+      else if(nd.id===top)c+=' act ring';
+      else if(s.stack.includes(nd.id))c+=' win';
+      if(nd.id===s.focus||(nd.kind==='hit'&&nd.id===top))c+=' ring';
+      e.className=c;
+      if(ed)ed.setAttribute('class','tedge'+(nd.kind==='cut'?' c3cut':'')+(vis&&(nd.id===top||nd.id===s.focus)?' act':(nd.kind==='hit'?' ok':'')));
+    });
+    /* choices strip */
+    const sp=s.strip;
+    capEl.textContent=sp?'range('+sp.start+', '+sp.end+')':'';
+    for(let i=1;i<=9;i++){
+      let c='acell c3s';
+      if(!sp)c+=' dim';
+      else if(sp.lo!==null&&i>=sp.lo&&i<=sp.hi)c+=sp.kind==='cut'?' act c3red':' act';
+      else if(i<sp.start)c+=' dim';
+      else if(i>=sp.end)c+=' c3k';
+      else if(sp.tried.includes(i))c+=' alt';
+      chEls[i].className=c;
+    }
+    /* path */
+    for(let j=0;j<K;j++){
+      const e=pathEls[j];
+      if(j<s.path.length){e.className='acell c3s ok';e.textContent=s.path[j]}
+      else if(s.ghost&&j===s.path.length){e.className='acell c3s c3gh';e.textContent=s.ghost[0]===s.ghost[1]?s.ghost[0]:s.ghost[0]+'–'+s.ghost[1]}
+      else{e.className='acell c3s empty';e.textContent=''}
+    }
+    sumEl.innerHTML=s.strip||s.done?'currentSum = <b>'+s.sum+'</b> · n = '+N:'';
+    /* call stack */
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    const fr=s.stack.slice().reverse();
+    fr.forEach((id,q)=>{const nd=nodes[id];h+='<div class="fr'+(q===0?' top':'')+'">backtracking(['+nd.path.join(',')+'], '+nd.sum+')</div>'});
+    h+='<div class="fr base">combinationSum3('+K+', '+N+')</div>';
+    stackEl.innerHTML=h;
+    resEl.innerHTML=s.result.length?s.result.map(r=>'<span class="hent ok c3chip">['+r.join(', ')+']</span>').join(''):'<span class="c3none">[ ]</span>';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vsum').textContent=s.strip||s.done?s.sum:'–';
+    $q('vpath').textContent=s.strip||s.done?'['+s.path.join(', ')+']':'–';
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=k<1?'–':s.result.length;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic: k = 3, n = 7','经典：k = 3，n = 7'),3,7],
+    [T('Three answers: k = 3, n = 9','三个答案：k = 3，n = 9'),3,9],
+    [T('Several pairs: k = 2, n = 10','好几对：k = 2，n = 10'),2,10],
+    [T('Only one pair: k = 2, n = 17','只有一对：k = 2，n = 17'),2,17],
+    [T('Impossible: k = 4, n = 1','不可能：k = 4，n = 1'),4,1]
+  ];
+  const int=t=>{t=String(t).trim().replace(/−/g,'-');return /^-?\d+$/.test(t)?parseInt(t,10):null};
+  function runInputs(){
+    const k=int($q('kin').value),n=int($q('nin').value);
+    if(k===null||k<1||k>4){$q('err').textContent=T('k must be a whole number from 1 to 4.','k 必须是 1 到 4 之间的整数。');return false}
+    if(n===null||n<1||n>30){$q('err').textContent=T('n must be a whole number from 1 to 30.','n 必须是 1 到 30 之间的整数。');return false}
+    const size=buildC3Steps(k,n).nodes.length;
+    if(size>C3_MAX_NODES){
+      let m=0;while(m<30&&buildC3Steps(k,m+1).nodes.length<=C3_MAX_NODES)m++;
+      $q('err').textContent=T('k = '+k+' and n = '+n+' would draw '+size+' tree nodes, too many to show clearly. For k = '+k+', pick n from 1 to '+m+'.','k = '+k+'、n = '+n+' 会画出 '+size+' 个树节点，太多了看不清。k = '+k+' 时请选 1 到 '+m+' 之间的 n。');
+      return false;
+    }
+    $q('err').textContent='';setup(k,n);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['kin','nin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,i)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(i===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('kin').value=p[1];$q('nin').value=p[2];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountC3(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

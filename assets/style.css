@@ -727,3 +727,97 @@ h2.sec{font:600 22px Fraunces,serif;margin:36px 0 4px}
 .ptr.jgcov span{background:#6f9a5a}
 .ptr.jgcov.down span:after{border-top-color:#6f9a5a}
 @media(prefers-reduced-motion:reduce){.jgband{transition-duration:.01s}.jgarc.new{animation:none}}
+
+/* ---------- 17 letter combinations ---------- */
+.tnode.lcsm{width:26px;height:26px;font-size:11px;box-shadow:0 2px 0 var(--l),0 0 0 2px var(--ring)}
+.rowlabel.lclv{width:100px;font:500 11.5px/1.3 'JetBrains Mono',monospace;color:var(--ink)}
+.rowlabel.lclv span{display:block;color:var(--muted);font-weight:400}
+.lcleaf{position:absolute;left:0;top:0;width:40px;text-align:center;font:500 10px 'JetBrains Mono',monospace;color:#56703f;transition:opacity .3s;pointer-events:none}
+.lcnote{position:absolute;font:400 13px 'JetBrains Mono',monospace;color:var(--muted);transition:opacity .3s}
+.lckey{position:absolute;left:0;top:0;width:46px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:background .3s,border-color .3s,box-shadow .3s}
+.lckey b{font:600 14px 'JetBrains Mono',monospace;color:var(--ink)}
+.lckey span{font:400 9px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.04em;min-height:9px}
+.lckey.in{border-color:#d9b98f;background:#fbf3e7}
+.lckey.on{background:#f4a67e;border-color:#e0875c;box-shadow:0 0 0 3px rgba(217,130,90,.25)}
+.lckey.on span{color:var(--ink)}
+
+/* ---------- 216 combination sum III ---------- */
+.acell.c3s{width:36px;height:36px;font-size:13px;border-radius:8px}
+.acell.c3k{--t:transparent;--l:transparent;border-style:dashed;color:#bfae9b}
+.acell.c3k::after{content:"✂";position:absolute;top:-10px;right:-6px;font-size:11px;color:#c0613f}
+.acell.c3red{--t:#f2c1ae;--l:#d99a80}
+.acell.c3gh{--t:transparent;--l:transparent;border-style:dashed;border-color:var(--accent);color:var(--accent);font-size:11px}
+.tnode.c3n{width:34px;height:34px;font-size:12px}
+.tnode.c3g{font-size:10px;letter-spacing:-.02em}
+.tnode.c3cut{--t:#fbeee8;--l:transparent;border:1.5px dashed #d08a6c;color:#b4452a}
+.tedge.c3cut{stroke:#d08a6c;stroke-dasharray:4 4}
+.c3b{position:absolute;width:60px;text-align:center;font:500 10.5px 'JetBrains Mono',monospace;color:var(--muted);transition:opacity .3s;pointer-events:none}
+.c3b.hit{color:#56703f;font-weight:600}
+.c3b.cut{color:#b4452a}
+.c3cap{position:absolute;font:500 11.5px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap}
+.c3sum b{color:var(--ink)}
+.istack.c3stk{width:210px}
+.c3res{position:absolute;display:flex;flex-wrap:wrap;gap:8px;max-width:700px}
+.c3res .hent.c3chip{position:static}
+.c3none{font:500 12px 'JetBrains Mono',monospace;color:var(--muted);line-height:30px}
+.state strong.c3sv{font-size:22px;line-height:1.55}
+@media(prefers-reduced-motion:reduce){.c3b{transition-duration:.01s}}
+
+/* ---------- 39 combination sum ---------- */
+.state strong.cssm{font-size:22px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnode.csn{width:40px;height:40px;font-size:13px}
+.tnode.cscut{--t:transparent;--l:transparent;border:1.5px dashed #c9a08a;color:#b4452a;font-size:11px;font-weight:500}
+.tedge.cscut{stroke:#c9a08a;stroke-dasharray:4 4}
+.cssum{position:absolute;left:0;top:0;width:60px;text-align:center;font:400 10px 'JetBrains Mono',monospace;color:var(--muted);transition:opacity .3s;pointer-events:none}
+.cssum.hit{color:#56703f;font-weight:600}
+.cssum.cut{color:#b4452a}
+.cstgt,.cstot{position:absolute;left:0;font:500 13px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap}
+.cstgt b,.cstot b{color:var(--ink);font-weight:600}
+.cstot{top:0;transition:transform .45s cubic-bezier(.5,0,.2,1)}
+.csempty{position:absolute;font:500 13px 'JetBrains Mono',monospace;color:var(--muted)}
+
+
+/* ---------- 46 permutations ---------- */
+.acell.pm-flag{font-size:11px;font-weight:500}
+.acell.pm-skip{--ring:#c0533a}
+.tnode.pm-root{font-size:12px;font-weight:500}
+.pm-leaf{position:absolute;text-align:center;font:500 10.5px 'JetBrains Mono',monospace;color:#56703f;white-space:nowrap;transition:opacity .3s}
+.state strong.pm-small{font-size:20px;line-height:1.35;padding-top:8px}
+
+/* ---------- 51 N-Queens ---------- */
+.nqsq{position:absolute;display:flex;align-items:center;justify-content:center;background:#f6e8d3;font:400 30px/1 Georgia,serif;color:#3a2a1c;box-shadow:inset 0 0 0 0 transparent;transition:background .3s,box-shadow .25s}
+.nqsq.dk{background:#e3cba9}
+.nqsq.scan{background:#f8d2bc}
+.nqsq.dk.scan{background:#efc0a6}
+.nqsq.test{background:#f4a67e}
+.nqsq.safe{box-shadow:inset 0 0 0 3px #86a672;background:#dcebcf}
+.nqsq.block{background:#e98e7d;box-shadow:inset 0 0 0 3px #b4452a}
+.nqsq.x span{font:600 18px Inter,sans-serif;color:#b4452a;opacity:.7}
+.nqsq.qn span{font-size:32px;line-height:1;color:#3a2a1c}
+.nqsq.block.qn span{color:#7a1f0e}
+.nqlv{position:absolute;width:52px;text-align:right;font:400 11px 'JetBrains Mono',monospace;color:var(--muted)}
+.tnode.nqtn{width:24px;height:24px;font-size:11px;box-shadow:0 2px 0 var(--l),0 0 0 2px var(--ring)}
+.nqhid{opacity:0!important}
+.istack.nqstk{width:220px}
+.nqsols{position:absolute;display:flex;flex-wrap:wrap;gap:8px}
+.nqmini{display:grid;gap:0;padding:4px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.nqmini i{display:block;width:12px;height:12px;background:#f6e8d3}
+.nqmini i.dk{background:#e3cba9}
+.nqmini i.q{background:#86a672;border-radius:50%;box-shadow:inset 0 0 0 2px #f6e8d3}
+.nqmini i.dk.q{box-shadow:inset 0 0 0 2px #e3cba9}
+.nqnone{font:500 13px 'JetBrains Mono',monospace;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.nqsq{transition-duration:.01s}}
+
+
+/* ---------- 77 combinations ---------- */
+.cb-modes{margin:0 0 10px}
+.tnode.cb-n{width:34px;height:34px;font-size:12.5px}
+.tnode.cb-cut{--t:transparent;--l:transparent;border:1.5px dashed #c9b8a3;color:#a89886;box-shadow:none}
+.tedge.cb-cutedge{stroke:#c9b8a3;stroke-dasharray:4 4;stroke-width:1.6}
+.cb-scis{font:600 12px Inter,sans-serif;fill:#b4452a;text-anchor:middle;transition:opacity .3s}
+.cb-plab{position:absolute;text-align:center;font:500 9.5px 'JetBrains Mono',monospace;color:#56703f;transition:opacity .3s;white-space:nowrap}
+.cb-res{position:absolute;display:flex;flex-wrap:wrap;gap:6px}
+.cb-res .hent{position:relative;transform:none;height:28px}
+.cb-none{font:500 13px 'JetBrains Mono',monospace;color:var(--muted);padding:5px 2px}
+.istack.cb-stack{width:230px}
+.state strong.cb-small{font-size:22px;line-height:1.55}

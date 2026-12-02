@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permutations · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='46';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const PM_CODE=[
+K('class')+' Solution:',
+'    '+K('def')+' permute(self, nums):',
+'        result = []'+C(T('collects every permutation','收集所有排列')),
+'        self.backtracking(nums, [], ['+K('False')+'] * '+N('len')+'(nums), result)'+C(T('[False] * 3 = [False, False, False]','[False] * 3 = [False, False, False]')),
+'        '+K('return')+' result',
+'',
+'    '+K('def')+' backtracking(self, nums, path, used, result):',
+'        '+K('if')+' '+N('len')+'(path) == '+N('len')+'(nums):'+C(T('path holds every number','path 已包含所有数字')),
+'            result.append(path[:])'+C(T('save a COPY of path','保存 path 的副本')),
+'            '+K('return'),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('len')+'(nums)):'+C(T('always from 0: order matters','每次都从 0 开始：顺序有关')),
+'            '+K('if')+' used[i]:'+C(T('nums[i] is already in path','nums[i] 已经在 path 里')),
+'                '+K('continue'),
+'            used[i] = '+K('True')+C(T('choose nums[i]','选择 nums[i]')),
+'            path.append(nums[i])',
+'            self.backtracking(nums, path, used, result)'+C(T('go one level deeper','进入下一层')),
+'            path.pop()'+C(T('undo the choice','撤销选择')),
+'            used[i] = '+K('False')+C(T('undo the mark too','同时撤销标记'))
+];
+
+const PM_TEMPLATE=
+'<div class="eyebrow">'+T('Backtracking','回溯')+' · LeetCode 46</div>'+
+'<h1>'+T('Permutations','全排列')+'</h1>'+
+UI.statement(T('Given an array <code>nums</code> of distinct integers, return all the possible permutations: every way to arrange all of its numbers in a row. You can return the answer in any order.','给定一个不含重复数字的数组 <code>nums</code>，返回它所有可能的全排列：把所有数字排成一行的每一种方式。答案可以按任意顺序返回。'),
+  {input:'nums = [1,2,3]',output:'[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]',explain:T('3 numbers can be arranged in 3 × 2 × 1 = 6 ways.','3 个数字有 3 × 2 × 1 = 6 种排法。')})+
+UI.approach_(T('<b>Backtracking.</b> Build a permutation one position at a time. At each level, try every number that is not used yet: <b>append</b> it to <code>path</code>, recurse to fill the next position, then <b>pop</b> it off again (the undo step) so the loop can try the next number. Unlike combinations, the loop starts from index 0 in every call, because order matters: [2, 1] is a different permutation from [1, 2]. A <code>used</code> list of True/False flags remembers which numbers are already in <code>path</code>. When <code>path</code> holds every number, save a copy with <code>path[:]</code>. There are n! permutations, so the time is O(n · n!).','<b>回溯。</b>一个位置一个位置地构造排列。每一层都尝试所有还没用过的数字：把它 <b>append</b> 到 <code>path</code>，递归去填下一个位置，然后再把它 <b>pop</b> 掉（撤销），让循环去试下一个数字。和组合不同，每次调用的循环都从下标 0 开始，因为顺序有关：[2, 1] 和 [1, 2] 是不同的排列。<code>used</code> 是一列 True/False 标记，记录哪些数字已经在 <code>path</code> 里。当 <code>path</code> 包含所有数字时，用 <code>path[:]</code> 保存一份副本。排列共有 n! 个，所以时间是 O(n · n!)。'))+
+'<div class="legend">'+T('<span><b>Tree node</b> = one call; its label is the number it chose</span><span><b>Orange</b> = the running call</span><span><b>Purple</b> = waiting on the call stack</span><span><b>Green</b> = finished, or a found permutation</span><span><b>Blue flag</b> = used[i] is True</span><span><b>Ring</b> = the i being checked</span>','<span><b>树的节点</b> = 一次调用；标签是它选的数字</span><span><b>橙色</b> = 正在运行的调用</span><span><b>紫色</b> = 在调用栈上等待</span><span><b>绿色</b> = 已结束，或找到的排列</span><span><b>蓝色标记</b> = used[i] 为 True</span><span><b>圆环</b> = 正在检查的 i</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>len(path)</small><strong id="vlen">–</strong></div><div><small>used</small><strong id="vused" class="pm-small">–</strong></div><div><small>len(result)</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">nums</label><input id="nin" style="width:260px" value="[1,2,3]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure helpers (no DOM), so they are easy to test.
+   parsePerm: text -> {nums} or {error}.
+   buildPermSteps: nums -> {steps, nodes}. nodes[k] = {id, parent, depth, val, i, vals}: one node per backtracking call,
+   in call order (id 0 is the root call with an empty path). */
+const PM_MAX=3;
+function parsePerm(text){
+  let t=String(text).replace(/[−–]/g,'-').trim();
+  if(t.startsWith('['))t=t.slice(1);
+  if(t.endsWith(']'))t=t.slice(0,-1);
+  t=t.trim();
+  if(!t)return {error:T('Enter 1 to 3 distinct integers, like 1, 2, 3.','请输入 1 到 3 个互不相同的整数，例如 1, 2, 3。')};
+  const parts=t.split(/[\s,]+/).filter(Boolean);
+  if(!parts.every(p=>/^-?\d+$/.test(p)))return {error:T('Use whole numbers separated by commas, like 1, 2, 3.','请使用以逗号分隔的整数，例如 1, 2, 3。')};
+  const nums=parts.map(Number);
+  if(!nums.every(v=>v>=-9&&v<=9))return {error:T('Each number must be between −9 and 9.','每个数字必须在 −9 到 9 之间。')};
+  if(nums.length>PM_MAX)return {error:T('Use at most 3 numbers so the decision tree fits on screen: 4 numbers already make 65 calls and 24 permutations.','最多 3 个数字，这样决策树才放得下：4 个数字就有 65 次调用和 24 个排列。')};
+  if(new Set(nums).size!==nums.length)return {error:T('The numbers must be distinct (LeetCode 46 guarantees this; repeated numbers would give repeated permutations).','数字必须互不相同（LeetCode 46 保证这一点；重复的数字会产生重复的排列）。')};
+  return {nums};
+}
+
+function buildPermSteps(nums){
+  const n=nums.length;
+  const L=a=>'['+a.join(', ')+']';
+  const FLAGS=u=>'['+u.map(b=>b?'True':'False').join(', ')+']';
+  const nodes=[];
+  const out=[];
+  let st={line:1,tag:'',msg:'',path:[],pathI:[],used:Array(n).fill(false),result:[],stack:[],made:0,done:[],chk:null,chkKind:null,newRes:null,callStack:false,fin:false};
+  const push=p=>{st={...st,newRes:null,...p};out.push(st)};
+  let explainedCopy=false,explainedPop=false,explainedRange=false,explainedOrder=false;
+
+  push({line:1,tag:T('The problem','题目'),msg:T('List every ordering of '+L(nums)+'. A permutation uses each number exactly once, and the order counts: [1, 2] and [2, 1] are two different permutations.','列出 '+L(nums)+' 的所有排列方式。排列中每个数字恰好用一次，而且顺序有关：[1, 2] 和 [2, 1] 是两个不同的排列。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>result = []</b> is an empty list that will collect the permutations.','<b>result = []</b> 是一个空列表，用来收集排列。')});
+  nodes.push({id:0,parent:null,depth:0,val:null,i:null,vals:[]});
+  push({line:3,tag:T('Setup','初始化'),made:1,stack:[0],callStack:true,msg:T('Start the search with an empty <b>path</b> and <b>used = [False] * '+n+'</b>. Multiplying a list by '+n+' repeats it '+n+' times, so used = '+FLAGS(Array(n).fill(false))+': one flag per number, none used yet. Every call becomes a node in the decision tree; the root is the empty path.','用空的 <b>path</b> 和 <b>used = [False] * '+n+'</b> 开始搜索。列表乘以 '+n+' 会把它重复 '+n+' 次，所以 used = '+FLAGS(Array(n).fill(false))+'：每个数字一个标记，都还没用过。每次调用都是决策树里的一个节点；根节点就是空 path。')});
+
+  function rec(id){
+    const node=nodes[id];
+    const path=st.path;
+    if(path.length===n){
+      push({line:7,tag:T('Check','检查'),chk:null,chkKind:null,msg:T('path = '+L(path)+' has all '+n+' numbers: a complete permutation.','path = '+L(path)+' 已经包含全部 '+n+' 个数字：一个完整的排列。')});
+      const copy=path.slice();
+      push({line:8,tag:T('Save','保存'),result:st.result.concat([copy]),newRes:st.result.length,msg:explainedCopy?T('Save a copy: '+L(copy)+'. result now has '+(st.result.length+1)+'.','保存一份副本：'+L(copy)+'。result 现在有 '+(st.result.length+1)+' 个。'):T('Save <b>path[:]</b>, not path. A slice of the whole list makes a new list with the same numbers, '+L(copy)+'. Appending path itself would store the same list object, and the later pops would empty it out.','保存 <b>path[:]</b>，而不是 path。对整个列表切片会生成一个包含相同数字的新列表 '+L(copy)+'。如果直接 append path，存进去的是同一个列表对象，之后的 pop 会把它清空。')});
+      explainedCopy=true;
+      const stack=st.stack.slice(0,-1);
+      push({line:9,tag:T('Return','返回'),stack,done:st.done.concat([id]),msg:T('<b>return</b>: this call is finished. Go back to the caller, which will undo its last choice.','<b>return</b>：这次调用结束。回到调用者，它会撤销上一个选择。')});
+      return;
+    }
+    push({line:7,tag:T('Check','检查'),chk:null,chkKind:null,msg:T('path = '+L(path)+' has '+path.length+' number'+(path.length===1?'':'s')+', but a permutation needs '+n+', so keep choosing.','path = '+L(path)+' 有 '+path.length+' 个数字，但排列需要 '+n+' 个，所以继续选择。')});
+    let firstInLoop=true;
+    for(let i=0;i<n;i++){
+      let pre='';
+      if(!explainedRange){pre=T('<b>range(len(nums))</b> gives i = '+Array.from({length:n},(_,k)=>k).join(', ')+'. ','<b>range(len(nums))</b> 依次给出 i = '+Array.from({length:n},(_,k)=>k).join('、')+'。');explainedRange=true}
+      if(firstInLoop&&node.depth>=1&&!explainedOrder){pre+=T('This call starts its loop from i = 0 again, not after the last choice: in a permutation order matters, so a smaller index may come later. ','这次调用的循环又从 i = 0 开始，而不是从上一个选择之后开始：排列与顺序有关，下标小的数字也可以排在后面。');explainedOrder=true}
+      firstInLoop=false;
+      if(st.used[i]){
+        push({line:12,tag:T('Skip','跳过'),chk:i,chkKind:'skip',msg:pre+T('i = '+i+': <b>used['+i+'] is True</b>, because nums['+i+'] = '+nums[i]+' is already in path. <b>continue</b> jumps to the next i. This check is what stops a number from appearing twice.','i = '+i+'：<b>used['+i+'] 为 True</b>，因为 nums['+i+'] = '+nums[i]+' 已经在 path 里。<b>continue</b> 直接跳到下一个 i。正是这个检查让一个数字不会出现两次。')});
+        continue;
+      }
+      const used=st.used.slice();used[i]=true;
+      push({line:13,tag:T('Choose','选择'),chk:i,chkKind:'take',used,msg:pre+T('i = '+i+': used['+i+'] is False, so nums['+i+'] = '+nums[i]+' is free. Mark <b>used['+i+'] = True</b>.','i = '+i+'：used['+i+'] 为 False，所以 nums['+i+'] = '+nums[i]+' 可以用。标记 <b>used['+i+'] = True</b>。')});
+      const np=st.path.concat([nums[i]]),npi=st.pathI.concat([i]);
+      push({line:14,tag:T('Choose','选择'),path:np,pathI:npi,msg:T('<b>path.append('+nums[i]+')</b> adds it at the end: path = '+L(np)+'.','<b>path.append('+nums[i]+')</b> 把它加到末尾：path = '+L(np)+'。')});
+      const cid=nodes.length;
+      nodes.push({id:cid,parent:id,depth:node.depth+1,val:nums[i],i,vals:np.slice()});
+      push({line:15,tag:T('Recurse','递归'),made:nodes.length,stack:st.stack.concat([cid]),chk:null,chkKind:null,msg:T('Recurse with path = '+L(np)+': a new node in the tree. This call pauses here (it stays on the call stack) until the new call returns.','用 path = '+L(np)+' 递归：树中多了一个新节点。当前调用在这里暂停（留在调用栈上），直到新的调用返回。')});
+      rec(cid);
+      const pp=st.path.slice(0,-1),ppi=st.pathI.slice(0,-1);
+      push({line:16,tag:T('Undo','撤销'),path:pp,pathI:ppi,chk:i,chkKind:'take',msg:explainedPop?T('Back from the call. <b>path.pop()</b> removes '+nums[i]+': path = '+L(pp)+'.','调用返回了。<b>path.pop()</b> 删掉 '+nums[i]+'：path = '+L(pp)+'。'):T('Back from the call. <b>path.pop()</b> removes the last number, '+nums[i]+': path = '+L(pp)+'. This is the undo that makes backtracking work: the path is back to how it was before this choice, so the loop can try the next number in its place.','调用返回了。<b>path.pop()</b> 删掉最后一个数字 '+nums[i]+'：path = '+L(pp)+'。这就是让回溯成立的撤销：path 回到了做这个选择之前的样子，循环可以在这个位置试下一个数字。')});
+      explainedPop=true;
+      const uu=st.used.slice();uu[i]=false;
+      push({line:17,tag:T('Undo','撤销'),used:uu,msg:T('<b>used['+i+'] = False</b>: '+nums[i]+' is free again for the other branches. Undoing the mark is part of backtracking too.','<b>used['+i+'] = False</b>：'+nums[i]+' 又可以给其他分支用了。撤销标记也是回溯的一部分。')});
+    }
+    const stack=st.stack.slice(0,-1);
+    push({line:10,tag:T('Return','返回'),chk:null,chkKind:null,stack,done:st.done.concat([id]),msg:id===0?T('The root call has tried every first number, so the whole tree has been explored.','根调用已经试过每一个开头的数字，整棵树都搜索完了。'):T('The for loop has tried every i, so this call ends and returns to its caller.','for 循环已经试过所有 i，这次调用结束，返回给调用者。')});
+  }
+  rec(0);
+  const r=st.result;
+  push({line:4,tag:T('Done','完成'),callStack:false,fin:true,msg:T('Return <b>result</b>: '+r.length+' permutation'+(r.length===1?'':'s')+', '+r.map(L).join(', ')+'.','返回 <b>result</b>：共 '+r.length+' 个排列，'+r.map(L).join('、')+'。')});
+  return {steps:out,nodes};
+}
+/* GENERATOR-END */
+
+function mountPermutations(root){
+  const W=64,RH=78,TX=16,TY=34,NS=44,CW=56;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=PM_TEMPLATE;
+  $q('code').innerHTML=PM_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],nodes=[],nums=[],cur=0,timer=null,SW=0,SH=0,pos=[],nodeEls=[],edgeEls=[],leafEls=[],numEls=[],usedEls=[],pathEls=[],lastI=[],resBox,stackEl,BX=0,CX=0;
+  const L=a=>'['+a.join(', ')+']';
+
+  function layout(){
+    /* leaves get consecutive slots; a parent is centered over its first and last child */
+    const kids=nodes.map(()=>[]);nodes.forEach(nd=>{if(nd.parent!==null)kids[nd.parent].push(nd.id)});
+    let slot=0;pos=[];
+    (function place(id){
+      if(!kids[id].length){pos[id]={x:TX+slot*W+W/2,y:TY+nodes[id].depth*RH+NS/2};slot++;return}
+      kids[id].forEach(place);
+      const a=pos[kids[id][0]].x,b=pos[kids[id][kids[id].length-1]].x;
+      pos[id]={x:(a+b)/2,y:TY+nodes[id].depth*RH+NS/2};
+    })(0);
+    return Math.max(slot,2);
+  }
+
+  function setup(a){
+    stop();
+    nums=a;const g=buildPermSteps(a);steps=g.steps;nodes=g.nodes;cur=0;
+    const leaves=layout(),n=a.length;
+    const treeW=TX*2+leaves*W,treeH=TY+n*RH+NS+30;
+    BX=treeW+36;CX=BX+Math.max(n*CW,210)+28;
+    SW=CX+170;
+    const resRows=Math.ceil(Math.max(1,steps[steps.length-1].result.length)/2);
+    SH=Math.max(treeH,276+resRows*38+12,300);
+    let h='<div class="sqlab" style="left:'+TX+'px;top:4px"><b>'+T('Decision tree','决策树')+'</b></div>';
+    h+='<div class="sqlab" style="left:'+BX+'px;top:4px"><b>nums</b></div>';
+    h+='<div class="sqlab" style="left:'+BX+'px;top:88px"><b>used</b></div>';
+    h+='<div class="sqlab" style="left:'+BX+'px;top:170px"><b>path</b></div>';
+    h+='<div class="sqlab" style="left:'+BX+'px;top:254px"><b>result</b></div>';
+    stage.innerHTML=h;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    edgeEls=[];nodeEls=[];leafEls=[];
+    nodes.forEach(nd=>{
+      if(nd.parent!==null){
+        const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+        const p=pos[nd.parent],c=pos[nd.id];
+        ln.setAttribute('x1',p.x);ln.setAttribute('y1',p.y);ln.setAttribute('x2',c.x);ln.setAttribute('y2',c.y);
+        ln.setAttribute('class','tedge');svg.appendChild(ln);edgeEls[nd.id]=ln;
+      }
+      const d=document.createElement('div');d.className='tnode';
+      d.textContent=nd.parent===null?'[ ]':nd.val;
+      if(nd.parent===null)d.classList.add('pm-root');
+      d.style.transform='translate('+(pos[nd.id].x-NS/2)+'px,'+(pos[nd.id].y-NS/2)+'px)';
+      stage.appendChild(d);nodeEls[nd.id]=d;
+      if(nd.depth===n&&n>0){
+        const lb=document.createElement('div');lb.className='pm-leaf';lb.textContent=L(nd.vals);
+        lb.style.left=(pos[nd.id].x-W/2)+'px';lb.style.top=(pos[nd.id].y+NS/2+4)+'px';lb.style.width=W+'px';
+        stage.appendChild(lb);leafEls[nd.id]=lb;
+      }
+    });
+    numEls=[];usedEls=[];pathEls=[];lastI=[];
+    a.forEach((v,k)=>{
+      const c=document.createElement('div');c.className='acell';c.textContent=v;c.style.transform='translate('+(BX+k*CW)+'px,22px)';stage.appendChild(c);numEls[k]=c;
+      const ix=document.createElement('div');ix.className='aidx';ix.textContent='['+k+']';ix.style.left=(BX+k*CW)+'px';ix.style.top='72px';stage.appendChild(ix);
+      const u=document.createElement('div');u.className='acell pm-flag';u.style.transform='translate('+(BX+k*CW)+'px,106px)';stage.appendChild(u);usedEls[k]=u;
+      const pc=document.createElement('div');pc.className='acell act';pc.style.opacity=0;pc.style.transform='translate('+(BX+k*CW)+'px,22px)';stage.appendChild(pc);pathEls[k]=pc;lastI[k]=k;
+    });
+    resBox=document.createElement('div');resBox.style.cssText='position:absolute;left:0;top:0';stage.appendChild(resBox);
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=CX+'px';stackEl.style.top='0px';stage.appendChild(stackEl);
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const top=s.stack.length?s.stack[s.stack.length-1]:null;
+    nodes.forEach(nd=>{
+      const d=nodeEls[nd.id],shown=nd.id<s.made;
+      d.style.opacity=shown?1:0;
+      let c='tnode'+(nd.parent===null?' pm-root':'');
+      if(shown){
+        if(nd.id===top)c+=' act ring';
+        else if(s.stack.includes(nd.id))c+=' win';
+        else if(s.done.includes(nd.id))c+=' ok';
+      }
+      d.className=c;
+      const e=edgeEls[nd.id];
+      if(e){e.style.opacity=shown?1:0;e.setAttribute('class','tedge'+(nd.id===top?' act':(s.done.includes(nd.id)?' ok':'')))}
+      const lb=leafEls[nd.id];
+      if(lb)lb.style.opacity=s.done.includes(nd.id)?1:0;
+    });
+    nums.forEach((v,i)=>{
+      let c='acell';
+      if(s.chk===i)c+=s.chkKind==='skip'?' alt ring pm-skip':' act ring';
+      else if(s.used[i])c+=' ok';
+      numEls[i].className=c;
+      const u=usedEls[i];
+      u.textContent=s.used[i]?'True':'False';
+      u.className='acell pm-flag'+(s.used[i]?' alt':' dim')+(s.chk===i?' ring':'');
+    });
+    pathEls.forEach((pc,slot)=>{
+      if(slot<s.path.length){
+        lastI[slot]=s.pathI[slot];
+        pc.textContent=s.path[slot];
+        pc.style.opacity=1;
+        pc.style.transform='translate('+(BX+slot*CW)+'px,188px)';
+        pc.className='acell'+(slot===s.path.length-1&&(s.line===14||s.line===15)?' act':' ok');
+      }else{
+        pc.style.opacity=0;
+        pc.style.transform='translate('+(BX+lastI[slot]*CW)+'px,22px)';
+      }
+    });
+    let rh='';
+    if(!s.result.length)rh='<div class="hent" style="transform:translate('+BX+'px,276px)"><span class="hv">[ ]</span></div>';
+    s.result.forEach((r,j)=>{
+      rh+='<div class="hent ok'+(j===s.newRes?' new':'')+'" style="min-width:94px;transform:translate('+(BX+(j%2)*104)+'px,'+(276+Math.floor(j/2)*38)+'px)"><span class="hk">'+L(r)+'</span></div>';
+    });
+    resBox.innerHTML=rh;
+    const MAX=6,fr=s.stack.slice().reverse();
+    let sh='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((id,q)=>{sh+='<div class="fr'+(q===0?' top':'')+'">backtracking('+L(nodes[id].vals).replace(/ /g,'')+')</div>'});
+    if(fr.length>MAX)sh+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    sh+='<div class="fr base'+(s.stack.length?'':' top')+'">permute</div>';
+    stackEl.innerHTML=sh;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vlen').textContent=s.line<3?'–':s.path.length;
+    $q('vused').textContent=s.line<3?'–':'['+s.used.map(b=>b?'T':'F').join(',')+']';
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.line<2?'–':s.result.length;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'[1,2,3]'],
+    [T('Two numbers','两个数字'),'[0,1]'],
+    [T('One number','一个数字'),'[1]']
+  ];
+  function runInputs(){
+    const r=parsePerm($q('nin').value);
+    if(r.error){$q('err').textContent=r.error;return false}
+    $q('err').textContent='';setup(r.nums);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountPermutations(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combinations · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='77';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+
+/* ---------- code listing ---------- */
+const K=w=>'<span class="kw">'+w+'</span>',N=w=>'<span class="nb">'+w+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+/* Line numbers used by the step generator. */
+const L={combine:1,result:2,call:3,ret:4,def:6,full:7,append_res:8,ret_full:9,loop:10,append:11,recurse:12,pop:13};
+function combineCode(prune){
+  return [
+    K('class')+' Solution:',
+    '    '+K('def')+' combine(self, n, k):',
+    '        result = []'+C(T('every combination found','找到的所有组合')),
+    '        self.backtracking(n, k, '+N('1')+', [], result)'+C(T('start at 1 with an empty path','从 1 开始，path 为空')),
+    '        '+K('return')+' result',
+    '',
+    '    '+K('def')+' backtracking(self, n, k, startIndex, path, result):',
+    '        '+K('if')+' '+N('len')+'(path) == k:'+C(T('path is full','path 已经满了')),
+    '            result.append(path[:])'+C(T('store a COPY of path','存入 path 的拷贝')),
+    '            '+K('return'),
+    prune
+      ?'        '+K('for')+' i '+K('in')+' '+N('range')+'(startIndex, n - (k - '+N('len')+'(path)) + '+N('2')+'):'+C(T('pruned upper bound','剪枝后的上界'))
+      :'        '+K('for')+' i '+K('in')+' '+N('range')+'(startIndex, n + '+N('1')+'):'+C(T('no pruning: try every number up to n','不剪枝：一直试到 n')),
+    '            path.append(i)'+C(T('choose i','选择 i')),
+    '            self.backtracking(n, k, i + '+N('1')+', path, result)'+C(T('later numbers only','只能再选 i 之后的数')),
+    '            path.pop()'+C(T('undo the choice (backtrack)','撤销选择（回溯）'))
+  ];
+}
+
+const TPL=
+'<div class="eyebrow">'+T('Backtracking','回溯')+' · LeetCode 77</div>'+
+'<h1>'+T('Combinations','组合')+'</h1>'+
+UI.statement(T('Given two integers <code>n</code> and <code>k</code>, return all possible combinations of <code>k</code> numbers chosen from the range <code>[1, n]</code>. You may return the answer in any order.','给定两个整数 <code>n</code> 和 <code>k</code>，返回范围 <code>[1, n]</code> 中所有可能的 <code>k</code> 个数的组合。可以按任意顺序返回答案。'),
+  {input:'n = 4, k = 2',output:'[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]',explain:T('There are 6 ways to pick 2 of the 4 numbers. Order inside a combination does not matter, so [2,1] is the same combination as [1,2] and is not listed again.','从 4 个数里选 2 个共有 6 种选法。组合不讲顺序，所以 [2,1] 和 [1,2] 是同一个组合，不会重复列出。')})+
+UI.approach_(T('<b>Backtracking.</b> Build the answer one number at a time in <b>path</b>. Each call loops over the numbers it may still pick, and for each one it <b>chooses</b> it (<code>path.append(i)</code>), <b>explores</b> everything that can follow (the recursive call), then <b>undoes</b> the choice (<code>path.pop()</code>) so the next number can be tried. When path holds k numbers it is a full combination, and a <b>copy</b> <code>path[:]</code> goes into the result. <b>startIndex</b> makes each call pick only numbers after the previous one, so every combination is built in increasing order exactly once. <b>Pruning</b> stops the loop early when too few numbers are left to fill the path: with len(path) numbers chosen and k − len(path) still needed, the first of them can be at most n − (k − len(path)) + 1. Toggle pruning off to see the dead-end calls it saves. There are C(n, k) answers, each copied in O(k) time.','<b>回溯。</b>在 <b>path</b> 里一次放一个数来构造答案。每次调用都会遍历它还能选的数，对每个数先<b>选择</b>它（<code>path.append(i)</code>），再<b>探索</b>后面所有可能（递归调用），最后<b>撤销</b>这个选择（<code>path.pop()</code>），好去试下一个数。当 path 里有 k 个数时，它就是一个完整的组合，把它的<b>拷贝</b> <code>path[:]</code> 放进结果。<b>startIndex</b> 让每次调用只选比上一个数更大的数，所以每个组合都按递增顺序恰好构造一次。<b>剪枝</b>会在剩下的数不够填满 path 时提前结束循环：已经选了 len(path) 个数、还需要 k − len(path) 个时，下一个数最大只能是 n − (k − len(path)) + 1。关掉剪枝可以看到它省掉了哪些死路调用。答案共有 C(n, k) 个，每个拷贝耗时 O(k)。'))+
+'<div class="legend">'+T('<span><b>Each node</b> = one call; the number is the choice that led to it</span><span><b>Orange</b> = running call</span><span><b>Purple</b> = waiting call (on the stack)</span><span><b>Green</b> = finished, found combinations</span><span><b>Gray</b> = dead end (found nothing)</span><span><b>✂ dashed</b> = branch cut by pruning</span>','<span><b>每个节点</b> = 一次调用；数字是走到这里所做的选择</span><span><b>橙色</b> = 正在运行的调用</span><span><b>紫色</b> = 等待中的调用（在栈上）</span><span><b>绿色</b> = 已结束，找到了组合</span><span><b>灰色</b> = 死路（什么也没找到）</span><span><b>✂ 虚线</b> = 被剪枝剪掉的分支</span>')+'</div>'+
+'<div class="presets cb-modes" id="modes"></div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>startIndex</small><strong id="v1">–</strong></div><div><small>path</small><strong id="v2" class="cb-small">–</strong></div><div><small>len(result)</small><strong id="v3">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" style="width:90px" value="4"></div>'+
+ '<div><label for="kin">k</label><input id="kin" style="width:90px" value="2"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* ---------- pure helpers (no DOM) ---------- */
+const fmtPath=p=>'['+p.join(', ')+']';
+/* Number of calls (tree nodes) the code makes. */
+function countCalls(n,k,prune){
+  let c=0;
+  (function bt(start,len){
+    c++;
+    if(len===k)return;
+    const hi=prune?n-(k-len)+1:n;
+    for(let i=start;i<=hi;i++)bt(i+1,len+1);
+  })(1,0);
+  return c;
+}
+/* Validate n and k as typed. Returns {n,k} or {err}. */
+function parseNK(ntext,ktext,prune){
+  const a=String(ntext).trim(),b=String(ktext).trim();
+  if(!/^\d+$/.test(a)||!/^\d+$/.test(b))return {err:'int'};
+  const n=+a,k=+b;
+  if(n<1||n>6)return {err:'n'};
+  if(k<1||k>n)return {err:'k'};
+  if(!prune&&countCalls(n,k,false)>45)return {err:'big',n,k,calls:countCalls(n,k,false)};
+  return {n,k};
+}
+
+/* Pure step generator. Returns {steps, nodes, cuts}.
+   nodes[id] = {id, parent, val, depth, path}; node 0 is the first call (empty path).
+   cuts[id] = {id, parent, val, depth}: numbers the unpruned loop would try but pruning skips. */
+function buildCombineSteps(n,k,prune){
+  const nodes=[{id:0,parent:null,val:null,depth:0,path:[]}],cuts=[],out=[];
+  const results=[],fin=[],dead=[],leaves=[];
+  let st={line:L.combine,tag:'',msg:'',path:[],stack:[],start:null,created:0,cutsShown:0,results:[],fin:[],dead:[],leaves:[],newRes:false,ringPath:false,done:false};
+  const push=p=>{st={...st,newRes:false,ringPath:false,...p};out.push(st)};
+  const note={range:false,start:false,append:false,copy:false,pop:false};
+  const calls=countCalls(n,k,prune),other=countCalls(n,k,!prune);
+  push({line:L.combine,tag:T('The problem','题目'),msg:T('Pick <b>k = '+k+'</b> of the numbers 1 … <b>n = '+n+'</b>. A combination ignores order, so [1, 2] and [2, 1] count once. The tree grows one call at a time: each node is a call, labeled with the number it just picked.','从 1 … <b>n = '+n+'</b> 中选出 <b>k = '+k+'</b> 个数。组合不讲顺序，所以 [1, 2] 和 [2, 1] 只算一次。下面的树每次长出一个调用：每个节点是一次调用，标着它刚选的数。')});
+  push({line:L.call,tag:T('Start','开始'),created:1,stack:[0],start:1,msg:T('<b>result = []</b> starts empty. Call backtracking(n, k, 1, [], result): start choosing at 1, with an empty path.','<b>result = []</b> 一开始是空列表。调用 backtracking(n, k, 1, [], result)：从 1 开始选，path 为空。')});
+  function bt(id,start,path){
+    const len=path.length;
+    if(len===k){
+      results.push(path.slice());leaves.push(id);
+      let m=T('len(path) = '+len+' = k: '+fmtPath(path)+' is a full combination. <b>result.append(path[:])</b> stores it, and the call returns.','len(path) = '+len+' = k：'+fmtPath(path)+' 是一个完整的组合。<b>result.append(path[:])</b> 把它存下来，然后这次调用返回。');
+      if(!note.copy){note.copy=true;m+=T(' <b>path[:]</b> is a slice of the whole list: a new list with the same numbers. Appending <b>path</b> itself would store the very list that the later <code>pop()</code> calls empty, so result would end up full of [] lists.',' <b>path[:]</b> 是对整个列表的切片，也就是一个内容相同的新列表。如果直接 append <b>path</b> 本身，存进去的就是同一个列表，之后的 <code>pop()</code> 会把它清空，result 最后会变成一堆 []。')}
+      push({line:L.append_res,tag:T('Found','找到'),results:results.slice(),leaves:leaves.slice(),newRes:true,msg:m});
+      return true;
+    }
+    const hi=prune?n-(k-len)+1:n;
+    let m=T('In backtracking(startIndex = '+start+', path = '+fmtPath(path)+'): len(path) = '+len+', not k = '+k+' yet, so loop over the next number. ','在 backtracking(startIndex = '+start+', path = '+fmtPath(path)+') 中：len(path) = '+len+'，还没到 k = '+k+'，所以循环选下一个数。');
+    if(start>1&&!note.start){note.start=true;m+=T('<b>startIndex = '+start+'</b> means this call only picks numbers after '+(start-1)+', so a list like ['+start+', '+(start-1)+'] is never built: it would be the same combination as ['+(start-1)+', '+start+']. ','<b>startIndex = '+start+'</b> 表示这次调用只选 '+(start-1)+' 之后的数，所以像 ['+start+', '+(start-1)+'] 这样的列表永远不会被构造：它和 ['+(start-1)+', '+start+'] 是同一个组合。')}
+    const vals=[];for(let i=start;i<=hi;i++)vals.push(i);
+    const rng=prune?'range('+start+', '+n+' − ('+k+' − '+len+') + 2) = range('+start+', '+(hi+1)+')':'range('+start+', '+n+' + 1) = range('+start+', '+(n+1)+')';
+    if(!note.range){note.range=true;m+=T('<b>range(a, b)</b> counts a, a + 1, …, b − 1: it stops <i>before</i> b. ','<b>range(a, b)</b> 依次给出 a, a + 1, …, b − 1：在 b <i>之前</i>停下。')}
+    if(vals.length)m+=T(rng+' gives i = '+vals.join(', ')+'.',rng+' 给出 i = '+vals.join(', ')+'。');
+    else m+=T(rng+' is empty: there is no number left to pick, so this call is a <b>dead end</b> and returns without adding anything.',rng+' 是空的：已经没有数可选了，所以这次调用是一条<b>死路</b>，什么也没添加就返回了。');
+    const newCuts=[];
+    if(prune)for(let i=hi+1;i<=n;i++){const c={id:cuts.length,parent:id,val:i,depth:path.length+1};cuts.push(c);newCuts.push(c)}
+    if(prune&&!note.pruneExplained){
+      note.pruneExplained=true;
+      const need=k-len;
+      m+=T(' <b>Why that bound?</b> path has '+len+' of '+k+' numbers, so '+need+' more are needed. If the next pick is i, only the numbers after i are left for the remaining '+(need-1)+', so i can be at most n − (k − len(path)) + 1 = '+n+' − '+need+' + 1 = '+hi+'. The code writes + 2 because range stops before its end.',' <b>为什么是这个上界？</b>path 里已有 '+len+' 个数（共需 '+k+' 个），还差 '+need+' 个。如果下一个选 i，剩下的 '+(need-1)+' 个只能从 i 之后的数里选，所以 i 最大是 n − (k − len(path)) + 1 = '+n+' − '+need+' + 1 = '+hi+'。代码里写 + 2，是因为 range 在终点之前就停了。');
+    }
+    if(newCuts.length){
+      const c0=newCuts[0].val,after=n-c0,still=k-len-1;
+      m+=T(' ✂ '+(newCuts.length>1?'i = '+newCuts.map(c=>c.val).join(', ')+' are':'i = '+c0+' is')+' cut: after '+c0+' only '+after+' number'+(after===1?'':'s')+' remain'+(after===1?'s':'')+', but the path would still need '+still+' more.',' ✂ '+'i = '+newCuts.map(c=>c.val).join(', ')+' 被剪掉了：'+c0+' 之后只剩 '+after+' 个数，而 path 还需要 '+still+' 个。');
+    }
+    push({line:L.loop,tag:T('Loop','循环'),cutsShown:cuts.length,start,msg:m});
+    let found=false;
+    for(const i of vals){
+      const child={id:nodes.length,parent:id,val:i,depth:path.length+1,path:path.concat([i])};nodes.push(child);
+      const np=child.path;
+      let am=T('i = '+i+': <b>path.append('+i+')</b> → path = '+fmtPath(np)+'. Line 12 then calls backtracking with startIndex = '+i+' + 1 = '+(i+1)+'.','i = '+i+'：<b>path.append('+i+')</b> → path = '+fmtPath(np)+'。接着第 12 行调用 backtracking，startIndex = '+i+' + 1 = '+(i+1)+'。');
+      if(!note.append){note.append=true;am+=T(' (append adds an item to the end of a list.)','（append 会把一个元素加到列表末尾。）')}
+      push({line:L.append,tag:T('Choose','选择'),created:nodes.length,path:np,stack:st.stack.concat([child.id]),start:i+1,ringPath:true,msg:am});
+      const got=bt(child.id,i+1,np);
+      if(got){found=true;fin.push(child.id)}else{dead.push(child.id)}
+      let pm=T('Back in the call for '+fmtPath(path)+': <b>path.pop()</b> removes '+i+' → path = '+fmtPath(path)+'. That undoes the choice, so the next i can be tried.','回到 '+fmtPath(path)+' 这一层调用：<b>path.pop()</b> 移除 '+i+' → path = '+fmtPath(path)+'。这样就撤销了这个选择，可以去试下一个 i。');
+      if(!note.pop){note.pop=true;pm+=T(' (pop() with no argument removes the last item of the list.)','（不带参数的 pop() 会移除列表的最后一个元素。）')}
+      if(!got)pm+=T(' The call for '+fmtPath(np)+' found nothing: a <b>dead end</b>. Pruning would never have made it.',' '+fmtPath(np)+' 这次调用什么也没找到：是一条<b>死路</b>。剪枝根本不会进入它。');
+      push({line:L.pop,tag:got?T('Undo','撤销'):T('Dead end','死路'),path:path.slice(),stack:st.stack.slice(0,-1),start,fin:fin.slice(),dead:dead.slice(),msg:pm});
+    }
+    return found;
+  }
+  bt(0,1,[]);
+  const ans='['+results.map(fmtPath).join(', ')+']';
+  push({line:L.ret,tag:T('Done','完成'),stack:[],start:null,path:[],done:true,fin:results.length?fin.concat([0]):fin,dead:results.length?dead:dead.concat([0]),
+    msg:T('Return <b>'+ans+'</b>: '+results.length+' combination'+(results.length===1?'':'s')+', using '+calls+' calls. '+(prune?'Without pruning the code would make '+other+' calls.':'With pruning it would make only '+other+' calls.'),'返回 <b>'+ans+'</b>：共 '+results.length+' 个组合，用了 '+calls+' 次调用。'+(prune?'不剪枝的话要调用 '+other+' 次。':'剪枝的话只需要调用 '+other+' 次。'))});
+  return {steps:out,nodes,cuts};
+}
+
+/* Leaves get consecutive slots; a parent sits centered over its first and last child. */
+function layoutTree(nodes,cuts){
+  const kids=nodes.map(()=>[]);
+  nodes.forEach(nd=>{if(nd.parent!==null)kids[nd.parent].push({t:'n',id:nd.id})});
+  cuts.forEach(c=>kids[c.parent].push({t:'c',id:c.id}));
+  const X={n:[],c:[]};let slot=0;
+  (function place(e){
+    const ch=e.t==='n'?kids[e.id]:[];
+    if(!ch.length){X[e.t][e.id]=slot++;return}
+    ch.forEach(place);
+    X[e.t][e.id]=(X[ch[0].t][ch[0].id]+X[ch[ch.length-1].t][ch[ch.length-1].id])/2;
+  })({t:'n',id:0});
+  return {x:X.n,cx:X.c,slots:slot};
+}
+
+/* ---------- mount ---------- */
+function mountCombinations(root){
+  const SLOT=42,NR=17,TOP=14,DY=62,LEFT=20,CELL=52;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=TPL;
+  const stage=$q('stage'),fit=$q('fit');
+  const NS='http://www.w3.org/2000/svg';
+  let steps=[],data=null,cur=0,timer=null,prune=true,n=4,k=2,SW=860,SH=400,OX=0,BY=0;
+  let nodeEls=[],edgeEls=[],cutEls=[],cutEdgeEls=[],labEls=[],pathEls=[],resBox,stackEl,lay;
+  const px=x=>OX+x*SLOT+SLOT/2,py=d=>TOP+d*DY+NR;
+
+  function renderCode(){$q('code').innerHTML=combineCode(prune).map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('')}
+  function setup(){
+    stop();
+    data=buildCombineSteps(n,k,prune);steps=data.steps;cur=0;
+    renderCode();
+    lay=layoutTree(data.nodes,data.cuts);
+    SW=Math.max(LEFT*2+lay.slots*SLOT,860);OX=(SW-lay.slots*SLOT)/2;
+    BY=TOP+k*DY+2*NR+(k<=3?26:12)+18;
+    SH=BY+290;
+    stage.innerHTML='';
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);stage.appendChild(svg);
+    nodeEls=[];edgeEls=[];cutEls=[];cutEdgeEls=[];labEls=[];pathEls=[];
+    const line=(x1,y1,x2,y2,cls)=>{const l=document.createElementNS(NS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('class',cls);svg.appendChild(l);return l};
+    data.nodes.forEach(nd=>{
+      if(nd.parent===null)return;
+      const p=data.nodes[nd.parent];
+      edgeEls[nd.id]=line(px(lay.x[p.id]),py(p.depth),px(lay.x[nd.id]),py(nd.depth),'tedge');
+    });
+    data.cuts.forEach(c=>{
+      const p=data.nodes[c.parent],x1=px(lay.x[p.id]),y1=py(p.depth),x2=px(lay.cx[c.id]),y2=py(c.depth);
+      const l=line(x1,y1,x2,y2,'tedge cb-cutedge');
+      const t=document.createElementNS(NS,'text');t.setAttribute('x',(x1+x2)/2+(x2>=x1?6:-6));t.setAttribute('y',(y1+y2)/2+4);t.setAttribute('class','cb-scis');t.textContent='✂';svg.appendChild(t);
+      cutEdgeEls[c.id]=[l,t];
+    });
+    data.nodes.forEach(nd=>{
+      const d=document.createElement('div');d.className='tnode cb-n';d.textContent=nd.val===null?'[ ]':nd.val;
+      d.style.transform='translate('+(px(lay.x[nd.id])-NR)+'px,'+(py(nd.depth)-NR)+'px)';
+      stage.appendChild(d);nodeEls[nd.id]=d;
+      if(nd.path.length===k&&k<=3){
+        const lb=document.createElement('div');lb.className='cb-plab';lb.textContent=nd.path.join(',');
+        lb.style.left=(px(lay.x[nd.id])-SLOT/2)+'px';lb.style.top=(py(nd.depth)+NR+3)+'px';lb.style.width=SLOT+'px';
+        stage.appendChild(lb);labEls[nd.id]=lb;
+      }
+    });
+    data.cuts.forEach(c=>{
+      const d=document.createElement('div');d.className='tnode cb-n cb-cut';d.textContent=c.val;
+      d.style.transform='translate('+(px(lay.cx[c.id])-NR)+'px,'+(py(c.depth)-NR)+'px)';
+      stage.appendChild(d);cutEls[c.id]=d;
+    });
+    stage.insertAdjacentHTML('beforeend','<div class="rowlabel" style="left:'+LEFT+'px;top:'+(BY+14)+'px">path</div>');
+    for(let j=0;j<k;j++){
+      const c=document.createElement('div');c.className='acell empty';c.style.transform='translate('+(LEFT+80+j*CELL)+'px,'+BY+'px)';
+      stage.appendChild(c);pathEls[j]=c;
+    }
+    stage.insertAdjacentHTML('beforeend','<div class="hhd" style="left:'+LEFT+'px;top:'+(BY+76)+'px">result</div>');
+    resBox=document.createElement('div');resBox.className='cb-res';resBox.style.left=(LEFT+80)+'px';resBox.style.top=(BY+70)+'px';resBox.style.width=(SW-LEFT-80-270)+'px';
+    stage.appendChild(resBox);
+    stackEl=document.createElement('div');stackEl.className='istack cb-stack';stackEl.style.left=(SW-250)+'px';stackEl.style.top=BY+'px';stage.appendChild(stackEl);
+    doFit();render(0);
+  }
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';fit.style.height=(SH*sc)+'px';
+  }
+  function render(i){
+    const s=steps[i];cur=i;
+    const top=s.stack.length?s.stack[s.stack.length-1]:null;
+    const onSt=new Set(s.stack),fin=new Set(s.fin),dead=new Set(s.dead),lv=new Set(s.leaves);
+    data.nodes.forEach(nd=>{
+      const d=nodeEls[nd.id],vis=nd.id<s.created;
+      let cls='tnode cb-n';
+      if(nd.id===top)cls+=' act ring';
+      else if(onSt.has(nd.id))cls+=' win';
+      else if(fin.has(nd.id)||lv.has(nd.id))cls+=' ok';
+      else if(dead.has(nd.id))cls+=' dim';
+      d.className=cls;d.style.opacity=vis?'':'0';
+      const e=edgeEls[nd.id];
+      if(e){e.setAttribute('class','tedge'+(nd.id===top?' act':(fin.has(nd.id)||lv.has(nd.id)?' ok':(dead.has(nd.id)?' dim':''))));e.style.opacity=vis?'':'0'}
+      const lb=labEls[nd.id];if(lb)lb.style.opacity=lv.has(nd.id)?1:0;
+    });
+    data.cuts.forEach(c=>{
+      const v=c.id<s.cutsShown;
+      cutEls[c.id].style.opacity=v?'':'0';
+      cutEdgeEls[c.id].forEach(e=>e.style.opacity=v?'':'0');
+    });
+    pathEls.forEach((c,j)=>{
+      if(j<s.path.length){c.className='acell alt'+(s.ringPath&&j===s.path.length-1?' ring':'');c.textContent=s.path[j]}
+      else{c.className='acell empty';c.textContent=''}
+    });
+    resBox.innerHTML=s.results.length?s.results.map((r,j)=>'<span class="hent ok'+(s.newRes&&j===s.results.length-1?' new':'')+'">'+fmtPath(r)+'</span>').join(''):'<span class="cb-none">[ ]</span>';
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    s.stack.slice().reverse().forEach((id,q)=>{
+      const nd=data.nodes[id],st=nd.val===null?1:nd.val+1;
+      h+='<div class="fr'+(q===0?' top':'')+'">backtracking('+st+', '+fmtPath(nd.path)+')</div>';
+    });
+    if(!s.stack.length)h+='<div class="more">'+T('(empty)','（空）')+'</div>';
+    h+='<div class="fr base">combine('+n+', '+k+')</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('v1').textContent=s.start===null?'–':s.start;
+    $q('v2').textContent=s.created?fmtPath(s.path):'–';
+    const v3=$q('v3'),prev=v3.textContent;v3.textContent=s.created?s.results.length:'–';
+    if(prev!==v3.textContent){v3.classList.add('pop');setTimeout(()=>v3.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(i+1,steps.length);
+    $q('prog').style.width=(steps.length>1?i/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=i===0;$q('next').disabled=i===steps.length-1;
+    $q('prev').style.opacity=i===0?.45:1;$q('next').style.opacity=i===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(i===steps.length-1?UI.replay:UI.play);
+  }
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);timer=setTimeout(tick,550*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{if(timer){stop();render(cur);return}if(cur>=steps.length-1)render(0);timer=setTimeout(tick,300);render(cur)};
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight')$q('next').click();
+    else if(e.key==='ArrowLeft')$q('prev').click();
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const ERR={
+    int:T('Enter whole numbers for n and k.','n 和 k 请输入整数。'),
+    n:T('n must be from 1 to 6.','n 必须在 1 到 6 之间。'),
+    k:T('k must be from 1 to n.','k 必须在 1 到 n 之间。')
+  };
+  const errText=p=>p.err==='big'?T('Without pruning, n = '+p.n+', k = '+p.k+' makes '+p.calls+' calls, too many to draw. Turn pruning on, or use a smaller n or k.','不剪枝时，n = '+p.n+'、k = '+p.k+' 要调用 '+p.calls+' 次，太多了画不下。请打开剪枝，或者换更小的 n 或 k。'):ERR[p.err];
+  function runInputs(){
+    const p=parseNK($q('nin').value,$q('kin').value,prune);
+    if(p.err){$q('err').textContent=errText(p);return false}
+    $q('err').textContent='';n=p.n;k=p.k;setup();return true;
+  }
+
+  const modesEl=$q('modes');
+  function drawModes(){
+    modesEl.innerHTML=[[true,T('With pruning','剪枝')],[false,T('Without pruning','不剪枝')]].map(m=>'<button type="button" data-p="'+(m[0]?1:0)+'"'+(prune===m[0]?' class="sel"':'')+'>'+m[1]+'</button>').join('');
+    modesEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const want=b.dataset.p==='1';if(want===prune)return;
+      prune=want;
+      if(!runInputs()){prune=!want}
+      drawModes();
+    });
+  }
+  drawModes();
+
+  const PRESETS=[
+    [T('LeetCode n = 4, k = 2','力扣 n = 4, k = 2'),4,2],
+    [T('n = 4, k = 4 (pruning matters most)','n = 4, k = 4（剪枝最有用）'),4,4],
+    [T('n = 5, k = 3','n = 5, k = 3'),5,3],
+    [T('n = 1, k = 1','n = 1, k = 1'),1,1]
+  ];
+  $q('run').onclick=()=>{root.querySelectorAll('#presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  $q('kin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,j)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(j===0)b.classList.add('sel');
+    b.onclick=()=>{root.querySelectorAll('#presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$q('nin').value=p[1];$q('kin').value=p[2];runInputs()};
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo=mountCombinations(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

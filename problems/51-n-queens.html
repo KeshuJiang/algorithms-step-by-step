@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N-Queens · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='51';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="nb">'+s+'</span>',C=s=>'  <span class="cm"># '+s+'</span>';
+const NQ_CODE=[
+K('class')+' Solution:',
+'    '+K('def')+' solveNQueens(self, n):',
+'        result = []'+C(T('every solution found','找到的所有解')),
+'        chessboard = ['+N("'.'")+' * n '+K('for')+' _ '+K('in')+' '+N('range')+'(n)]'+C(T('n rows of n dots','n 行，每行 n 个点')),
+'        self.backtracking(n, '+N('0')+', chessboard, result)',
+'        '+K('return')+' [['+N("''")+'.join(row) '+K('for')+' row '+K('in')+' solution] '+K('for')+' solution '+K('in')+' result]',
+'',
+'    '+K('def')+' backtracking(self, n, row, chessboard, result):',
+'        '+K('if')+' row == n:'+C(T('every row has a queen','每一行都放好了皇后')),
+'            result.append(chessboard[:])'+C(T('save a copy','保存一份副本')),
+'            '+K('return'),
+'        '+K('for')+' col '+K('in')+' '+N('range')+'(n):',
+'            '+K('if')+' self.isValid(row, col, chessboard):',
+'                chessboard[row] = chessboard[row][:col] + '+N("'Q'")+' + chessboard[row][col+'+N('1')+':]'+C(T('place','放置')),
+'                self.backtracking(n, row + '+N('1')+', chessboard, result)',
+'                chessboard[row] = chessboard[row][:col] + '+N("'.'")+' + chessboard[row][col+'+N('1')+':]'+C(T('undo','撤销')),
+'',
+'    '+K('def')+' isValid(self, row, col, chessboard):',
+'        '+K('for')+' i '+K('in')+' '+N('range')+'(row):'+C(T('same column, rows above','同一列，上方各行')),
+'            '+K('if')+' chessboard[i][col] == '+N("'Q'")+':',
+'                '+K('return')+' '+K('False'),
+'        i, j = row - '+N('1')+', col - '+N('1')+C(T('upper-left diagonal','左上对角线')),
+'        '+K('while')+' i >= '+N('0')+' '+K('and')+' j >= '+N('0')+':',
+'            '+K('if')+' chessboard[i][j] == '+N("'Q'")+':',
+'                '+K('return')+' '+K('False'),
+'            i, j = i - '+N('1')+', j - '+N('1'),
+'        i, j = row - '+N('1')+', col + '+N('1')+C(T('upper-right diagonal','右上对角线')),
+'        '+K('while')+' i >= '+N('0')+' '+K('and')+' j < '+N('len')+'(chessboard):',
+'            '+K('if')+' chessboard[i][j] == '+N("'Q'")+':',
+'                '+K('return')+' '+K('False'),
+'            i, j = i - '+N('1')+', j + '+N('1'),
+'        '+K('return')+' '+K('True')
+];
+
+const NQ_TEMPLATE=
+'<div class="eyebrow">'+T('Backtracking','回溯')+' · LeetCode 51</div>'+
+'<h1>'+T('N-Queens','N 皇后')+'</h1>'+
+UI.statement(T('Place <code>n</code> queens on an <code>n × n</code> chessboard so that no two queens attack each other: no two share a row, a column, or a diagonal. Return every distinct solution. Each solution is a list of <code>n</code> strings, where <code>\'Q\'</code> is a queen and <code>\'.\'</code> is an empty square.','在 <code>n × n</code> 的棋盘上放 <code>n</code> 个皇后，使任意两个皇后都不能互相攻击：不能同行、同列或在同一条斜线上。返回所有不同的解法。每个解是 <code>n</code> 个字符串组成的列表，<code>\'Q\'</code> 表示皇后，<code>\'.\'</code> 表示空位。'),
+  {input:'n = 4',output:'[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]',explain:T('There are exactly two ways to place 4 queens safely.','安全放置 4 个皇后恰好有两种方法。')})+
+UI.approach_(T('<b>Backtracking, one row at a time.</b> Call <b>backtracking(row)</b> to place a queen in that row: try each column, and if <b>isValid</b> says no queen above attacks the square, put a queen there and recurse into the next row. When the call returns, <b>undo</b> the queen (put the dot back) and try the next column. Reaching <b>row == n</b> means every row has a queen, so save a copy of the board. Because each call puts exactly one queen in its own row and the rows below are still empty, isValid only has to look <b>up</b>: the column above, and the two upward diagonals.','<b>回溯，一次处理一行。</b>调用 <b>backtracking(row)</b> 在这一行放一个皇后：逐列尝试，如果 <b>isValid</b> 说上方没有皇后能攻击这个格子，就在这里放皇后，然后递归到下一行。调用返回后，<b>撤销</b>这个皇后（把点放回去），再试下一列。到达 <b>row == n</b> 说明每一行都有皇后了，于是保存棋盘的一份副本。由于每次调用只在自己这一行放一个皇后，而下面的行还是空的，isValid 只需要往<b>上</b>看：上方的同一列，以及两条向上的对角线。'))+
+'<div class="legend">'+T('<span><b>♛</b> = queen</span><span><b>Orange</b> = square being tested</span><span><b>Light orange</b> = squares isValid scans</span><span><b>Red</b> = the queen that attacks it</span><span><b>✕</b> = attacked (grouped steps)</span><span><b>Tree</b> = one node per call, labeled with the column chosen</span>','<span><b>♛</b> = 皇后</span><span><b>橙色</b> = 正在测试的格子</span><span><b>浅橙色</b> = isValid 扫描的格子</span><span><b>红色</b> = 攻击它的皇后</span><span><b>✕</b> = 被攻击（合并步骤）</span><span><b>树</b> = 每次调用一个节点，标出选的列</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>row</small><strong id="vrow">–</strong></div><div><small>col</small><strong id="vcol">–</strong></div><div><small>len(result)</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="nin">n</label><input id="nin" value="4"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM).
+   q[r] = column of the queen in row r, or -1. stack = ids of open backtracking calls.
+   For n >= 5 (fast mode) the per-square tests are grouped into one step per queen placed. */
+function buildQueenSteps(n,fast){
+  if(fast===undefined)fast=n>=5;
+  const out=[];
+  const P=(r,c)=>'('+r+', '+c+')';
+  const q=Array(n).fill(-1),stack=[],fin={},sols=[];
+  const nodes=[];                       // {id,parent,row,label}
+  let row=null,col=null,test=null,xs=[],firstTest=true,firstPlace=true,firstUndo=true;
+  const board=()=>q.map(c=>c<0?'.'.repeat(n):'.'.repeat(c)+'Q'+'.'.repeat(n-c-1));
+  const push=p=>{
+    const status={...fin};
+    stack.forEach((id,k)=>{status[id]=k===stack.length-1?'act':'open'});
+    out.push({q:q.slice(),stack:stack.slice(),status,sols:sols.map(a=>a.slice()),row,col,test,xs:xs.slice(),
+      line:p.line,tag:p.tag,msg:p.msg,kind:p.kind||'misc'});
+  };
+  /* isValid exactly like the Python code: returns {ok, why, blocker, scan, line} */
+  function isValid(r,c){
+    const scan=[];
+    for(let i=0;i<r;i++){scan.push([i,c]);if(q[i]===c)return {ok:false,why:'col',blocker:[i,c],scan,line:20}}
+    for(let i=r-1,j=c-1;i>=0&&j>=0;i--,j--){scan.push([i,j]);if(q[i]===j)return {ok:false,why:'ul',blocker:[i,j],scan,line:24}}
+    for(let i=r-1,j=c+1;i>=0&&j<n;i--,j++){scan.push([i,j]);if(q[i]===j)return {ok:false,why:'ur',blocker:[i,j],scan,line:28}}
+    return {ok:true,why:null,blocker:null,scan,line:31};
+  }
+  push({line:1,tag:T('The problem','题目'),msg:T('Place <b>'+n+'</b> quee'+(n>1?'ns':'n')+' on a '+n+' × '+n+' board so that no two share a row, a column, or a diagonal, and find <b>every</b> way to do it.'+(fast?' For n = '+n+' the search tests '+n*n+'+ squares, so steps are grouped: one step per queen placed, with attacked squares marked ✕.':''),'在 '+n+' × '+n+' 的棋盘上放 <b>'+n+'</b> 个皇后，使任意两个都不同行、不同列、不在同一斜线上，并找出<b>所有</b>放法。'+(fast?'n = '+n+' 时要测试很多格子，所以步骤被合并：每放一个皇后算一步，被攻击的格子用 ✕ 标出。':''))});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>result</b> = [] will collect every finished board.','<b>result</b> = [] 用来收集每个完成的棋盘。')});
+  const dots='.'.repeat(n);
+  push({line:3,tag:T('Setup','初始化'),msg:T('<b>\'.\' * n</b> repeats a string: \'.\' * '+n+' = \''+dots+'\'. The list comprehension <b>[… for _ in range(n)]</b> makes '+n+' of them: ['+Array(n).fill('\''+dots+'\'').join(', ')+']. <b>_</b> is a loop variable we never use. Each row is a string.','<b>\'.\' * n</b> 把字符串重复 n 次：\'.\' * '+n+' = \''+dots+'\'。列表推导式 <b>[… for _ in range(n)]</b> 生成 '+n+' 个这样的字符串：['+Array(n).fill('\''+dots+'\'').join(', ')+']。<b>_</b> 是一个用不到的循环变量。每一行都是一个字符串。')});
+  nodes.push({id:0,parent:-1,row:0,label:null});
+  stack.push(0);row=0;
+  push({line:4,tag:T('Start','开始'),msg:T('Call <b>backtracking(row = 0)</b>: put a queen somewhere in row 0, and let the recursion handle the rows below.','调用 <b>backtracking(row = 0)</b>：在第 0 行放一个皇后，下面的行交给递归处理。')});
+  let pend=null;   // fast mode: what happened since the last pushed step
+  const pendMsg=()=>{
+    if(!pend)return '';
+    let en='',zh='';
+    if(pend.undo){en+='Back in row '+pend.undo[0]+': undo the queen at '+P(pend.undo[0],pend.undo[1])+'. ';zh+='回到第 '+pend.undo[0]+' 行：撤销 '+P(pend.undo[0],pend.undo[1])+' 的皇后。'}
+    if(pend.fails.length){const cs=pend.fails.join(', ');en+='Column'+(pend.fails.length>1?'s ':' ')+cs+' of row '+pend.r+(pend.fails.length>1?' are':' is')+' attacked. ';zh+='第 '+pend.r+' 行的第 '+cs+' 列被攻击。'}
+    return T(en,zh);
+  };
+  function bt(r,id){
+    if(r===n){
+      sols.push(q.slice());fin[id]='sol';
+      let a=id;while(a>=0){if(fin[a]!=='sol')fin[a]='ok';a=nodes[a].parent}
+      fin[id]='sol';
+      const pm=pendMsg();pend=null;xs=[];test=null;col=null;
+      stack.pop();
+      push({line:9,tag:T('Solution','找到解'),kind:'sol',msg:pm+T('<b>row == '+n+'</b>: every row has a queen, so this board is a solution. <b>chessboard[:]</b> makes a copy of the list of rows'+(sols.length===1?', so the undos that follow (which replace rows of chessboard) cannot change the saved answer':'')+'. Solution #'+sols.length+': ['+board().map(x=>'\''+x+'\'').join(', ')+']. Then <b>return</b>.','<b>row == '+n+'</b>：每一行都有皇后，所以这个棋盘是一个解。<b>chessboard[:]</b> 复制一份行列表'+(sols.length===1?'，这样之后的撤销（会替换 chessboard 的行）不会改动已保存的答案':'')+'。第 '+sols.length+' 个解：['+board().map(x=>'\''+x+'\'').join(', ')+']。然后 <b>return</b>。')});
+      return;
+    }
+    for(let c=0;c<n;c++){
+      row=r;col=c;
+      const v=isValid(r,c);
+      if(!v.ok){
+        if(fast){
+          if(!pend)pend={undo:null,fails:[],r};
+          pend.r=r;pend.fails.push(c);xs.push([r,c]);
+        }else{
+          test={r,c,ok:false,why:v.why,blocker:v.blocker,scan:v.scan};
+          const where={col:T('in the same column','在同一列'),ul:T('on the upper-left diagonal','在左上对角线上'),ur:T('on the upper-right diagonal','在右上对角线上')}[v.why];
+          push({line:v.line,tag:T('Test','测试'),kind:'test',msg:(firstTest?T('<b>for col in range(n)</b> tries columns 0 to '+(n-1)+'. ','<b>for col in range(n)</b> 依次尝试第 0 到 '+(n-1)+' 列。'):'')+T('isValid'+P(r,c)+': the queen at '+P(v.blocker[0],v.blocker[1])+' is '+where+', so it attacks this square → <b>False</b>.'+(firstTest?' isValid only scans upward: the rows below are still empty, and this row gets just one queen.':''),'isValid'+P(r,c)+'：'+P(v.blocker[0],v.blocker[1])+' 的皇后'+where+'，会攻击这个格子 → <b>False</b>。'+(firstTest?'isValid 只往上扫描：下面的行还是空的，而这一行只会放一个皇后。':''))});
+          firstTest=false;test=null;
+        }
+        continue;
+      }
+      /* valid */
+      if(!fast){
+        test={r,c,ok:true,why:null,blocker:null,scan:v.scan};
+        push({line:31,tag:T('Test','测试'),kind:'test',msg:(firstTest?T('<b>for col in range(n)</b> tries columns 0 to '+(n-1)+'. ','<b>for col in range(n)</b> 依次尝试第 0 到 '+(n-1)+' 列。'):'')+T('isValid'+P(r,c)+': '+(r===0?'row 0 has nothing above it':'the column above and both upward diagonals are clear (the <b>while</b> loops walk up while i ≥ 0 and j stays on the board)')+' → <b>True</b>.'+(firstTest?' isValid only scans upward: the rows below are still empty, and this row gets just one queen.':''),'isValid'+P(r,c)+'：'+(r===0?'第 0 行上面什么都没有':'上方同列和两条向上的对角线都没有皇后（<b>while</b> 循环在 i ≥ 0 且 j 不出界时一直往上走）')+' → <b>True</b>。'+(firstTest?'isValid 只往上扫描：下面的行还是空的，而这一行只会放一个皇后。':''))});
+        firstTest=false;test=null;
+      }
+      q[r]=c;
+      const before='.'.repeat(n),after='.'.repeat(c)+'Q'+'.'.repeat(n-c-1);
+      if(!fast){
+        push({line:13,tag:T('Place','放置'),kind:'place',msg:T('Place a queen at '+P(r,c)+'.'+(firstPlace?' Python strings cannot be changed in place, so the row is rebuilt: chessboard['+r+'][:'+c+'] = \''+before.slice(0,c)+'\' (before column '+c+') + \'Q\' + chessboard['+r+']['+(c+1)+':] = \''+before.slice(c+1)+'\' (after it) → \''+after+'\'.':' Row '+r+' becomes \''+after+'\'.'),'在 '+P(r,c)+' 放一个皇后。'+(firstPlace?'Python 的字符串不能原地修改，所以要重新拼出这一行：chessboard['+r+'][:'+c+'] = \''+before.slice(0,c)+'\'（第 '+c+' 列之前）+ \'Q\' + chessboard['+r+']['+(c+1)+':] = \''+before.slice(c+1)+'\'（之后）→ \''+after+'\'。':'第 '+r+' 行变成 \''+after+'\'。'))});
+        firstPlace=false;
+      }
+      const cid=nodes.length;nodes.push({id:cid,parent:id,row:r+1,label:c});
+      stack.push(cid);
+      const pm=pendMsg();pend=null;
+      row=r+1;col=null;
+      push({line:14,tag:T('Recurse','递归'),kind:'call',msg:pm+(fast?T('Column '+c+' is safe: place a queen at '+P(r,c)+' (row '+r+' becomes \''+after+'\'). ','第 '+c+' 列是安全的：在 '+P(r,c)+' 放皇后（第 '+r+' 行变成 \''+after+'\'）。'):'')+T('Call <b>backtracking(row = '+(r+1)+')</b>'+(r+1===n?': all '+n+' rows are filled.':' to place the next queen in row '+(r+1)+'.'),'调用 <b>backtracking(row = '+(r+1)+')</b>'+(r+1===n?'：'+n+' 行都放满了。':'，在第 '+(r+1)+' 行放下一个皇后。'))});
+      xs=[];
+      bt(r+1,cid);
+      /* back from the child */
+      q[r]=-1;row=r;col=c;
+      if(fast){pend={undo:[r,c],fails:[],r}}
+      else{
+        push({line:15,tag:T('Undo','撤销'),kind:'undo',msg:T('Back in row '+r+'. <b>Undo</b>: put the dot back at '+P(r,c)+' (row '+r+' is \''+'.'.repeat(n)+'\' again)'+(firstUndo?'. This is what makes it backtracking: the board is exactly as it was before column '+c+' was tried, so the next column starts clean.':', and try the next column.'),'回到第 '+r+' 行。<b>撤销</b>：把 '+P(r,c)+' 改回点（第 '+r+' 行又变成 \''+'.'.repeat(n)+'\'）'+(firstUndo?'。这就是回溯的关键：棋盘恢复成尝试第 '+c+' 列之前的样子，下一列从干净的状态开始。':'，接着试下一列。'))});
+        firstUndo=false;
+      }
+    }
+    /* for loop finished */
+    if(fin[id]!=='ok')fin[id]='dead';
+    const pm=pendMsg();pend=null;
+    stack.pop();test=null;
+    const parent=nodes[id].parent;
+    col=null;
+    push({line:11,tag:T('Return','返回'),kind:'end',msg:pm+T('Every column of row '+r+' has been tried'+(fin[id]==='dead'?', and none worked out from here':'')+', so <b>backtracking(row = '+r+')</b> returns'+(parent>=0?' to row '+(r-1)+'.':'. The search is over.'),'第 '+r+' 行的每一列都试过了'+(fin[id]==='dead'?'，从这里出发都不行':'')+'，所以 <b>backtracking(row = '+r+')</b> 返回'+(parent>=0?'到第 '+(r-1)+' 行。':'。搜索结束。'))});
+    xs=[];
+  }
+  bt(0,0);
+  row=null;col=null;
+  push({line:5,tag:T('Done','完成'),kind:'misc',msg:T('Return <b>'+sols.length+'</b> solution'+(sols.length===1?'':'s')+'.'+(sols.length?' <b>\'\'.join(row)</b> glues the characters of a row into one string; here each row is already a string, so it just copies it.':' Not every n has an answer: n = 2 and n = 3 have none.'),'返回 <b>'+sols.length+'</b> 个解。'+(sols.length?'<b>\'\'.join(row)</b> 把一行的字符拼成一个字符串；这里每行本来就是字符串，所以只是复制一份。':'不是每个 n 都有解：n = 2 和 n = 3 都无解。'))});
+  out.nodes=nodes;out.sols=sols;
+  return out;
+}
+
+function mountQueens(root){
+  const CS=52,BX=26,BY=24,LV=54,TW=30,ND=24;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=NQ_TEMPLATE;
+  $q('code').innerHTML=NQ_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,n=4,sq=[],nodeEls=[],edgeEls=[],nx=[],stackEl,solEl,SW=0,SH=0,TX=0,TY=0,treeW=0;
+
+  function layoutTree(nodes){
+    const kids=nodes.map(()=>[]);nodes.forEach(nd=>{if(nd.parent>=0)kids[nd.parent].push(nd.id)});
+    let leaf=0;nx=[];
+    (function place(id){
+      if(!kids[id].length){nx[id]=leaf*TW+TW/2;leaf++;return}
+      kids[id].forEach(place);
+      nx[id]=(nx[kids[id][0]]+nx[kids[id][kids[id].length-1]])/2;
+    })(0);
+    return {leaves:leaf,kids};
+  }
+
+  function setup(v){
+    stop();
+    n=v;steps=buildQueenSteps(n);cur=0;
+    const nodes=steps.nodes;
+    const lay=layoutTree(nodes);
+    treeW=Math.max(lay.leaves*TW,240);
+    TX=BX+n*CS+60;TY=BY+14;
+    const treeBottom=TY+n*LV+ND;
+    const bw=n*12+10,perRow=Math.max(1,Math.floor(treeW/(bw+8)));
+    const solRows=Math.max(1,Math.ceil(steps.sols.length/perRow));
+    const solY=treeBottom+26;
+    const stackY=BY+n*CS+26;
+    SW=TX+treeW+24;
+    SH=Math.max(stackY+34+(n+2)*31,solY+24+solRows*(bw+8))+8;
+    let h='';
+    for(let c=0;c<n;c++)h+='<span class="aidx" style="left:'+(BX+c*CS+2)+'px;top:4px;width:'+CS+'px">'+c+'</span>';
+    for(let r=0;r<n;r++)h+='<span class="aidx" style="left:0;top:'+(BY+r*CS+CS/2-8)+'px;width:22px">'+r+'</span>';
+    for(let d=1;d<=n;d++)h+='<span class="nqlv" style="left:'+(TX-58)+'px;top:'+(TY+d*LV+4)+'px">'+T('row ','第 ')+(d-1)+T('','行')+'</span>';
+    h+='<div class="hhd" style="left:'+TX+'px;top:'+(solY-2)+'px">result</div>';
+    stage.innerHTML=h;
+    sq=[];
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const d=document.createElement('div');
+      d.className='nqsq'+((r+c)%2?' dk':'');
+      d.style.cssText='left:'+(BX+c*CS)+'px;top:'+(BY+r*CS)+'px;width:'+CS+'px;height:'+CS+'px';
+      stage.appendChild(d);sq[r*n+c]=d;
+    }
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    edgeEls=[];nodeEls=[];
+    nodes.forEach(nd=>{
+      if(nd.parent<0)return;
+      const e=document.createElementNS('http://www.w3.org/2000/svg','line');
+      e.setAttribute('x1',TX+nx[nd.parent]);e.setAttribute('y1',TY+(nd.row-1)*LV+ND/2);
+      e.setAttribute('x2',TX+nx[nd.id]);e.setAttribute('y2',TY+nd.row*LV+ND/2);
+      svg.appendChild(e);edgeEls[nd.id]=e;
+    });
+    nodes.forEach(nd=>{
+      const d=document.createElement('div');
+      d.textContent=nd.label===null?'·':nd.label;
+      d.style.transform='translate('+(TX+nx[nd.id]-ND/2)+'px,'+(TY+nd.row*LV)+'px)';
+      stage.appendChild(d);nodeEls[nd.id]=d;
+    });
+    stackEl=document.createElement('div');stackEl.className='istack nqstk';stackEl.style.left=BX+'px';stackEl.style.top=stackY+'px';stage.appendChild(stackEl);
+    solEl=document.createElement('div');solEl.className='nqsols';solEl.style.cssText='left:'+TX+'px;top:'+(solY+22)+'px;width:'+treeW+'px';stage.appendChild(solEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const scan=new Set(),xs=new Set(s.xs.map(p=>p[0]*n+p[1]));
+    if(s.test)s.test.scan.forEach(p=>scan.add(p[0]*n+p[1]));
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const d=sq[r*n+c],i=r*n+c;
+      let cls='nqsq'+((r+c)%2?' dk':'');
+      const t=s.test;
+      if(t&&t.r===r&&t.c===c)cls+=t.ok?' safe':' test';
+      else if(t&&t.blocker&&t.blocker[0]===r&&t.blocker[1]===c)cls+=' block';
+      else if(scan.has(i))cls+=' scan';
+      if(xs.has(i))cls+=' x';
+      if(s.q[r]===c)cls+=' qn';
+      d.className=cls;
+      d.innerHTML=s.q[r]===c?'<span>♛</span>':(xs.has(i)?'<span>✕</span>':'');
+    }
+    nodeEls.forEach((d,id)=>{
+      const st=s.status[id];
+      d.className='tnode nqtn'+(st===undefined?' nqhid':st==='act'?' act ring':st==='open'?' ring':st==='sol'?' ok':st==='ok'?' alt':' dim');
+    });
+    edgeEls.forEach((e,id)=>{
+      if(!e)return;
+      const st=s.status[id];
+      e.setAttribute('class','tedge'+(st===undefined?' nqhid':st==='act'?' act':(st==='sol'||st==='ok')?' ok':st==='dead'?' dim':''));
+    });
+    const fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.forEach((id,qq)=>{h+='<div class="fr'+(qq===0?' top':'')+'">backtracking(row='+steps.nodes[id].row+')</div>'});
+    h+='<div class="fr base">solveNQueens('+n+')</div>';
+    stackEl.innerHTML=h;
+    solEl.innerHTML=s.sols.length?s.sols.map((a,j)=>'<div class="nqmini" title="#'+(j+1)+'" style="grid-template-columns:repeat('+n+',12px)">'+a.map((c,r)=>Array.from({length:n},(_,cc)=>'<i class="'+((r+cc)%2?'dk':'')+(c===cc?' q':'')+'"></i>').join('')).join('')+'</div>').join(''):'<span class="nqnone">[ ]</span>';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vrow').textContent=s.row===null?'–':s.row;
+    $q('vcol').textContent=s.col===null?'–':s.col;
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.sols.length;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('n = 4 (two solutions)','n = 4（两个解）'),4],
+    [T('n = 1','n = 1'),1],
+    [T('n = 2 (none)','n = 2（无解）'),2],
+    [T('n = 3 (none)','n = 3（无解）'),3],
+    [T('n = 5 (grouped steps)','n = 5（合并步骤）'),5]
+  ];
+  function parse(t){
+    t=String(t).trim().replace(/^n\s*=\s*/i,'');
+    if(!/^\d+$/.test(t))return null;
+    const v=parseInt(t,10);
+    return v>=1&&v<=5?v:null;
+  }
+  function runInputs(){
+    const v=parse($q('nin').value);
+    if(v===null){$q('err').textContent=T('Enter a whole number n from 1 to 5.','请输入 1 到 5 之间的整数 n。');return false}
+    $q('err').textContent='';setup(v);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('nin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('nin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountQueens(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

@@ -60,6 +60,12 @@ python3 -m http.server 8000
 | 104 | Maximum Depth of Binary Tree | Binary Tree | `problems/104-maximum-depth-of-binary-tree.html` |
 | 98 | Validate Binary Search Tree | Binary Tree | `problems/98-validate-binary-search-tree.html` |
 | 236 | Lowest Common Ancestor of a Binary Tree | Binary Tree | `problems/236-lowest-common-ancestor-of-a-binary-tree.html` |
+| 77 | Combinations | Backtracking | `problems/77-combinations.html` |
+| 216 | Combination Sum III | Backtracking | `problems/216-combination-sum-iii.html` |
+| 39 | Combination Sum | Backtracking | `problems/39-combination-sum.html` |
+| 17 | Letter Combinations of a Phone Number | Backtracking | `problems/17-letter-combinations-of-a-phone-number.html` |
+| 46 | Permutations | Backtracking | `problems/46-permutations.html` |
+| 51 | N-Queens | Backtracking | `problems/51-n-queens.html` |
 | 455 | Assign Cookies | Greedy | `problems/455-assign-cookies.html` |
 | 376 | Wiggle Subsequence | Greedy | `problems/376-wiggle-subsequence.html` |
 | 56 | Merge Intervals | Greedy | `problems/56-merge-intervals.html` |

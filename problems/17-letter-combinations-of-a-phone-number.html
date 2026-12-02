@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Combinations of a Phone Number · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='17';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const LK=t=>'<span class="kw">'+t+'</span>',LN=t=>'<span class="nb">'+t+'</span>',LC=t=>'  <span class="cm"># '+t+'</span>';
+const LC_CODE=[
+LK('class')+' Solution:',
+'    letterMap = ['+LN('""')+', '+LN('""')+', '+LN('"abc"')+', '+LN('"def"')+', '+LN('"ghi"')+', '+LN('"jkl"')+', '+LN('"mno"')+', '+LN('"pqrs"')+', '+LN('"tuv"')+', '+LN('"wxyz"')+']'+LC(T('letterMap[d] = the letters on key d','letterMap[d] = 按键 d 上的字母')),
+'',
+'    '+LK('def')+' letterCombinations(self, digits):',
+'        '+LK('if')+' '+LN('len')+'(digits) == '+LN('0')+':',
+'            '+LK('return')+' []'+LC(T('no digits, no combinations','没有数字，就没有组合')),
+'        self.result = []'+LC(T('finished strings','已完成的字符串')),
+'        self.s = '+LN('""')+LC(T('the string built so far (the path)','目前拼出的字符串（路径）')),
+'        self.backtracking(digits, '+LN('0')+')',
+'        '+LK('return')+' self.result',
+'',
+'    '+LK('def')+' backtracking(self, digits, index):',
+'        '+LK('if')+' index == '+LN('len')+'(digits):'+LC(T('end condition: one letter per digit','终止条件：每个数字都选了一个字母')),
+'            self.result.append(self.s)'+LC(T('strings never change in place, so no copy is needed','字符串不会被原地修改，所以不用复制')),
+'            '+LK('return'),
+'        digit = '+LN('int')+'(digits[index])'+LC(T("int('3') turns the character into the number 3",'int(\'3\') 把字符变成数字 3')),
+'        letters = self.letterMap[digit]'+LC(T('the choices on this level','这一层的可选项')),
+'        '+LK('for')+' i '+LK('in')+' '+LN('range')+'('+LN('len')+'(letters)):',
+'            self.s += letters[i]'+LC(T('choose','做选择')),
+'            self.backtracking(digits, index + '+LN('1')+')'+LC(T('go one level deeper','进入下一层')),
+'            self.s = self.s[:-'+LN('1')+']'+LC(T('undo: drop the last character','撤销：去掉最后一个字符'))
+];
+
+const LC_TEMPLATE=
+'<div class="eyebrow">'+T('Backtracking','回溯')+' · LeetCode 17</div>'+
+'<h1>'+T('Letter combinations of a phone number','电话号码的字母组合')+'</h1>'+
+UI.statement(T('Given a string <code>digits</code> containing digits from 2 to 9, return every letter combination the number could spell, using the letters printed on a phone keypad (2 → abc, 3 → def, …, 9 → wxyz). Return them in any order.','给定一个只包含数字 2 到 9 的字符串 <code>digits</code>，按照电话按键上的字母（2 → abc，3 → def，…，9 → wxyz），返回它能拼出的所有字母组合。答案可以按任意顺序返回。'),
+  {input:'digits = "23"',output:'["ad","ae","af","bd","be","bf","cd","ce","cf"]',explain:T('Pick one of a, b, c for the 2, then one of d, e, f for the 3: 3 × 3 = 9 strings.','给 2 选 a、b、c 中的一个，再给 3 选 d、e、f 中的一个：3 × 3 = 9 个字符串。')})+
+UI.approach_(T('<b>Backtracking.</b> Picture a tree: the root is the empty string, level 1 holds the letters of the first digit, level 2 the letters of the second, and so on, so the tree is exactly <code>len(digits)</code> levels deep and every leaf is one answer. The recursion walks this tree: <b>choose</b> a letter (<code>s += letter</code>), <b>go deeper</b> for the next digit, then <b>undo</b> the choice (<code>s = s[:-1]</code>) so the next letter can be tried in its place. Every backtracking problem follows this template: end condition → for each choice: choose, recurse, undo. With 3 or 4 letters per key the work is O(4ⁿ · n).','<b>回溯。</b>把它想成一棵树：根是空字符串，第 1 层是第一个数字的字母，第 2 层是第二个数字的字母，依此类推，所以树正好有 <code>len(digits)</code> 层，每个叶子就是一个答案。递归就是在这棵树上走：<b>选择</b>一个字母（<code>s += letter</code>），<b>进入下一层</b>处理下一个数字，然后<b>撤销</b>这个选择（<code>s = s[:-1]</code>），好让下一个字母换上来。所有回溯题都套用这个模板：终止条件 → 对每个选项：选择、递归、撤销。每个按键有 3 或 4 个字母，总工作量是 O(4ⁿ · n)。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = the call that is running</span><span><b>Purple</b> = waiting on the call stack</span><span><b>Green</b> = finished; green leaves are answers</span><span><b>Keypad</b> = the key whose letters are being tried</span>','<span><b>橙色</b> = 正在运行的调用</span><span><b>紫色</b> = 在调用栈上等待</span><span><b>绿色</b> = 已完成；绿色叶子就是答案</span><span><b>键盘</b> = 正在尝试其字母的按键</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>index</small><strong id="vidx">–</strong></div><div><small>s</small><strong id="vs">–</strong></div><div><small>len(result)</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="din">digits</label><input id="din" value="23"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure step generator (no DOM), so it is easy to test.
+   Returns {nodes, steps}. nodes is the decision tree in preorder (= the order
+   the recursion first reaches each node); each step reveals nodes[0 .. vis-1]. */
+const LC_MAP=['','','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz'];
+function buildLetterSteps(digits){
+  const n=digits.length,nodes=[];
+  const q=s=>'"'+s+'"';
+  function mk(parent,depth,ch,str){const nd={id:nodes.length,parent,depth,ch,str,kids:[]};nodes.push(nd);if(parent>=0)nodes[parent].kids.push(nd.id);return nd}
+  if(n>0)(function grow(nd){if(nd.depth===n)return;for(const c of LC_MAP[+digits[nd.depth]])grow(mk(nd.id,nd.depth+1,c,nd.str+c))})(mk(-1,0,'',''));
+  const leaves=nodes.filter(d=>d.depth===n).length;
+  const compact=leaves>16;  /* big trees: fewer, combined steps */
+  const steps=[];
+  let st={line:3,tag:'',msg:'',vis:0,cur:-1,stack:[],s:'',res:[],done:[],key:null,idx:null,fresh:false,newRes:false,compact};
+  const push=p=>{st={...st,fresh:false,newRes:false,...p};steps.push(st)};
+  let seenInt=false,seenSlice=false,seenChoose=false,seenLeaf=false;
+
+  push({line:3,tag:T('The problem','题目'),msg:n?T('digits = '+q(digits)+'. Each digit is a key on a phone keypad with 3 or 4 letters. Build every string that takes one letter per digit, in order: '+digits.split('').map(d=>LC_MAP[+d].length).join(' × ')+' = <b>'+leaves+'</b> strings.','digits = '+q(digits)+'。每个数字是电话键盘上的一个键，有 3 或 4 个字母。要拼出每个数字各取一个字母的所有字符串（按顺序）：'+digits.split('').map(d=>LC_MAP[+d].length).join(' × ')+' = <b>'+leaves+'</b> 个。'):T('digits is the empty string "". There are no keys to press.','digits 是空字符串 ""，没有要按的键。')});
+  if(!n){
+    push({line:4,tag:T('Check','检查'),msg:T('len(digits) is 0. <b>len</b> counts the characters of a string, and "" has none.','len(digits) 为 0。<b>len</b> 统计字符串的字符个数，"" 一个都没有。')});
+    push({line:5,tag:T('Done','完成'),done:[],res:[],msg:T('Return <b>[]</b>: no digits means no combinations, so the backtracking never starts.','返回 <b>[]</b>：没有数字就没有组合，回溯根本不会开始。'),fin:true});
+    return {nodes,steps};
+  }
+  push({line:4,tag:T('Check','检查'),msg:T('len(digits) = '+n+', not 0, so keep going. (<b>len</b> counts the characters of a string.)','len(digits) = '+n+'，不是 0，继续。（<b>len</b> 统计字符串的字符个数。）')});
+  push({line:6,tag:T('Setup','初始化'),msg:T('<b>self.result = []</b> will collect the finished strings. <b>self.</b> stores the value on the object, so every call of backtracking sees and changes the same list.','<b>self.result = []</b> 用来收集完成的字符串。<b>self.</b> 把值存在对象上，所以每一次 backtracking 调用看到和修改的都是同一个列表。')});
+  push({line:7,tag:T('Setup','初始化'),msg:T('<b>self.s = ""</b> is the string built so far, the path from the root of the tree. "" is the empty string.','<b>self.s = ""</b> 是目前拼出的字符串，也就是从树根出发的路径。"" 是空字符串。')});
+  push({line:8,tag:T('Call','调用'),vis:1,cur:0,stack:[0],idx:0,msg:T('Call <b>backtracking(digits, 0)</b>. <b>index</b> says which digit we are choosing a letter for. This call is the root of the tree: the empty string.','调用 <b>backtracking(digits, 0)</b>。<b>index</b> 表示现在要给第几个数字选字母。这次调用就是树根：空字符串。')});
+
+  function enter(id){
+    /* the call for node id has just started (it is on top of the stack) */
+    const nd=nodes[id],idx=nd.depth;
+    if(idx===n){
+      seenLeaf=true;
+      return;
+    }
+    const ch=digits[idx],d=+ch,L=LC_MAP[d];
+    const range='range('+L.length+') = '+Array.from({length:L.length},(_,i)=>i).join(', ');
+    if(compact){
+      push({line:16,tag:T('Choices','可选项'),key:d,idx,cur:id,msg:T('backtracking(digits, '+idx+'): index '+idx+' &lt; '+n+', not done. digit = int('+q(ch)+') = '+d+', so letters = letterMap['+d+'] = '+q(L)+'. The loop tries i = '+range.split(' = ')[1]+'.'+(seenInt?'':' (<b>int</b> turns the character '+q(ch)+' into the number '+d+', which is used as the list index into letterMap.)'),'backtracking(digits, '+idx+')：index '+idx+' &lt; '+n+'，还没完成。digit = int('+q(ch)+') = '+d+'，所以 letters = letterMap['+d+'] = '+q(L)+'。循环依次尝试 i = '+range.split(' = ')[1]+'。'+(seenInt?'':'（<b>int</b> 把字符 '+q(ch)+' 变成数字 '+d+'，再拿它当 letterMap 的下标。）'))});
+      seenInt=true;
+    }else{
+      push({line:15,tag:T('Which key?','哪个键？'),key:d,idx,cur:id,msg:T('backtracking(digits, '+idx+'): index '+idx+' is not len(digits) = '+n+', so the string is not finished. digits['+idx+'] is the character '+q(ch)+'; '+(seenInt?'int turns it into '+d+'.':'<b>int('+q(ch)+')</b> turns that character into the number <b>'+d+'</b>, which we need as a list index.'),'backtracking(digits, '+idx+')：index '+idx+' 不等于 len(digits) = '+n+'，字符串还没拼完。digits['+idx+'] 是字符 '+q(ch)+'；'+(seenInt?'int 把它变成 '+d+'。':'<b>int('+q(ch)+')</b> 把这个字符变成数字 <b>'+d+'</b>，我们要拿它当列表下标。'))});
+      push({line:16,tag:T('Choices','可选项'),msg:T('letters = letterMap['+d+'] = <b>'+q(L)+'</b>.'+(seenInt?'':' The digit itself is the list index: letterMap[0] and letterMap[1] are "" because keys 0 and 1 have no letters.')+' These '+L.length+' letters are the choices on level '+(idx+1)+' of the tree. '+(seenInt?'':'<b>for i in range(len(letters))</b> gives i = '+range.split(' = ')[1]+'.'),'letters = letterMap['+d+'] = <b>'+q(L)+'</b>。'+(seenInt?'':'数字本身就是列表下标：letterMap[0] 和 letterMap[1] 是 ""，因为 0 和 1 键上没有字母。')+'这 '+L.length+' 个字母就是树第 '+(idx+1)+' 层的可选项。'+(seenInt?'':'<b>for i in range(len(letters))</b> 依次给出 i = '+range.split(' = ')[1]+'。'))});
+      seenInt=true;
+    }
+    for(let i=0;i<nd.kids.length;i++){
+      const kid=nodes[nd.kids[i]],c=kid.ch,before=st.s,after=before+c;
+      if(compact&&kid.depth===n){
+        push({line:13,tag:T('Answer','答案'),vis:kid.id+1,cur:kid.id,stack:st.stack.concat([kid.id]),s:after,res:st.res.concat([after]),newRes:true,key:d,idx:kid.depth,fresh:true,
+          msg:T('s += '+q(c)+' gives '+q(after)+', then backtracking(digits, '+n+') is called. index '+n+' == len(digits), so '+q(after)+' is complete: append it to result ('+(st.res.length+1)+' so far).'+(seenLeaf?'':' A string never changes in place, so no copy is needed (a list path would need path[:]).'),'s += '+q(c)+' 得到 '+q(after)+'，然后调用 backtracking(digits, '+n+')。index '+n+' == len(digits)，'+q(after)+' 拼完了：加入 result（目前 '+(st.res.length+1)+' 个）。'+(seenLeaf?'':'字符串不会被原地修改，所以不用复制（如果路径是列表，就需要 path[:]）。'))});
+        seenLeaf=true;
+        const stack=st.stack.slice(0,-1);
+        push({line:20,tag:T('Undo','撤销'),cur:id,stack,s:before,done:st.done.concat([kid.id]),key:d,idx,
+          msg:T('That call returns. Undo: s = s[:-1] drops '+q(c)+', back to '+q(before)+'.'+(seenSlice?'':' (s[:-1] is a slice: every character except the last one.)')+(i===nd.kids.length-1?' That was the last letter of '+q(L)+'.':' Next letter.'),'这次调用返回。撤销：s = s[:-1] 去掉 '+q(c)+'，回到 '+q(before)+'。'+(seenSlice?'':'（s[:-1] 是切片：除最后一个字符外的所有字符。）')+(i===nd.kids.length-1?'这是 '+q(L)+' 的最后一个字母。':'换下一个字母。'))});
+        seenSlice=true;
+        continue;
+      }
+      if(compact){
+        /* big trees: choose and go deeper in one step */
+        push({line:19,tag:T('Choose','选择'),vis:kid.id+1,cur:kid.id,stack:st.stack.concat([kid.id]),s:after,key:d,idx:kid.depth,fresh:true,
+          msg:T('i = '+i+': s += '+q(c)+' gives <b>'+q(after)+'</b>'+(seenChoose?'':' (+= sticks the letter on the end of the string: this is the choice)')+', then call backtracking(digits, '+kid.depth+') for the next digit.','i = '+i+'：s += '+q(c)+' 得到 <b>'+q(after)+'</b>'+(seenChoose?'':'（+= 把字母接到字符串末尾：这就是选择）')+'，然后调用 backtracking(digits, '+kid.depth+') 处理下一个数字。')});
+        seenChoose=true;
+        enter(kid.id);
+      }else{
+      push({line:18,tag:T('Choose','选择'),vis:kid.id+1,cur:id,s:after,key:d,idx,fresh:true,
+        msg:seenChoose?T('i = '+i+': choose '+q(c)+'. s = '+q(before)+' + '+q(c)+' = <b>'+q(after)+'</b>.','i = '+i+'：选 '+q(c)+'。s = '+q(before)+' + '+q(c)+' = <b>'+q(after)+'</b>。')
+          :T('i = '+i+', so letters[i] = '+q(c)+'. <b>self.s += '+q(c)+'</b> sticks it on the end: '+q(before)+' + '+q(c)+' = <b>'+q(after)+'</b>. This is the <b>choice</b>; it adds a new node to the tree.','i = '+i+'，所以 letters[i] = '+q(c)+'。<b>self.s += '+q(c)+'</b> 把它接到末尾：'+q(before)+' + '+q(c)+' = <b>'+q(after)+'</b>。这就是<b>选择</b>，它在树上添了一个新节点。')});
+      seenChoose=true;
+      if(kid.depth===n){
+        push({line:13,tag:T('Answer','答案'),cur:kid.id,stack:st.stack.concat([kid.id]),res:st.res.concat([after]),newRes:true,idx:kid.depth,
+          msg:seenLeaf?T('backtracking(digits, '+n+'): index == len(digits), so append '+q(after)+' ('+(st.res.length+1)+' so far).','backtracking(digits, '+n+')：index == len(digits)，加入 '+q(after)+'（目前 '+(st.res.length+1)+' 个）。')
+            :T('Call backtracking(digits, '+n+'). Now index '+n+' == len(digits): every digit has its letter, so '+q(after)+' is a finished answer. <b>self.result.append(self.s)</b> stores it. A Python string can never be changed in place, so this stores exactly '+q(after)+'. (With a list path we would have to store a copy, path[:], because the later pops would empty the very same list.)','调用 backtracking(digits, '+n+')。现在 index '+n+' == len(digits)：每个数字都有了字母，'+q(after)+' 是一个完整答案。<b>self.result.append(self.s)</b> 把它存起来。Python 字符串永远不会被原地修改，所以存下的就是 '+q(after)+'。（如果路径是列表，就必须存副本 path[:]，因为之后的 pop 会把同一个列表清空。）')});
+        seenLeaf=true;
+      }else{
+        push({line:19,tag:T('Go deeper','进入下一层'),cur:kid.id,stack:st.stack.concat([kid.id]),idx:kid.depth,
+          msg:T('Call <b>backtracking(digits, '+kid.depth+')</b> to choose a letter for the next digit. The current call waits on the call stack.','调用 <b>backtracking(digits, '+kid.depth+')</b>，给下一个数字选字母。当前调用在调用栈上等待。')});
+        enter(kid.id);
+      }
+      }
+      const finishedLoop=kid.depth<n?' The loop in backtracking(digits, '+kid.depth+') is finished, so that call returns.':' backtracking(digits, '+n+') returns.';
+      const finishedLoopZh=kid.depth<n?'backtracking(digits, '+kid.depth+') 的循环结束了，所以这次调用返回。':'backtracking(digits, '+n+') 返回。';
+      const stack=st.stack.slice(0,-1);
+      push({line:20,tag:T('Undo','撤销'),cur:id,stack,s:before,done:st.done.concat([kid.id]),key:d,idx,
+        msg:T(finishedLoop.trim()+' Back in index '+idx+', undo the choice: '+(seenSlice?'s[:-1]':'<b>s[:-1]</b> is a slice that keeps every character except the last one, so '+q(after)+'[:-1]')+' = <b>'+q(before)+'</b>.'+(i<nd.kids.length-1?' Now the next letter can take its place.':''),finishedLoopZh+'回到 index '+idx+'，撤销选择：'+(seenSlice?'s[:-1]':'<b>s[:-1]</b> 是切片，保留除最后一个字符外的所有字符，所以 '+q(after)+'[:-1]')+' = <b>'+q(before)+'</b>。'+(i<nd.kids.length-1?'现在下一个字母可以换上来了。':''))});
+      seenSlice=true;
+    }
+  }
+  enter(0);
+  push({line:9,tag:T('Done','完成'),cur:-1,stack:[],done:st.done.concat([0]),key:null,idx:null,fin:true,
+    msg:T('The root call returns, and letterCombinations returns <b>'+st.res.length+'</b> strings. The tree had '+n+' level'+(n>1?'s':'')+' below the root, one per digit, and each leaf is one answer.','根调用返回，letterCombinations 返回 <b>'+st.res.length+'</b> 个字符串。树根下面有 '+n+' 层，每层对应一个数字，每个叶子就是一个答案。')});
+  return {nodes,steps};
+}
+/* GENERATOR-END */
+
+function mountLetters(root){
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=LC_TEMPLATE;
+  $q('code').innerHTML=LC_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit'),NS='http://www.w3.org/2000/svg';
+  let steps=[],nodes=[],cur=0,timer=null,digits='',SW=0,SH=0,nodeEls=[],edgeEls=[],leafLab=[],sCells=[],chipEls=[],keyEls={},stackEl,emptyEl,sEmpty;
+  const el=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const q=s=>'"'+s+'"';
+  const KEYS=[['1',''],['2','abc'],['3','def'],['4','ghi'],['5','jkl'],['6','mno'],['7','pqrs'],['8','tuv'],['9','wxyz'],['*',''],['0',''],['#','']];
+
+  function setup(d){
+    stop();
+    digits=d;const r=buildLetterSteps(d);nodes=r.nodes;steps=r.steps;cur=0;
+    const n=d.length,leaves=nodes.filter(x=>x.depth===n).length||1,compact=leaves>16;
+    const LS=leaves<=4?64:leaves<=9?56:leaves<=16?44:28,NSZ=compact?26:44,ROWH=compact?62:70;
+    const X0=110,TOP=24,TW=Math.max(leaves*LS,300);
+    /* x: leaves get consecutive slots, parents sit over the middle of their children */
+    const pos=[];let slot=0;
+    (function place(id){const nd=nodes[id];if(!nd)return;
+      if(!nd.kids.length){pos[id]={x:X0+(slot+.5)*LS,y:TOP+nd.depth*ROWH+NSZ/2};slot++;return}
+      nd.kids.forEach(place);const a=pos[nd.kids[0]],b=pos[nd.kids[nd.kids.length-1]];
+      pos[id]={x:(a.x+b.x)/2,y:TOP+nd.depth*ROWH+NSZ/2};})(0);
+    if(nodes.length&&leaves*LS<TW){const shift=(TW-leaves*LS)/2;pos.forEach(p=>p.x+=shift)}
+    const treeBottom=TOP+n*ROWH+NSZ+(n?18:0);
+    const sY=treeBottom+28,resY=sY+48+30;
+    const chipW=Math.max(56,16+n*9)+8,cols=Math.max(1,Math.floor(TW/chipW)),rows=Math.ceil(Math.max(leaves,1)/cols);
+    const RX=X0+TW+36;
+    SW=RX+180;SH=Math.max(resY+24+rows*38+10,6+(n+2)*31+40+4*44+20);
+    stage.innerHTML='';nodeEls=[];edgeEls=[];leafLab=[];sCells=[];chipEls=[];keyEls={};
+    /* level labels */
+    for(let lv=1;lv<=n;lv++){
+      stage.insertAdjacentHTML('beforeend','<div class="rowlabel lclv" style="top:'+(TOP+lv*ROWH+NSZ/2-16)+'px">digits['+(lv-1)+'] = '+q(d[lv-1])+'<span>'+LC_MAP[+d[lv-1]]+'</span></div>');
+    }
+    if(n)stage.insertAdjacentHTML('beforeend','<div class="rowlabel lclv" style="top:'+(TOP+NSZ/2-16)+'px">'+T('root','根')+'<span>""</span></div>');
+    const svg=el('svg',{class:'lsvg',width:SW,height:SH});stage.appendChild(svg);
+    nodes.forEach(nd=>{if(nd.parent>=0){const a=pos[nd.parent],b=pos[nd.id];const e=el('line',{class:'tedge',x1:a.x,y1:a.y,x2:b.x,y2:b.y});svg.appendChild(e);edgeEls[nd.id]=e}});
+    nodes.forEach(nd=>{
+      const p=pos[nd.id],e=document.createElement('div');
+      e.className='tnode'+(compact?' lcsm':'');e.textContent=nd.depth===0?'""':nd.ch;
+      e.style.transform='translate('+(p.x-NSZ/2)+'px,'+(p.y-NSZ/2)+'px)';stage.appendChild(e);nodeEls[nd.id]=e;
+      if(nd.depth===n&&n>0){const l=document.createElement('div');l.className='lcleaf';l.textContent=nd.str;
+        l.style.transform='translate('+(p.x-20)+'px,'+(p.y+NSZ/2+3)+'px)';stage.appendChild(l);leafLab[nd.id]=l}
+    });
+    emptyEl=null;
+    if(!n){emptyEl=document.createElement('div');emptyEl.className='lcnote';emptyEl.style.cssText='left:'+X0+'px;top:'+(TOP+10)+'px';
+      emptyEl.textContent=T('No tree: digits is empty, so the code returns [] right away.','没有树：digits 为空，代码直接返回 []。');stage.appendChild(emptyEl)}
+    /* the path string s */
+    stage.insertAdjacentHTML('beforeend','<div class="rowlabel" style="top:'+(sY+6)+'px"><b>self.s</b>'+T('the path','路径')+'</div>');
+    sEmpty=document.createElement('div');sEmpty.className='lcnote';sEmpty.style.cssText='left:'+X0+'px;top:'+(sY+14)+'px';sEmpty.textContent='""';stage.appendChild(sEmpty);
+    for(let j=0;j<Math.max(n,1);j++){
+      const c=document.createElement('div');c.className='acell';c.style.transform='translate('+(X0+j*56)+'px,'+sY+'px)';c.style.opacity=0;
+      stage.appendChild(c);sCells[j]=c;
+    }
+    /* results */
+    const hd=document.createElement('div');hd.className='hhd';hd.style.cssText='left:'+X0+'px;top:'+(resY-4)+'px';hd.textContent='self.result';stage.appendChild(hd);
+    for(let i=0;i<leaves;i++){
+      const c=document.createElement('div');c.className='hent';c.style.minWidth=(chipW-8)+'px';
+      c.style.transform='translate('+(X0+(i%cols)*chipW)+'px,'+(resY+20+Math.floor(i/cols)*38)+'px)';c.style.opacity=0;
+      stage.appendChild(c);chipEls[i]=c;
+    }
+    /* right column: call stack, then the keypad */
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=RX+'px';stackEl.style.top='6px';stage.appendChild(stackEl);
+    const KY=6+(n+2)*31+40;
+    stage.insertAdjacentHTML('beforeend','<div class="hhd" style="left:'+RX+'px;top:'+(KY-22)+'px">'+T('Keypad','键盘')+'</div>');
+    KEYS.forEach((k,i)=>{
+      const e=document.createElement('div');e.className='lckey'+(d.includes(k[0])?' in':'');
+      e.innerHTML='<b>'+k[0]+'</b><span>'+k[1]+'</span>';
+      e.style.transform='translate('+(RX+(i%3)*52)+'px,'+(KY+Math.floor(i/3)*44)+'px)';
+      stage.appendChild(e);keyEls[k[0]]=e;
+    });
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const onStack=new Set(s.stack),done=new Set(s.done),resSet=new Set(s.res);
+    nodes.forEach(nd=>{
+      const e=nodeEls[nd.id],vis=nd.id<s.vis;
+      let c='tnode'+(s.compact?' lcsm':'');
+      if(nd.id===s.cur)c+=' act ring';
+      else if(done.has(nd.id))c+=' ok';
+      else if(onStack.has(nd.id))c+=' win';
+      e.className=c;e.style.opacity=vis?1:0;
+      if(edgeEls[nd.id]){
+        let ec='tedge';
+        if(onStack.has(nd.id)||(s.fresh&&nd.id===s.vis-1))ec+=' act';else if(done.has(nd.id))ec+=' ok';
+        edgeEls[nd.id].setAttribute('class',ec);edgeEls[nd.id].style.opacity=vis?1:0;
+      }
+      if(leafLab[nd.id])leafLab[nd.id].style.opacity=resSet.has(nd.str)?1:0;
+    });
+    sCells.forEach((c,j)=>{
+      if(j<s.s.length){c.textContent=s.s[j];c.style.opacity=1;c.className='acell'+(s.fresh&&j===s.s.length-1?' act':'');}
+      else{c.style.opacity=0;c.className='acell'}
+    });
+    sEmpty.style.opacity=s.s.length?0:1;
+    chipEls.forEach((c,i)=>{
+      if(i<s.res.length){c.innerHTML='<span class="hk">'+q(s.res[i])+'</span>';c.style.opacity=1;c.className='hent'+(s.fin?' ok':(s.newRes&&i===s.res.length-1?' new act':''))}
+      else{c.style.opacity=0;c.className='hent'}
+    });
+    for(const key in keyEls)keyEls[key].className='lckey'+(digits.includes(key)?' in':'')+(s.key!==null&&String(s.key)===key?' on':'');
+    const MAX=6,fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((id,i)=>{h+='<div class="fr'+(i===0?' top':'')+'">backtracking(i='+nodes[id].depth+') s='+q(nodes[id].str)+'</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    h+='<div class="fr base">letterCombinations('+q(digits)+')</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vidx').textContent=s.idx===null?'–':s.idx;
+    $q('vs').textContent=q(s.s);
+    const vr=$q('vres'),prev=vr.textContent;vr.textContent=s.res.length;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic "23"','经典 "23"'),'23'],
+    [T('One key "2"','一个键 "2"'),'2'],
+    [T('Four letters "79"','四个字母 "79"'),'79'],
+    [T('Three keys "234"','三个键 "234"'),'234'],
+    [T('Empty ""','空串 ""'),'']
+  ];
+  function runInputs(){
+    const t=$q('din').value.trim().replace(/^["'“”]+|["'“”]+$/g,'').replace(/\s+/g,'');
+    if(!/^[2-9]{0,3}$/.test(t)){$q('err').textContent=T('Enter 0 to 3 digits, each from 2 to 9 (0 and 1 have no letters), e.g. 23.','请输入 0 到 3 个数字，每个在 2 到 9 之间（0 和 1 没有字母），例如 23。');return false}
+    const total=t.split('').reduce((p,c)=>p*LC_MAP[+c].length,1);
+    if(t.length&&total>36){$q('err').textContent=T(t+' makes '+total+' combinations. To keep the tree readable, use at most 36 (with three digits, at most one of them can be 7 or 9).',t+' 会有 '+total+' 种组合。为了让树看得清，最多 36 种（三个数字时，7 和 9 最多只能出现一个）。');return false}
+    $q('err').textContent='';setup(t);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('din').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('din').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountLetters(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
