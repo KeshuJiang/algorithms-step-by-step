@@ -395,8 +395,49 @@ const REPO='KeshuJiang/algorithms-step-by-step';
 
 if(scrim)scrim.onclick=closeDrawer;
 
+/* Copy button on every code panel. Reads the code when clicked, so pages that swap
+   the listing (mode switches) always copy what is on screen. */
+function codeText(panel){
+  const pre=panel.querySelector('pre');if(!pre)return '';
+  const lines=pre.querySelectorAll('.ln');
+  return (lines.length?[...lines].map(l=>l.textContent):[pre.textContent]).join('\n').replace(/\s+$/,'')+'\n';
+}
+function copyText(text){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);
+  return new Promise((ok,fail)=>{   /* fallback for file:// and older browsers */
+    const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();
+    let done=false;try{done=document.execCommand('copy')}catch(e){}
+    ta.remove();done?ok():fail();
+  });
+}
+const COPY_ICON='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.6c0-.9-.7-1.6-1.6-1.6H3.6C2.7 2 2 2.7 2 3.6v5.3c0 .9.7 1.6 1.6 1.6h1.9"/></svg>';
+const CHECK_ICON='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
+function addCopyButtons(root){
+  (root||document).querySelectorAll('.code').forEach(panel=>{
+    const bar=panel.querySelector('.lang');
+    if(!bar||bar.querySelector('.copy'))return;
+    const b=document.createElement('button');b.type='button';b.className='copy';
+    const idle=()=>{b.innerHTML=COPY_ICON+'<span>'+T('Copy','复制')+'</span>';b.classList.remove('done','err');b.setAttribute('aria-label',T('Copy the Python code','复制 Python 代码'))};
+    idle();
+    let timer=null;
+    b.addEventListener('click',()=>{
+      copyText(codeText(panel)).then(()=>{
+        b.innerHTML=CHECK_ICON+'<span>'+T('Copied','已复制')+'</span>';b.classList.add('done');b.setAttribute('aria-label',T('Code copied','代码已复制'));
+      },()=>{
+        b.innerHTML='<span>'+T('Copy failed','复制失败')+'</span>';b.classList.add('err');
+      });
+      clearTimeout(timer);timer=setTimeout(idle,1600);
+    });
+    bar.appendChild(b);
+  });
+}
+
 /* Call this from a problem page after its demo is mounted. */
 function finish(){
+  addCopyButtons();
+  const view=document.getElementById('view');
+  if(view&&window.MutationObserver)new MutationObserver(()=>addCopyButtons(view)).observe(view,{childList:true,subtree:true});
   if(!found)return;
   const {it}=found;
   document.title=title(it)+' · '+SITE;
