@@ -94,7 +94,7 @@ python3 -m http.server 8000
 | 127 | Word Ladder | Graph Theory | `problems/127-word-ladder.html` |
 | 207 | Course Schedule | Graph Theory | `problems/207-course-schedule.html` |
 
-The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.
+The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Every problem in it has an animation.
 
 ## The landing page
 
