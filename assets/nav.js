@@ -231,6 +231,11 @@ const FILES={
   '322':'problems/322-coin-change.html',
   '300':'problems/300-longest-increasing-subsequence.html',
   '1143':'problems/1143-longest-common-subsequence.html',
+  '739':'problems/739-daily-temperatures.html',
+  '496':'problems/496-next-greater-element-i.html',
+  '503':'problems/503-next-greater-element-ii.html',
+  '42':'problems/42-trapping-rain-water.html',
+  '84':'problems/84-largest-rectangle-in-histogram.html',
   '200':'problems/200-number-of-islands.html'
 };
 

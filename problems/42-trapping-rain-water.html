@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trapping Rain Water · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='42';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="nb">'+s+'</span>',C=s=>'  <span class="cm"># '+s+'</span>';
+
+/* Mode A: two pointers. Line indices are referenced by the step generator. */
+const CODE_TP=[
+K('class')+' Solution:',
+'    '+K('def')+' trap(self, height):',
+'        left, right = '+N('0')+', '+N('len')+'(height) - '+N('1')+C(T('one pointer at each end','两端各一个指针')),
+'        leftMax = rightMax = '+N('0')+C(T('tallest wall seen from each side','从两侧看到的最高的墙')),
+'        result = '+N('0'),
+'        '+K('while')+' left < right:',
+'            leftMax = '+N('max')+'(leftMax, height[left])',
+'            rightMax = '+N('max')+'(rightMax, height[right])',
+'            '+K('if')+' leftMax < rightMax:'+C(T('the left side is the lower one','左侧更低')),
+'                result += leftMax - height[left]'+C(T('water above column left','left 这一列上方的水')),
+'                left += '+N('1'),
+'            '+K('else')+':',
+'                result += rightMax - height[right]'+C(T('water above column right','right 这一列上方的水')),
+'                right -= '+N('1'),
+'        '+K('return')+' result'
+];
+/* Mode B: monotonic stack (代码随想录). */
+const CODE_MS=[
+K('class')+' Solution:',
+'    '+K('def')+' trap(self, height):',
+'        stack = ['+N('0')+']'+C(T('indices; heights never go up from bottom to top','存下标；从栈底到栈顶高度不增')),
+'        result = '+N('0'),
+'        '+K('for')+' i '+K('in')+' '+N('range')+'('+N('1')+', '+N('len')+'(height)):',
+'            '+K('if')+' height[i] < height[stack[-'+N('1')+']]:',
+'                stack.append(i)',
+'            '+K('elif')+' height[i] == height[stack[-'+N('1')+']]:',
+'                stack.pop()'+C(T('keep only the rightmost of equal walls','相同高度只保留最右边的')),
+'                stack.append(i)',
+'            '+K('else')+':',
+'                '+K('while')+' stack '+K('and')+' height[i] > height[stack[-'+N('1')+']]:',
+'                    mid_height = height[stack[-'+N('1')+']]'+C(T('the bottom of a layer','一层水的底')),
+'                    stack.pop()',
+'                    '+K('if')+' stack:',
+'                        right_height = height[i]',
+'                        left_height = height[stack[-'+N('1')+']]',
+'                        h = '+N('min')+'(right_height, left_height) - mid_height',
+'                        w = i - stack[-'+N('1')+'] - '+N('1'),
+'                        result += h * w'+C(T('one horizontal layer of water','一整层水平的水')),
+'                stack.append(i)',
+'        '+K('return')+' result'
+];
+
+const RAIN_TEMPLATE=
+'<div class="eyebrow">'+T('Monotonic Stack','单调栈')+' · LeetCode 42</div>'+
+'<h1>'+T('Trapping rain water','接雨水')+'</h1>'+
+UI.statement(T('You are given <code>n</code> non-negative integers <code>height</code>, an elevation map where every bar is 1 wide. After it rains, how much water is trapped between the bars? Water above a bar stays only if there is a taller wall somewhere on both sides; its level is the lower of the tallest wall on the left and the tallest wall on the right.','给定 <code>n</code> 个非负整数 <code>height</code>，表示每个宽度为 1 的柱子的高度图。下雨之后，柱子之间能接多少雨水？一根柱子上方的水，只有在左右两边都有更高的墙时才会留住；水位等于左边最高的墙和右边最高的墙中较低的那个。'),
+  {input:'height = [0,1,0,2,1,0,1,3,2,1,2,1]',output:'6',explain:T('The water sits in the dips: 1 unit above index 2, 1 + 2 + 1 above indices 4–6, and 1 above index 9, for 6 in total.','水积在低洼处：下标 2 上方 1 格，下标 4–6 上方 1 + 2 + 1 格，下标 9 上方 1 格，共 6 格。')})+
+UI.approach_(T('<b>Two ways, both O(n).</b> The water above column i is <b>min(tallest on the left, tallest on the right) − height[i]</b>. <b>Two pointers</b> (O(1) space) walk in from both ends, keeping leftMax and rightMax. Whichever side has the smaller max can be settled right away: the other side already has a wall at least that tall, so that smaller max is exactly the water level there. <b>Monotonic stack</b> fills the water in <b>horizontal layers</b> instead: the stack keeps indices of walls whose heights never go up. When a taller bar i arrives, the top of the stack is a bottom, the index below it is the left wall, and i is the right wall, so one layer of height min(left, right) − bottom and width between the walls is added. Every index is pushed and popped at most once.','<b>两种做法，都是 O(n)。</b>第 i 列上方的水等于 <b>min(左边最高, 右边最高) − height[i]</b>。<b>双指针</b>（O(1) 空间）从两端向中间走，同时记录 leftMax 和 rightMax。哪一侧的最大值更小，就可以马上结算那一侧：另一侧已经有至少这么高的墙，所以这个较小的最大值恰好就是那里的水位。<b>单调栈</b>则按<b>水平的层</b>来加水：栈里存高度不增（只减或相等）的墙的下标。当更高的柱子 i 到来时，栈顶是一层水的底，它下面的下标是左墙，i 是右墙，于是加上一层高为 min(左, 右) − 底、宽为两墙之间距离的水。每个下标最多入栈、出栈各一次。'))+
+'<div class="presets twmodes" id="modes"></div>'+
+'<div class="legend" id="legend"></div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small id="k1">left</small><strong id="v1">–</strong></div><div><small id="k2">right</small><strong id="v2">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="hin">height</label><input id="hin" style="width:380px" value="0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+const LEGEND_TP=T('<span><b>Bars</b> = elevation, one square per unit</span><span><b>Blue</b> = water settled so far</span><span><b>Dark bars</b> = left and right</span><span><b>Orange</b> = column being settled</span><span><b>Dashed lines</b> = leftMax and rightMax</span>','<span><b>柱子</b> = 高度，每格一个单位</span><span><b>蓝色</b> = 已结算的水</span><span><b>深色柱子</b> = left 和 right</span><span><b>橙色</b> = 正在结算的列</span><span><b>虚线</b> = leftMax 和 rightMax</span>');
+const LEGEND_MS=T('<span><b>Bars</b> = elevation, one square per unit</span><span><b>Blue bars</b> = indices on the stack</span><span><b>Orange</b> = current bar i</span><span><b>Purple</b> = bottom just popped</span><span><b>Blue layers</b> = water added, newest outlined</span>','<span><b>柱子</b> = 高度，每格一个单位</span><span><b>蓝色柱子</b> = 在栈里的下标</span><span><b>橙色</b> = 当前柱子 i</span><span><b>紫色</b> = 刚弹出的底</span><span><b>蓝色水层</b> = 已加的水，最新的有边框</span>');
+
+/* Pure step generators (no DOM), so they are easy to test. */
+function buildTwoPointerSteps(h){
+  const n=h.length;const out=[];
+  let st={mode:'tp',l:null,r:null,lmax:null,rmax:null,result:null,water:Array(n).fill(null),act:null,fml:'',line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> bar'+(n>1?'s':'')+'. For every column, the water above it is min(tallest wall on its left, tallest wall on its right) − its own height. Two pointers find all of them in one pass.','一共有 <b>'+n+'</b> 根柱子。每一列上方的水 = min(左边最高的墙, 右边最高的墙) − 它自己的高度。双指针一趟就能全部求出。')});
+  push({line:2,tag:T('Setup','初始化'),l:0,r:n-1,msg:T('<b>len(height)</b> is '+n+', so the last index is '+(n-1)+'. <code>left, right = 0, '+(n-1)+'</code> sets both variables at once.','<b>len(height)</b> 是 '+n+'，所以最后一个下标是 '+(n-1)+'。<code>left, right = 0, '+(n-1)+'</code> 一次给两个变量赋值。')});
+  push({line:3,tag:T('Setup','初始化'),lmax:0,rmax:0,msg:T('<code>leftMax = rightMax = 0</code> is a chained assignment: both get 0. leftMax will be the tallest bar from index 0 up to left, rightMax the tallest from right up to the end.','<code>leftMax = rightMax = 0</code> 是连续赋值：两个变量都得到 0。leftMax 表示从下标 0 到 left 的最高柱子，rightMax 表示从 right 到末尾的最高柱子。')});
+  push({line:4,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> adds up the water. It starts at 0.','<b>result</b> 累加水量，初始为 0。')});
+  let l=0,r=n-1,lm=0,rm=0,res=0,water=Array(n).fill(null),first=true;
+  while(l<r){
+    const ol=lm;lm=Math.max(lm,h[l]);
+    push({line:6,tag:T('Left max','左侧最高'),lmax:lm,act:null,fml:'leftMax = max('+ol+', '+h[l]+') = '+lm,msg:T('left < right ('+l+' < '+r+'), so keep going. '+(first?'<b>max(a, b)</b> returns the larger number. ':'')+'leftMax = max(leftMax, height['+l+']) = max('+ol+', '+h[l]+') = <b>'+lm+'</b>.','left < right（'+l+' < '+r+'），继续。'+(first?'<b>max(a, b)</b> 返回较大的数。':'')+'leftMax = max(leftMax, height['+l+']) = max('+ol+', '+h[l]+') = <b>'+lm+'</b>。')});
+    const or=rm;rm=Math.max(rm,h[r]);
+    push({line:7,tag:T('Right max','右侧最高'),rmax:rm,fml:'rightMax = max('+or+', '+h[r]+') = '+rm,msg:T('rightMax = max(rightMax, height['+r+']) = max('+or+', '+h[r]+') = <b>'+rm+'</b>.','rightMax = max(rightMax, height['+r+']) = max('+or+', '+h[r]+') = <b>'+rm+'</b>。')});
+    first=false;
+    if(lm<rm){
+      const w=lm-h[l];res+=w;water=water.slice();water[l]=w;
+      push({line:9,tag:T('Settle left','结算左侧'),act:l,result:res,water,fml:'water['+l+'] = '+lm+' − '+h[l]+' = '+w,msg:T('leftMax '+lm+' < rightMax '+rm+', so the left side is the lower one. Somewhere on the right there is a wall of height '+rm+' &gt; '+lm+', so the right side can never be the limit for column '+l+': its level is exactly leftMax. Water = leftMax − height['+l+'] = '+lm+' − '+h[l]+' = <b>'+w+'</b>'+(w?'':' (this bar is the tallest so far, so nothing stays on top)')+'. <code>result += '+w+'</code> → <b>'+res+'</b>.','leftMax '+lm+' < rightMax '+rm+'，左侧更低。右边某处有一面高 '+rm+' &gt; '+lm+' 的墙，所以右侧永远不会成为第 '+l+' 列的限制：它的水位正好是 leftMax。水 = leftMax − height['+l+'] = '+lm+' − '+h[l]+' = <b>'+w+'</b>'+(w?'':'（这根柱子是目前最高的，上面留不住水）')+'。<code>result += '+w+'</code> → <b>'+res+'</b>。')});
+      l++;
+      push({line:10,tag:T('Move left','移动 left'),l,act:null,fml:'',msg:T('<b>left += 1</b>: column '+(l-1)+' is settled, left moves to <b>'+l+'</b>.','<b>left += 1</b>：第 '+(l-1)+' 列已结算，left 移到 <b>'+l+'</b>。')});
+    }else{
+      const w=rm-h[r];res+=w;water=water.slice();water[r]=w;
+      push({line:12,tag:T('Settle right','结算右侧'),act:r,result:res,water,fml:'water['+r+'] = '+rm+' − '+h[r]+' = '+w,msg:T('leftMax '+lm+' is not < rightMax '+rm+', so the code takes the <b>else</b> branch. On the left there is already a wall of height '+lm+' ≥ '+rm+', so column '+r+'\'s level is exactly rightMax. Water = rightMax − height['+r+'] = '+rm+' − '+h[r]+' = <b>'+w+'</b>'+(w?'':' (nothing stays on top)')+'. <code>result += '+w+'</code> → <b>'+res+'</b>.','leftMax '+lm+' 不小于 rightMax '+rm+'，代码走 <b>else</b> 分支。左边已经有一面高 '+lm+' ≥ '+rm+' 的墙，所以第 '+r+' 列的水位正好是 rightMax。水 = rightMax − height['+r+'] = '+rm+' − '+h[r]+' = <b>'+w+'</b>'+(w?'':'（上面留不住水）')+'。<code>result += '+w+'</code> → <b>'+res+'</b>。')});
+      r--;
+      push({line:13,tag:T('Move right','移动 right'),r,act:null,fml:'',msg:T('<b>right -= 1</b>: column '+(r+1)+' is settled, right moves to <b>'+r+'</b>.','<b>right -= 1</b>：第 '+(r+1)+' 列已结算，right 移到 <b>'+r+'</b>。')});
+    }
+  }
+  push({line:5,tag:T('Loop check','循环判断'),act:null,fml:'',msg:T('left < right? '+l+' < '+r+' is <b>false</b>: the pointers met at column '+l+'. That column is a tallest bar, so it holds no water.','left < right 吗？'+l+' < '+r+' <b>不成立</b>：两个指针在第 '+l+' 列相遇。这一列是最高的柱子之一，上面没有水。')});
+  push({line:14,tag:T('Done','完成'),done:true,msg:T('Return <b>'+res+'</b> unit'+(res===1?'':'s')+' of water, found in a single pass with O(1) extra space.','返回 <b>'+res+'</b> 格水，只走了一趟，额外空间 O(1)。')});
+  return out;
+}
+
+function buildStackSteps(h){
+  const n=h.length;const out=[];
+  let st={mode:'ms',i:null,stack:[],layers:[],newLayer:null,mid:null,result:null,fml:'',line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> bar'+(n>1?'s':'')+'. This time the water is added in <b>horizontal layers</b>: each time a bar is taller than the one before it, a dip has been closed on the right.','一共有 <b>'+n+'</b> 根柱子。这次按<b>水平的层</b>来加水：每当一根柱子比前一根高，就有一个低洼在右边被封住了。')});
+  let stack=[0],res=0,layers=[];
+  push({line:2,tag:T('Setup','初始化'),stack:stack.slice(),msg:T('<b>stack = [0]</b> is a Python list used as a stack (append pushes on the end, pop() removes from the end). It stores <b>indices</b>, and index 0 starts it. Along the stack, from bottom to top, heights never go up.','<b>stack = [0]</b> 是当作栈用的 Python 列表（append 压到末尾，pop() 从末尾弹出）。它存的是<b>下标</b>，先放入下标 0。从栈底到栈顶，高度从不增加。')});
+  push({line:3,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> adds up the water. It starts at 0.','<b>result</b> 累加水量，初始为 0。')});
+  let firstWhile=true;
+  for(let i=1;i<n;i++){
+    const top=stack[stack.length-1];
+    push({line:4,tag:T('Next bar','下一根柱子'),i,mid:null,newLayer:null,fml:'',msg:(i===1?T('<b>range(1, '+n+')</b> gives i = 1, 2, …, '+(n-1)+'; it starts at 1 because index 0 is already on the stack. ','<b>range(1, '+n+')</b> 给出 i = 1, 2, …, '+(n-1)+'；从 1 开始，因为下标 0 已经在栈里了。'):'')+T('i = <b>'+i+'</b>, height['+i+'] = <b>'+h[i]+'</b>. The top of the stack, <b>stack[-1]</b> (−1 means the last item), is index '+top+' with height '+h[top]+'.','i = <b>'+i+'</b>，height['+i+'] = <b>'+h[i]+'</b>。栈顶 <b>stack[-1]</b>（−1 表示最后一个元素）是下标 '+top+'，高度 '+h[top]+'。')});
+    if(h[i]<h[top]){
+      stack=stack.concat([i]);
+      push({line:6,tag:T('Push','入栈'),stack:stack.slice(),fml:h[i]+' < '+h[top],msg:T('height['+i+'] = '+h[i]+' < height['+top+'] = '+h[top]+': the ground goes down. Bar '+i+' might be the bottom of some water later, so push it. Heights on the stack still never go up.','height['+i+'] = '+h[i]+' < height['+top+'] = '+h[top]+'：地面在下降。柱子 '+i+' 以后可能成为某层水的底，所以入栈。栈里的高度仍然不增。')});
+    }else if(h[i]===h[top]){
+      stack=stack.slice(0,-1);
+      push({line:8,tag:T('Equal height','高度相同'),stack:stack.slice(),fml:h[i]+' == '+h[top],msg:T('height['+i+'] = height['+top+'] = '+h[i]+'. Two equal walls side by side act like one, and any water to the right will lean on the newer one. So <b>pop()</b> the old index '+top+'…','height['+i+'] = height['+top+'] = '+h[i]+'。并排的两面同高的墙相当于一面，右边的水只会靠在新的那面上。所以先 <b>pop()</b> 掉旧的下标 '+top+'……')});
+      stack=stack.concat([i]);
+      push({line:9,tag:T('Push','入栈'),stack:stack.slice(),fml:'',msg:T('…and push '+i+' in its place.','……再把 '+i+' 压进去代替它。')});
+    }else{
+      while(stack.length&&h[i]>h[stack[stack.length-1]]){
+        const t=stack[stack.length-1];
+        push({line:11,tag:T('Taller bar','更高的柱子'),mid:null,newLayer:null,fml:h[i]+' > '+h[t],msg:(firstWhile?T('<code>while stack and …</code>: a non-empty list counts as True and an empty one as False, and <b>and</b> stops at the first False, so stack[-1] is never read on an empty stack. ','<code>while stack and …</code>：非空列表算 True，空列表算 False；<b>and</b> 遇到第一个 False 就停，所以栈空时不会去读 stack[-1]。'):'')+T('The stack is not empty and height['+i+'] = '+h[i]+' &gt; height['+t+'] = '+h[t]+'. Bar '+t+' now has a taller bar on its right.','栈不空，且 height['+i+'] = '+h[i]+' &gt; height['+t+'] = '+h[t]+'。柱子 '+t+' 的右边现在出现了更高的柱子。')});
+        firstWhile=false;
+        const mid=t;const mh=h[mid];stack=stack.slice(0,-1);
+        push({line:13,tag:T('Bottom','底'),mid,stack:stack.slice(),fml:'mid_height = height['+mid+'] = '+mh,msg:T('mid_height = height['+mid+'] = <b>'+mh+'</b>, then <b>pop()</b> it. It is the bottom of a possible layer: the new top of the stack (if any) is the wall on its left, and bar '+i+' is the wall on its right.','mid_height = height['+mid+'] = <b>'+mh+'</b>，然后 <b>pop()</b>。它是一层水可能的底：新的栈顶（如果有）是它左边的墙，柱子 '+i+' 是它右边的墙。')});
+        if(stack.length){
+          const L=stack[stack.length-1],lh=h[L],rh=h[i],hh=Math.min(rh,lh)-mh,ww=i-L-1;
+          res+=hh*ww;if(hh>0)layers=layers.concat([{x0:L+1,x1:i-1,y0:mh,h:hh}]);
+          const zero=hh===0?T(' h is 0 because the left wall is no taller than this bottom, so the layer is empty: everything between the two walls up to height '+mh+' is already wall or water added earlier.',' h 为 0，因为左墙不比这个底高，所以这一层是空的：两面墙之间高度 '+mh+' 以下的部分，要么是墙，要么是之前已经加过的水。'):'';
+          push({line:19,tag:T('Add a layer','加一层水'),layers:layers.slice(),newLayer:hh>0?layers.length-1:null,result:res,fml:'h = min('+rh+', '+lh+') − '+mh+' = '+hh+',  w = '+i+' − '+L+' − 1 = '+ww+',  '+hh+' × '+ww+' = '+(hh*ww),msg:T('The stack is not empty, so there is a left wall: index '+L+' (height '+lh+'). <b>min(a, b)</b> returns the smaller number. h = min(right_height, left_height) − mid_height = min('+rh+', '+lh+') − '+mh+' = <b>'+hh+'</b>. w = i − stack[-1] − 1 = '+i+' − '+L+' − 1 = <b>'+ww+'</b> (the columns strictly between the two walls). <code>result += '+hh+' × '+ww+'</code> → <b>'+res+'</b>.'+zero,'栈不空，所以有左墙：下标 '+L+'（高 '+lh+'）。<b>min(a, b)</b> 返回较小的数。h = min(right_height, left_height) − mid_height = min('+rh+', '+lh+') − '+mh+' = <b>'+hh+'</b>。w = i − stack[-1] − 1 = '+i+' − '+L+' − 1 = <b>'+ww+'</b>（两面墙之间的列数）。<code>result += '+hh+' × '+ww+'</code> → <b>'+res+'</b>。'+zero)});
+        }else{
+          push({line:14,tag:T('No left wall','没有左墙'),fml:'',msg:T('<code>if stack:</code> is False: the stack is empty, so there is no wall on the left of bar '+mid+'. Any water there would spill out, so nothing is added.','<code>if stack:</code> 为 False：栈空了，柱子 '+mid+' 的左边没有墙。那里的水会流走，所以什么都不加。')});
+        }
+      }
+      const why=stack.length?T('height['+i+'] = '+h[i]+' is not greater than height['+stack[stack.length-1]+'] = '+h[stack[stack.length-1]]+', so the while loop ends','height['+i+'] = '+h[i]+' 不大于 height['+stack[stack.length-1]+'] = '+h[stack[stack.length-1]]+'，while 循环结束'):T('the stack is empty, so the while loop ends','栈空了，while 循环结束');
+      stack=stack.concat([i]);
+      push({line:20,tag:T('Push','入栈'),stack:stack.slice(),mid:null,newLayer:null,fml:'',msg:T(why+'. Push '+i+': it may be the left wall for water further right.',why+'。把 '+i+' 入栈：它可能是更右边的水的左墙。')});
+    }
+  }
+  push({line:21,tag:T('Done','完成'),i:null,mid:null,newLayer:null,fml:'',done:true,msg:T('The loop is over. Return <b>'+res+'</b> unit'+(res===1?'':'s')+' of water, added in '+layers.length+' layer'+(layers.length===1?'':'s')+'. Every index was pushed once and popped at most once, so this is O(n).','循环结束。返回 <b>'+res+'</b> 格水，一共加了 '+layers.length+' 层。每个下标只入栈一次、最多出栈一次，所以是 O(n)。')});
+  return out;
+}
+
+function mountRain(root){
+  const LEFT=90,W=48,U=28,TOP=46;let ITEM=40;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=RAIN_TEMPLATE;
+  const stage=$q('stage'),fit=$q('fit');
+  let mode='tp',steps=[],cur=0,timer=null,h=[],n=0,BASE=0,SW=0,SH=0,binX=0,binTop=0,binH=0;
+  let barEls=[],watEls=[],layEls=[],itemEls=[],fml,pA,pB,lvL,lvR,bin,binLab;
+  const cx=i=>LEFT+i*W+W/2;
+  const MODES=[['tp',T('Two pointers','双指针')],['ms',T('Monotonic stack','单调栈')]];
+
+  function drawModes(){
+    $q('modes').innerHTML=MODES.map(m=>'<button type="button" data-m="'+m[0]+'"'+(mode===m[0]?' class="sel"':'')+'>'+m[1]+'</button>').join('');
+    $q('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.m)return;mode=b.dataset.m;drawModes();if(h.length)setup(h)});
+    const code=mode==='tp'?CODE_TP:CODE_MS;
+    $q('code').innerHTML=code.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+    $q('legend').innerHTML=mode==='tp'?LEGEND_TP:LEGEND_MS;
+    $q('k1').textContent=mode==='tp'?'left':'i';
+    $q('k2').textContent=mode==='tp'?'right':'stack[-1]';
+  }
+
+  function setup(a){
+    stop();
+    h=a;n=a.length;steps=mode==='tp'?buildTwoPointerSteps(a):buildStackSteps(a);cur=0;
+    const maxU=Math.max(3,...a);
+    BASE=TOP+maxU*U;
+    binX=LEFT+n*W+40;const cap=mode==='ms'?Math.max(3,...steps.map(x=>x.stack.length)):3;ITEM=cap>7?34:40;binH=cap*ITEM+8;binTop=TOP-16;
+    SW=mode==='tp'?LEFT+n*W+20:binX+64+40;
+    SH=Math.max(BASE+(mode==='tp'?96:66),mode==='ms'?binTop+binH+34:0);
+    let s='<div class="rowlabel" style="top:'+(TOP+(BASE-TOP)/2-20)+'px">'+T('<b>height</b>bars','<b>height</b>柱子')+'</div>'+
+      '<div class="twbase" style="left:'+LEFT+'px;top:'+BASE+'px;width:'+(n*W)+'px"></div>';
+    for(let y=1;y<=maxU;y++)s+='<div class="twgrid" style="left:'+LEFT+'px;top:'+(BASE-y*U)+'px;width:'+(n*W)+'px"></div>';
+    for(let i=0;i<n;i++)s+='<span class="aidx" style="left:'+(cx(i)-24)+'px;top:'+(BASE+6)+'px">['+i+']</span>';
+    stage.innerHTML=s;
+    barEls=[];watEls=[];layEls=[];itemEls=[];
+    a.forEach((v,i)=>{
+      const b=document.createElement('div');b.className='twbar';
+      b.style.left=(cx(i)-W/2+2)+'px';b.style.width=(W-4)+'px';
+      b.style.top=(BASE-v*U)+'px';b.style.height=Math.max(2,v*U)+'px';
+      b.innerHTML='<span>'+v+'</span>';
+      stage.appendChild(b);barEls[i]=b;
+      const w=document.createElement('div');w.className='twwat';
+      w.style.left=(cx(i)-W/2+2)+'px';w.style.width=(W-4)+'px';w.style.top=(BASE-v*U)+'px';w.style.height='0px';w.style.opacity=0;
+      stage.appendChild(w);watEls[i]=w;
+    });
+    for(let k=0;k<n;k++){const d=document.createElement('div');d.className='twlay';d.style.opacity=0;d.innerHTML='<span></span>';stage.appendChild(d);layEls[k]=d}
+    lvL=document.createElement('div');lvL.className='twlvl';lvL.innerHTML='<span></span>';stage.appendChild(lvL);
+    lvR=document.createElement('div');lvR.className='twlvl r';lvR.innerHTML='<span></span>';stage.appendChild(lvR);
+    fml=document.createElement('div');fml.className='twfml';stage.appendChild(fml);
+    pA=document.createElement('div');pA.className='ptr up';pA.innerHTML='<span></span>';stage.appendChild(pA);
+    pB=document.createElement('div');pB.className='ptr up';pB.innerHTML='<span></span>';stage.appendChild(pB);
+    if(mode==='ms'){
+      bin=document.createElement('div');bin.className='stk';bin.style.left=binX+'px';bin.style.top=binTop+'px';bin.style.height=binH+'px';stage.appendChild(bin);
+      binLab=document.createElement('div');binLab.className='sqlab';binLab.style.left=(binX-18)+'px';binLab.style.width='100px';binLab.style.top=(binTop+binH+8)+'px';binLab.innerHTML='<b>stack</b>';stage.appendChild(binLab);
+      for(let i=0;i<n;i++){
+        const e=document.createElement('div');e.className='acell twsi';
+        e.innerHTML='<b>'+i+'</b><small>h='+a[i]+'</small>';
+        e.style.height=(ITEM-4)+'px';e.style.opacity=0;e.style.transform='translate('+(binX+8)+'px,'+(binTop-60)+'px)';
+        stage.appendChild(e);itemEls[i]=e;
+      }
+    }
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+  const slotY=k=>binTop+binH-4-(k+1)*ITEM;
+  const ptr=(el,i,label,row)=>{
+    if(i===null||i===undefined){el.style.opacity=0;return}
+    el.style.opacity=1;el.firstChild.textContent=label;
+    el.style.transform='translate('+(cx(i)-42)+'px,'+(BASE+28+row*30)+'px)';
+  };
+
+  function render(k){
+    const s=steps[k];cur=k;
+    if(s.mode==='tp'){
+      barEls.forEach((b,i)=>{
+        const settled=s.water[i]!==null;
+        b.className='twbar'+(s.act===i?' act':((i===s.l||i===s.r)&&!s.done?' wall':(settled?' set':'')));
+      });
+      watEls.forEach((w,i)=>{
+        const v=s.water[i];
+        w.style.height=(v?v*U:0)+'px';w.style.top=(BASE-(h[i]+(v||0))*U)+'px';w.style.opacity=v?1:0;
+        w.classList.toggle('new',s.act===i&&!!v);
+      });
+      const lvl=(el,val,x0,x1,label)=>{
+        if(val===null||s.done){el.style.opacity=0;return}
+        el.style.opacity=1;el.style.left=x0+'px';el.style.width=Math.max(4,x1-x0)+'px';el.style.top=(BASE-val*U-1)+'px';
+        el.firstChild.textContent=label+' = '+val;
+      };
+      lvl(lvL,s.lmax,LEFT,s.l===null?LEFT:cx(s.l)+W/2,'leftMax');
+      lvl(lvR,s.rmax,s.r===null?LEFT:cx(s.r)-W/2,LEFT+n*W,'rightMax');
+      ptr(pA,s.done?null:s.l,'left = '+s.l,0);ptr(pB,s.done?null:s.r,'right = '+s.r,1);
+      $q('v1').textContent=s.l===null?'–':s.l;
+      $q('v2').textContent=s.r===null?'–':s.r;
+    }else{
+      const top=s.stack.length?s.stack[s.stack.length-1]:null;
+      barEls.forEach((b,i)=>{
+        b.className='twbar'+(i===s.i?' act':(i===s.mid?' mid':(s.stack.includes(i)?' alt':'')))+(i===top&&!s.done?' ring':'');
+      });
+      layEls.forEach((d,k2)=>{
+        const L=s.layers[k2];
+        if(!L){d.style.opacity=0;d.classList.remove('new');return}
+        d.style.opacity=1;
+        d.style.left=(cx(L.x0)-W/2)+'px';d.style.width=((L.x1-L.x0+1)*W)+'px';
+        d.style.top=(BASE-(L.y0+L.h)*U)+'px';d.style.height=(L.h*U)+'px';
+        d.classList.toggle('new',k2===s.newLayer);
+        d.firstChild.textContent=k2===s.newLayer?L.h+' × '+(L.x1-L.x0+1):'';
+      });
+      itemEls.forEach((e,i)=>{
+        const k2=s.stack.indexOf(i);
+        if(k2<0){e.style.opacity=0;e.style.transform='translate('+(binX+8)+'px,'+(binTop-60)+'px)';e.classList.remove('ring');return}
+        e.style.opacity=1;e.style.transform='translate('+(binX+8)+'px,'+slotY(k2)+'px)';
+        e.classList.toggle('ring',k2===s.stack.length-1);
+      });
+      lvL.style.opacity=0;lvR.style.opacity=0;
+      ptr(pA,s.done?null:s.i,'i = '+s.i,0);pB.style.opacity=0;
+      $q('v1').textContent=s.i===null?'–':s.i;
+      $q('v2').textContent=top===null?'–':top;
+    }
+    fml.textContent=s.fml||'';fml.style.opacity=s.fml?1:0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[0,1,0,2,1,0,1,3,2,1,2,1]],
+    [T('Deep pool','深水池'),[4,2,0,3,2,5]],
+    [T('Single valley','一个山谷'),[3,0,3]],
+    [T('No water','没有水'),[1,2,3]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=0&&x<=6)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('hin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from 0 to 6, separated by commas.','请输入 1 到 12 个 0 到 6 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('#presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('hin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('#presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('hin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  drawModes();
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountRain(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

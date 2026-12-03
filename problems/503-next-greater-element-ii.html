@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Greater Element II · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='503';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const N2K=t=>'<span class="kw">'+t+'</span>',N2N=t=>'<span class="nb">'+t+'</span>',N2C=t=>'  <span class="cm"># '+t+'</span>';
+const N2_CODE=[
+N2K('class')+' Solution:',
+'    '+N2K('def')+' nextGreaterElements(self, nums: List['+N2N('int')+']) -> List['+N2N('int')+']:',
+'        dp = [-'+N2N('1')+'] * '+N2N('len')+'(nums)'+N2C(T('answer for each index; −1 = none found yet','每个下标的答案；−1 表示还没找到')),
+'        stack = []'+N2C(T('indices still waiting for a greater number','还在等待更大数字的下标')),
+'        '+N2K('for')+' i '+N2K('in')+' '+N2N('range')+'('+N2N('len')+'(nums) * '+N2N('2')+'):'+N2C(T('walk the array twice','把数组走两遍')),
+'            '+N2K('while')+' '+N2N('len')+'(stack) != '+N2N('0')+' '+N2K('and')+' nums[i % '+N2N('len')+'(nums)] > nums[stack[-'+N2N('1')+']]:',
+'                dp[stack[-'+N2N('1')+']] = nums[i % '+N2N('len')+'(nums)]'+N2C(T('the top found its next greater number','栈顶找到了下一个更大的数')),
+'                stack.pop()',
+'            stack.append(i % '+N2N('len')+'(nums))'+N2C(T('i % n wraps i back into 0…n−1','i % n 把 i 绕回 0…n−1')),
+'        '+N2K('return')+' dp'
+];
+
+const N2_TEMPLATE=
+'<div class="eyebrow">'+T('Monotonic Stack','单调栈')+' · LeetCode 503</div>'+
+'<h1>'+T('Next greater element II','下一个更大元素 II')+'</h1>'+
+UI.statement(T('You are given a <b>circular</b> integer array <code>nums</code>: the element after <code>nums[n − 1]</code> is <code>nums[0]</code>. For every element, return its <b>next greater number</b>: the first number larger than it that you meet when you keep walking to the right, wrapping around to the start if needed. If there is no such number, the answer for that element is <code>-1</code>.','给定一个<b>循环</b>整数数组 <code>nums</code>：<code>nums[n − 1]</code> 的下一个元素是 <code>nums[0]</code>。对每个元素，返回它的<b>下一个更大元素</b>：从它出发一直向右走（必要时绕回开头），遇到的第一个比它大的数。如果不存在这样的数，这个元素的答案是 <code>-1</code>。'),
+  {input:'nums = [1,2,1]',output:'[2,-1,2]',explain:T('The first 1 finds 2 right after it. Nothing is larger than 2. The last 1 wraps around to the start and finds 2.','第一个 1 紧接着就遇到 2。没有比 2 更大的数。最后一个 1 绕回开头，找到 2。')})+
+UI.approach_(T('<b>Monotonic stack, walked twice.</b> Keep a stack of <b>indices</b> whose next greater number is not known yet; their values never increase from bottom to top. When the new number is larger than the value at the top, the top has found its answer: record it, pop it, and check the new top. To handle the circle, loop <b>i</b> from 0 to 2n − 1 and read <b>nums[i % n]</b>; the second pass lets numbers near the end look at the numbers before them. Two passes are enough: if a number has a next greater number at all, it is at most n − 1 steps ahead around the circle, and the second pass reaches every such position. Each index is pushed twice and popped at most twice, so the time is O(n) and the extra space is O(n).','<b>单调栈，走两遍。</b>用一个栈保存还不知道下一个更大数的<b>下标</b>；从栈底到栈顶，它们对应的值不会增大。当新数字比栈顶对应的值大时，栈顶就找到了答案：记录下来，弹出，再看新的栈顶。为了处理循环，让 <b>i</b> 从 0 走到 2n − 1，读取 <b>nums[i % n]</b>；第二遍让靠近末尾的数字也能看到它前面的数字。走两遍就够了：如果一个数存在下一个更大的数，它绕着圈最多在 n − 1 步之内，第二遍能覆盖到所有这样的位置。每个下标入栈两次、最多出栈两次，所以时间 O(n)，额外空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Faded copy</b> = second pass, the same numbers again</span><span><b>Orange</b> = nums[i % n] being read</span><span><b>Blue</b> = index waiting on the stack</span><span><b>Ring</b> = stack top being compared</span><span><b>Arc</b> = an index finding its next greater number</span><span><b>dp</b> = answers; −1 = none</span>','<span><b>淡色副本</b> = 第二遍，同样的数字再走一次</span><span><b>橙色</b> = 正在读取的 nums[i % n]</span><span><b>蓝色</b> = 在栈中等待的下标</span><span><b>圆环</b> = 正在比较的栈顶</span><span><b>弧线</b> = 某个下标找到了下一个更大的数</span><span><b>dp</b> = 答案；−1 表示没有</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>i % n</small><strong id="vk">–</strong></div><div><small>stack[-1]</small><strong id="vtop">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="n2in">nums</label><input id="n2in" style="width:300px" value="1, 2, 1"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GENERATOR-START
+   Pure step generator (no DOM), so it is easy to test.
+   stack = [{id, k}] bottom first: id is the loop index i at which it was pushed
+   (so id < n means the first pass), k = id % n is the array index.
+   arcs = [{f, t}]: the push id that found its answer, and the loop index i that answered it. */
+function buildNGSteps(nums){
+  const n=nums.length;
+  const f=v=>v<0?'−'+(-v):''+v;
+  const fl=a=>'['+a.map(f).join(', ')+']';
+  const out=[];
+  let st={i:null,k:null,reach:-1,pass:0,stack:[],dp:Array(n).fill(-1),arcs:[],newArc:-1,wrote:null,top:false,line:1,tag:'',msg:'',done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('For each of the <b>'+n+'</b> number'+(n>1?'s':'')+' in '+fl(nums)+', find the first larger number to its right, wrapping around from the end back to the start. If there is none, the answer is −1.','对 '+fl(nums)+' 中的 <b>'+n+'</b> 个数，分别找出它右边第一个更大的数，走到末尾后绕回开头继续找。如果没有，答案是 −1。')});
+  let dp=Array(n).fill(-1);
+  push({line:2,tag:T('Setup','初始化'),dp,msg:T('<b>dp = [-1] * len(nums)</b>: multiplying a list by a number repeats it, so this is '+fl(dp)+', one −1 per index. −1 means "no greater number found yet".','<b>dp = [-1] * len(nums)</b>：列表乘以一个数会把它重复，所以得到 '+fl(dp)+'，每个下标一个 −1。−1 表示"还没找到更大的数"。')});
+  push({line:3,tag:T('Setup','初始化'),msg:T('<b>stack = []</b> will hold <b>indices</b>, not values, of numbers that are still waiting for a greater number. A Python list works as a stack: <b>append</b> adds to the end (the top), <b>pop()</b> removes it, and <b>stack[-1]</b> reads it.','<b>stack = []</b> 用来保存还在等待更大数字的元素的<b>下标</b>（不是值）。Python 的列表可以当栈用：<b>append</b> 加到末尾（栈顶），<b>pop()</b> 删除栈顶，<b>stack[-1]</b> 读取栈顶。')});
+  let stack=[],arcs=[],firstEmpty=true,firstYes=true,firstNo=true,firstPush2=true;
+  for(let i=0;i<2*n;i++){
+    const k=i%n,v=nums[k];
+    const base=T('i = <b>'+i+'</b>, and i % n = '+i+' % '+n+' = <b>'+k+'</b>, so we read nums['+k+'] = <b>'+f(v)+'</b>.','i = <b>'+i+'</b>，i % n = '+i+' % '+n+' = <b>'+k+'</b>，所以读取 nums['+k+'] = <b>'+f(v)+'</b>。');
+    let msg;
+    if(i===0)msg=T('<b>range(len(nums) * 2)</b> = range('+(2*n)+') gives i = 0, 1, …, '+(2*n-1)+': the array twice. <b>%</b> is the remainder after division, which turns any i into an index from 0 to '+(n-1)+'. ','<b>range(len(nums) * 2)</b> = range('+(2*n)+') 依次给出 i = 0, 1, …, '+(2*n-1)+'：把数组走两遍。<b>%</b> 是取余数，它把任何 i 变成 0 到 '+(n-1)+' 之间的下标。')+base;
+    else if(i===n)msg=T('<b>Second pass.</b> ','<b>第二遍。</b>')+base+T(' Since '+n+' % '+n+' = 0, we are back at the start. Numbers near the end that are still waiting on the stack can now look at the numbers before them, which is exactly the wrap-around of the circle.',' 因为 '+n+' % '+n+' = 0，我们回到了开头。还在栈里等待的、靠近末尾的数字，现在可以看到它们前面的数字了，这正是循环数组的"绕回"。');
+    else msg=base;
+    push({line:4,tag:i<n?T('First pass','第一遍'):T('Second pass','第二遍'),i,k,reach:i,pass:i<n?0:1,top:false,newArc:-1,wrote:null,msg});
+    while(true){
+      if(!stack.length){
+        push({line:5,tag:T('Compare','比较'),top:false,newArc:-1,wrote:null,msg:firstEmpty?T('The stack is empty, so <b>len(stack) != 0</b> is False. <b>and</b> stops as soon as one side is False, so Python never reads <b>stack[-1]</b> on an empty list, and the while loop does not run.','栈是空的，所以 <b>len(stack) != 0</b> 为 False。<b>and</b> 只要有一边为 False 就停止，所以 Python 不会在空列表上读取 <b>stack[-1]</b>，while 循环不执行。'):T('The stack is empty, so the while loop does not run.','栈是空的，while 循环不执行。')});
+        firstEmpty=false;break;
+      }
+      const top=stack[stack.length-1],tv=nums[top.k];
+      if(v>tv){
+        push({line:5,tag:T('Compare','比较'),top:true,newArc:-1,wrote:null,msg:T((firstYes?'The top of the stack is <b>stack[-1]</b> = index '+top.k+'. ':'')+'Is nums['+k+'] = <b>'+f(v)+'</b> &gt; nums['+top.k+'] = <b>'+f(tv)+'</b>? <b>Yes.</b> Index '+top.k+' has been waiting, and '+f(v)+' is the first larger number after it.',(firstYes?'栈顶 <b>stack[-1]</b> = 下标 '+top.k+'。':'')+'nums['+k+'] = <b>'+f(v)+'</b> &gt; nums['+top.k+'] = <b>'+f(tv)+'</b> 吗？<b>是。</b>下标 '+top.k+' 一直在等待，'+f(v)+' 是它之后第一个更大的数。')});
+        firstYes=false;
+        const old=dp[top.k];
+        dp=dp.slice();dp[top.k]=v;
+        arcs=arcs.concat([{f:top.id,t:i}]);
+        push({line:6,tag:T('Found','找到'),dp,arcs,newArc:arcs.length-1,wrote:top.k,top:true,msg:old===-1?T('<b>dp['+top.k+'] = '+f(v)+'</b>'+(top.id<n&&i>=n?': the answer came from wrapping around the circle.':'.'),'<b>dp['+top.k+'] = '+f(v)+'</b>'+(top.id<n&&i>=n?'：这个答案是绕回开头之后找到的。':'。')):T('dp['+top.k+'] was already <b>'+f(old)+'</b> from the first pass, so writing <b>'+f(v)+'</b> again changes nothing. This is why pushing indices a second time is harmless.','dp['+top.k+'] 在第一遍时已经是 <b>'+f(old)+'</b>，再写一次 <b>'+f(v)+'</b> 不会改变什么。这就是第二遍重复入栈不会出错的原因。')});
+        stack=stack.slice(0,-1);
+        const nt=stack[stack.length-1];
+        push({line:7,tag:T('Pop','出栈'),stack,newArc:-1,wrote:null,top:false,msg:T('<b>stack.pop()</b> removes index '+top.k+': its answer is settled. '+(nt?'The new top is index '+nt.k+' (value '+f(nums[nt.k])+'); the while loop checks it next.':'The stack is empty now.'),'<b>stack.pop()</b> 弹出下标 '+top.k+'：它的答案确定了。'+(nt?'新的栈顶是下标 '+nt.k+'（值 '+f(nums[nt.k])+'），while 循环接着检查它。':'现在栈空了。'))});
+        continue;
+      }
+      push({line:5,tag:T('Compare','比较'),top:true,newArc:-1,wrote:null,msg:firstNo?T('Is nums['+k+'] = <b>'+f(v)+'</b> &gt; nums[stack[-1]] = nums['+top.k+'] = <b>'+f(tv)+'</b>? <b>No</b>, so the while loop stops. Every index below the top holds a value at least as large as '+f(tv)+' (the values never increase from bottom to top), so '+f(v)+' cannot answer any of them either.','nums['+k+'] = <b>'+f(v)+'</b> &gt; nums[stack[-1]] = nums['+top.k+'] = <b>'+f(tv)+'</b> 吗？<b>否</b>，while 循环停止。栈顶下面的每个下标，对应的值都至少是 '+f(tv)+'（从栈底到栈顶值不会增大），所以 '+f(v)+' 也不可能是它们的答案。'):T('Is <b>'+f(v)+'</b> &gt; nums['+top.k+'] = <b>'+f(tv)+'</b>? <b>No</b>, so the while loop stops.','<b>'+f(v)+'</b> &gt; nums['+top.k+'] = <b>'+f(tv)+'</b> 吗？<b>否</b>，while 循环停止。')});
+      firstNo=false;break;
+    }
+    stack=stack.concat([{id:i,k}]);
+    const extra=(i>=n&&firstPush2)?T(' In the second pass an index may already have its answer, or may even still be on the stack from the first pass. Pushing it again is harmless: it can only find the same next greater number again, or none.',' 第二遍时，这个下标可能已经有答案了，甚至可能还留在第一遍的栈里。再次入栈不会出错：它只可能再找到同一个更大的数，或者什么也找不到。'):'';
+    if(i>=n)firstPush2=false;
+    push({line:8,tag:T('Push','入栈'),stack,top:false,newArc:-1,wrote:null,msg:T('<b>stack.append(i % len(nums))</b> pushes index <b>'+k+'</b> (value '+f(v)+'): its next greater number is still unknown.','<b>stack.append(i % len(nums))</b> 把下标 <b>'+k+'</b>（值 '+f(v)+'）压入栈：它的下一个更大数还不知道。')+extra});
+  }
+  const none=[];dp.forEach((x,j)=>{if(x===-1)none.push(j)});
+  push({line:9,tag:T('Done','完成'),i:null,k:null,top:false,newArc:-1,wrote:null,done:true,msg:T('Return <b>dp = '+fl(dp)+'</b>. '+(none.length?'Index'+(none.length>1?'es ':' ')+none.join(', ')+' kept −1: no number anywhere in the circle is larger.':'Every number found a larger one.'),'返回 <b>dp = '+fl(dp)+'</b>。'+(none.length?'下标 '+none.join('、')+' 仍是 −1：整个圈里没有比它更大的数。':'每个数都找到了更大的数。'))});
+  return out;
+}
+/* GENERATOR-END */
+
+function mountNG(root){
+  const LEFT=90,W=54,GAP=30,PASSY=2,TOPC=104,PITCH=38,NS='http://www.w3.org/2000/svg';
+  const IDXY=TOPC+54,PTRY=TOPC+74,DPY=TOPC+132;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=N2_TEMPLATE;
+  $q('code').innerHTML=N2_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,nums=[],n=0,cells=[],dpEls=[],boxes=[],svg,ptr,topLab,passLab=[],SW=0,SH=0,depth=3,BINX=0,BINT=0;
+  const f=v=>v<0?'−'+(-v):''+v;
+  const cellX=(c,k)=>LEFT+(c*n+k)*W+c*GAP;
+  const slotY=p=>BINT+depth*PITCH-(p+1)*PITCH+3;
+
+  function setup(a){
+    stop();
+    nums=a;n=a.length;steps=buildNGSteps(a);cur=0;
+    depth=Math.max(3,...steps.map(s=>s.stack.length));
+    BINX=LEFT+n*W+GAP;BINT=DPY;
+    SW=Math.max(LEFT+2*n*W+GAP+20,BINX+300,LEFT+430);
+    SH=Math.max(DPY+90,BINT+depth*PITCH+44);
+    let h='<div class="rowlabel" style="top:'+(TOPC+4)+'px">'+T('<b>nums</b>read twice','<b>nums</b>读两遍')+'</div>'+
+          '<div class="rowlabel" style="top:'+(DPY+4)+'px">'+T('<b>dp</b>answers','<b>dp</b>答案')+'</div>';
+    for(let c=0;c<2;c++)for(let k=0;k<n;k++)h+='<span class="aidx" style="left:'+cellX(c,k)+'px;top:'+IDXY+'px">['+k+']</span>';
+    for(let k=0;k<n;k++)h+='<span class="aidx" style="left:'+cellX(0,k)+'px;top:'+(DPY+54)+'px">['+k+']</span>';
+    h+='<div class="n2div" style="left:'+(LEFT+n*W+GAP/2-4)+'px;top:'+(PASSY+18)+'px;height:'+(IDXY-PASSY-4)+'px"></div>';
+    stage.innerHTML=h;
+    passLab=[0,1].map(c=>{
+      const s=document.createElement('span');s.className='n2pass';
+      s.style.left=cellX(c,0)+'px';s.style.top=PASSY+'px';
+      s.textContent=c===0?T('first pass · i = 0…'+(n-1),'第一遍 · i = 0…'+(n-1)):T('second pass · i = '+n+'…'+(2*n-1)+' · i % n','第二遍 · i = '+n+'…'+(2*n-1)+' · i % n');
+      stage.appendChild(s);return s;
+    });
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    stage.appendChild(svg);
+    cells=[[],[]];
+    for(let c=0;c<2;c++)for(let k=0;k<n;k++){
+      const d=document.createElement('div');d.className='acell';d.textContent=f(a[k]);
+      d.style.transform='translate('+cellX(c,k)+'px,'+TOPC+'px)';
+      stage.appendChild(d);cells[c][k]=d;
+    }
+    dpEls=[];
+    for(let k=0;k<n;k++){
+      const d=document.createElement('div');d.className='acell dim';d.textContent='−1';
+      d.style.transform='translate('+cellX(0,k)+'px,'+DPY+'px)';
+      stage.appendChild(d);dpEls[k]=d;
+    }
+    const bin=document.createElement('div');bin.className='stk';
+    bin.style.cssText='left:'+BINX+'px;top:'+BINT+'px;height:'+(depth*PITCH+8)+'px';
+    stage.appendChild(bin);
+    const lab=document.createElement('span');lab.className='sqlab';lab.style.cssText='left:'+(BINX-8)+'px;width:80px;top:'+(BINT+depth*PITCH+16)+'px';
+    lab.innerHTML=T('<b>stack</b> of indices','<b>stack</b>（下标）');stage.appendChild(lab);
+    boxes=[];
+    for(let id=0;id<2*n;id++){
+      const b=document.createElement('div');b.className='n2box';
+      b.innerHTML='<div class="acell n2it">'+f(a[id%n])+'</div><span class="n2lab">['+(id%n)+']</span>';
+      stage.appendChild(b);boxes[id]=b;
+    }
+    topLab=document.createElement('span');topLab.className='sqlab n2toplab';topLab.innerHTML=T('← top · <b>stack[-1]</b>','← 栈顶 · <b>stack[-1]</b>');stage.appendChild(topLab);
+    ptr=document.createElement('div');ptr.className='ptr up';ptr.innerHTML='<span>i</span>';stage.appendChild(ptr);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function arcPath(fid,ti){
+    const x1=cellX(fid<n?0:1,fid%n)+24,x2=cellX(ti<n?0:1,ti%n)+24,y=TOPC-6;
+    const hgt=Math.min(72,20+Math.abs(x2-x1)*0.18),mx=(x1+x2)/2;
+    return 'M'+x1+' '+y+' Q'+mx+' '+(y-2*hgt)+' '+x2+' '+(y-3);
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const topItem=s.stack[s.stack.length-1];
+    const onStack=new Set(s.stack.map(x=>x.id));
+    const reach=s.done?2*n-1:s.reach;
+    for(let c=0;c<2;c++)for(let j=0;j<n;j++){
+      const id=c*n+j;let cls='acell';
+      if(s.i===id)cls+=' act';
+      else if(onStack.has(id))cls+=' alt';
+      if(s.top&&topItem&&topItem.id===id)cls+=' ring';
+      if(c===1&&id>reach)cls+=' n2ghost';
+      cells[c][j].className=cls;
+    }
+    passLab[0].classList.toggle('on',s.i!==null&&s.i<n);
+    passLab[1].classList.toggle('on',s.i!==null&&s.i>=n);
+    dpEls.forEach((d,j)=>{
+      const v=s.dp[j];
+      d.textContent=f(v);
+      d.className='acell '+(v===-1?'dim':'ok')+(s.wrote===j?' ring':'');
+    });
+    let svgh='<defs><marker id="n2hG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#86a672"/></marker>'+
+             '<marker id="n2hO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9825a"/></marker></defs>';
+    s.arcs.forEach((a,q)=>{
+      const isNew=q===s.newArc;
+      svgh+='<path class="n2arc'+(isNew?' cur':'')+'"'+(isNew?' pathLength="1"':'')+' d="'+arcPath(a.f,a.t)+'" marker-end="url(#'+(isNew?'n2hO':'n2hG')+')"/>';
+    });
+    svg.innerHTML=svgh;
+    boxes.forEach((b,id)=>{
+      const p=s.stack.findIndex(x=>x.id===id);
+      const it=b.firstChild;
+      if(p>=0){
+        b.style.transform='translate('+(BINX+8)+'px,'+slotY(p)+'px)';b.style.opacity=1;
+        const isTop=p===s.stack.length-1;
+        it.className='acell n2it '+(s.wrote!==null&&isTop?'ok':'alt')+(s.top&&isTop?' ring':'');
+      }else if(id>=reach){
+        /* not pushed yet: wait on top of its array cell, invisible */
+        b.style.transform='translate('+cellX(id<n?0:1,id%n)+'px,'+TOPC+'px)';b.style.opacity=0;it.className='acell n2it alt';
+      }else{
+        /* popped: fly to its dp slot and fade */
+        b.style.transform='translate('+cellX(0,id%n)+'px,'+DPY+'px)';b.style.opacity=0;it.className='acell n2it ok';
+      }
+    });
+    if(topItem){topLab.style.opacity=1;topLab.style.transform='translate('+(BINX+104)+'px,'+(slotY(s.stack.length-1)+8)+'px)'}else topLab.style.opacity=0;
+    if(s.i===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(cellX(s.i<n?0:1,s.i%n)+24-42)+'px,'+PTRY+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vk').textContent=s.i===null?'–':s.k;
+    const vt=$q('vtop');const prev=vt.textContent;vt.textContent=(k<3||!topItem||s.done)?'–':topItem.k;
+    if(prev!==vt.textContent){vt.classList.add('pop');setTimeout(()=>vt.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[1,2,1]],
+    [T('Rising then falling','先升后降'),[1,2,3,4,3]],
+    [T('All equal','全部相等'),[5,5,5]],
+    [T('Wrap around','绕回开头'),[3,1,2]]
+  ];
+  function parse(t){
+    const toks=t.replace(/[\[\]]/g,' ').replace(/−/g,'-').trim().split(/[\s,]+/).filter(Boolean);
+    if(toks.length<1||toks.length>8||!toks.every(x=>/^-?\d+$/.test(x)))return null;
+    const a=toks.map(Number);
+    return a.every(x=>x>=-9&&x<=9)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('n2in').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 8 whole numbers from −9 to 9, separated by commas.','请输入 1 到 8 个 −9 到 9 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('n2in').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('n2in').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountNG(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

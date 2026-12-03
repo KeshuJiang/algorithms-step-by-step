@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Largest Rectangle in Histogram · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='84';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K='<span class="kw">',N='<span class="nb">',C='<span class="cm"># ',E='</span>';
+const RECT_CODE=[
+K+'class'+E+' Solution:',
+'    '+K+'def'+E+' largestRectangleArea(self, heights):',
+'        heights.insert('+N+'0'+E+', '+N+'0'+E+')  '+C+T('sentinel 0 at the front','在最前面放一个哨兵 0')+E,
+'        heights.append('+N+'0'+E+')  '+C+T('sentinel 0 at the end','在最后面放一个哨兵 0')+E,
+'        stack = ['+N+'0'+E+']  '+C+T('indices; heights rise from bottom to top','存下标；从栈底到栈顶高度递增')+E,
+'        result = '+N+'0'+E,
+'        '+K+'for'+E+' i '+K+'in'+E+' '+N+'range'+E+'('+N+'1'+E+', '+N+'len'+E+'(heights)):',
+'            '+K+'if'+E+' heights[i] > heights[stack[-'+N+'1'+E+']]:  '+C+T('taller: just push','更高：直接入栈')+E,
+'                stack.append(i)',
+'            '+K+'elif'+E+' heights[i] == heights[stack[-'+N+'1'+E+']]:  '+C+T('same height: keep the newer one','一样高：保留新的')+E,
+'                stack.pop()',
+'                stack.append(i)',
+'            '+K+'else'+E+':  '+C+T('shorter: pop and measure','更矮：出栈并计算')+E,
+'                '+K+'while'+E+' stack '+K+'and'+E+' heights[i] < heights[stack[-'+N+'1'+E+']]:',
+'                    mid_index = stack[-'+N+'1'+E+']',
+'                    stack.pop()',
+'                    '+K+'if'+E+' stack:',
+'                        left_index = stack[-'+N+'1'+E+']  '+C+T('first shorter bar on the left','左边第一个更矮的柱子')+E,
+'                        right_index = i  '+C+T('first shorter bar on the right','右边第一个更矮的柱子')+E,
+'                        width = right_index - left_index - '+N+'1'+E,
+'                        height = heights[mid_index]',
+'                        result = '+N+'max'+E+'(result, width * height)',
+'                stack.append(i)',
+'        '+K+'return'+E+' result'
+];
+
+const RECT_TEMPLATE=
+'<div class="eyebrow">'+T('Monotonic Stack','单调栈')+' · LeetCode 84</div>'+
+'<h1>'+T('Largest rectangle in histogram','柱状图中最大的矩形')+'</h1>'+
+UI.statement(T('You are given an array <code>heights</code> of non-negative integers: the heights of the bars of a histogram, each bar 1 wide. Return the area of the largest rectangle that fits inside the histogram.','给定一个非负整数数组 <code>heights</code>，表示柱状图中各个柱子的高度，每个柱子宽为 1。求在该柱状图中能勾勒出的最大矩形的面积。'),
+  {input:'heights = [2,1,5,6,2,3]',output:'10',explain:T('The bars of height 5 and 6 together hold a rectangle 2 wide and 5 tall: 2 × 5 = 10.','高为 5 和 6 的两根柱子可以放下一个宽 2、高 5 的矩形：2 × 5 = 10。')})+
+UI.approach_(T('<b>Monotonic stack, increasing.</b> For every bar, the tallest rectangle that uses its full height stretches left and right until it meets a shorter bar. So each bar needs its <b>first shorter bar on the left</b> and <b>on the right</b>. Keep a stack of indices whose heights rise from bottom to top (the opposite of 42 Trapping Rain Water, where the stack falls). When a shorter bar <code>i</code> arrives, the top bar has found its right boundary (<code>i</code>), and the bar just below it in the stack is its left boundary, because everything between them was taller and already popped. Its rectangle is <code>(i − left − 1) × height</code>. Two sentinel zeros make the edges work: the 0 at the end is shorter than every bar of height above 0, so it pops all of them that are still on the stack, and the stack bottom always holds a height-0 index that the while loop never pops (nothing is shorter than 0), so the stack is never empty when we read the left boundary. Every index is pushed and popped at most once: O(n) time, O(n) space.','<b>单调栈（递增）。</b>对每根柱子，用满它高度的最大矩形会向左右延伸，直到遇到更矮的柱子。所以每根柱子都要找到<b>左边第一个更矮的</b>和<b>右边第一个更矮的</b>柱子。用一个栈保存下标，栈底到栈顶高度递增（和 42 接雨水相反，那里是递减）。当更矮的柱子 <code>i</code> 到来时，栈顶柱子找到了右边界 <code>i</code>，而它在栈里下面那一个就是左边界，因为两者之间更高的柱子都已经出栈了。它的矩形面积是 <code>(i − left − 1) × 高度</code>。两个哨兵 0 处理边界：末尾的 0 比所有高度大于 0 的柱子都矮，会把栈里剩下的这些柱子全部弹出；栈底始终是一个高度为 0 的下标，while 循环不会弹出它（没有比 0 更矮的），所以读取左边界时栈不会为空。每个下标最多入栈、出栈各一次：时间 O(n)，空间 O(n)。'))+
+'<div class="legend">'+T('<span><b>Bars</b> = heights</span><span><b>Dashed</b> = sentinel 0</span><span><b>Orange</b> = heights[i]</span><span><b>Blue</b> = index on the stack</span><span><b>Purple</b> = bar being measured</span><span><b>Shaded box</b> = its rectangle</span><span><b>Green dashed box</b> = largest so far</span>','<span><b>柱子</b> = 高度</span><span><b>虚线</b> = 哨兵 0</span><span><b>橙色</b> = heights[i]</span><span><b>蓝色</b> = 在栈中的下标</span><span><b>紫色</b> = 正在计算的柱子</span><span><b>阴影框</b> = 它的矩形</span><span><b>绿色虚线框</b> = 目前最大的矩形</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>stack[-1]</small><strong id="vtop">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="hin">heights</label><input id="hin" style="width:300px" value="2, 1, 5, 6, 2, 3"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   Indices are always indices of the padded list [0] + heights + [0].
+   sl / sr: whether the left / right sentinel has been added yet.
+   cand: the rectangle just measured {l, r, h, area} (l and r are the two shorter bars, exclusive).
+   best: the largest rectangle so far. meas: indices already popped and measured. */
+function buildRectSteps(h0){
+  const n=h0.length,H=[0].concat(h0,[0]);
+  const show=a=>'['+a.join(', ')+']';
+  const out=[];
+  let st={line:1,tag:'',msg:'',sl:false,sr:false,i:null,stack:null,mid:null,cand:null,best:null,result:null,meas:[],done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('<b>'+n+'</b> bar'+(n>1?'s':'')+', heights = <b>'+show(h0)+'</b>. Find the largest rectangle that fits under them.','共 <b>'+n+'</b> 根柱子，heights = <b>'+show(h0)+'</b>。找出能放进柱状图的最大矩形。')});
+  push({line:2,tag:T('Sentinel','哨兵'),sl:true,msg:T('<b>heights.insert(0, 0)</b> puts the value 0 at position 0, so every bar shifts one place to the right: heights = <b>'+show([0].concat(h0))+'</b>. From now on all indices are in this padded list. Note that <b>insert</b> and <b>append</b> change the caller\'s list too; write <code>heights = [0] + heights + [0]</code> if the caller still needs the original.','<b>heights.insert(0, 0)</b> 在位置 0 插入值 0，所有柱子都向右移一位：heights = <b>'+show([0].concat(h0))+'</b>。之后的下标都按这个补过的列表算。注意 <b>insert</b> 和 <b>append</b> 会修改调用者传进来的列表；如果调用者还要用原列表，可以写 <code>heights = [0] + heights + [0]</code>。')});
+  push({line:3,tag:T('Sentinel','哨兵'),sr:true,msg:T('<b>heights.append(0)</b> adds a 0 at the end: heights = <b>'+show(H)+'</b>. This last 0 is shorter than every bar of height above 0, so when the loop reaches it, it pops all of those still on the stack. Without it, bars that only rise to the end would never be measured.','<b>heights.append(0)</b> 在末尾加一个 0：heights = <b>'+show(H)+'</b>。这个 0 比所有高度大于 0 的柱子都矮，循环走到它时会把栈里剩下的这些柱子全部弹出。没有它，一直升高到末尾的柱子就永远不会被计算。')});
+  push({line:4,tag:T('Setup','初始化'),stack:[0],msg:T('<b>stack = [0]</b> holds <b>indices</b>, not heights, because the width needs positions. It starts with the front sentinel, index 0 (height 0). Heights on the stack will always rise from bottom to top.','<b>stack = [0]</b> 保存的是<b>下标</b>而不是高度，因为算宽度需要位置。它先放入开头的哨兵，下标 0（高度 0）。栈里的高度从栈底到栈顶始终递增。')});
+  push({line:5,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> is the largest area found so far, starting at 0.','<b>result</b> 是目前找到的最大面积，初始为 0。')});
+  let stack=[0],res=0,best=null,meas=[];
+  for(let i=1;i<=n+1;i++){
+    const top=stack[stack.length-1],hi=H[i],ht=H[top];
+    const last=i===n+1;
+    const head=(i===1?T('<b>range(1, len(heights))</b> gives i = 1, 2, …, '+(n+1)+' (it stops before '+(n+2)+'); index 0 is the sentinel already on the stack. ','<b>range(1, len(heights))</b> 依次给出 i = 1, 2, …, '+(n+1)+'（到 '+(n+2)+' 之前停止）；下标 0 是已经在栈里的哨兵。'):'')+
+      T('i = <b>'+i+'</b>, heights[i] = <b>'+hi+'</b>'+(last?' (the end sentinel)':'')+'. The top of the stack is <b>stack[-1]</b> = '+top+' (height '+ht+'; <b>[-1]</b> means the last item). ','i = <b>'+i+'</b>，heights[i] = <b>'+hi+'</b>'+(last?'（末尾哨兵）':'')+'。栈顶 <b>stack[-1]</b> = '+top+'（高度 '+ht+'；<b>[-1]</b> 表示最后一个元素）。');
+    if(hi>ht){
+      push({line:7,tag:T('Compare','比较'),i,cand:null,mid:null,msg:head+T(hi+' &gt; '+ht+': taller than the top, so the stack still rises.',hi+' &gt; '+ht+'：比栈顶高，栈仍然递增。')});
+      stack=stack.concat([i]);
+      push({line:8,tag:T('Push','入栈'),stack,msg:T('<b>stack.append('+i+')</b>. Nothing can be measured yet: bar '+i+' has not met a shorter bar on its right. stack = '+show(stack)+'.','<b>stack.append('+i+')</b>。现在还不能计算：柱子 '+i+' 右边还没遇到更矮的柱子。stack = '+show(stack)+'。')});
+    }else if(hi===ht){
+      push({line:9,tag:T('Compare','比较'),i,cand:null,mid:null,msg:head+T(hi+' == '+ht+': the same height as the top.',hi+' == '+ht+'：和栈顶一样高。')});
+      stack=stack.slice(0,-1).concat([i]);
+      push({line:11,tag:T('Replace','替换'),stack,msg:T('<b>stack.pop()</b> then <b>stack.append('+i+')</b>: index '+top+' is replaced by '+i+'. Both bars have the same height, so one rectangle covers both; keeping the newer index is enough, because when it is popped, its left boundary (the next index down) still lies left of '+top+'. stack = '+show(stack)+'.','<b>stack.pop()</b> 再 <b>stack.append('+i+')</b>：下标 '+top+' 被 '+i+' 替换。两根柱子一样高，同一个矩形能覆盖两者；只保留较新的下标就够了，因为它出栈时，左边界（栈里下面那个）仍在 '+top+' 的左边。stack = '+show(stack)+'。')});
+    }else{
+      push({line:12,tag:T('Compare','比较'),i,cand:null,mid:null,msg:head+T(hi+' &lt; '+ht+': shorter than the top. Bar '+i+' is the <b>first shorter bar to the right</b> of every taller bar on the stack, so those bars can now be measured.',hi+' &lt; '+ht+'：比栈顶矮。柱子 '+i+' 是栈中所有更高柱子<b>右边第一个更矮的柱子</b>，这些柱子现在可以计算了。')});
+      let first=true;
+      while(stack.length&&hi<H[stack[stack.length-1]]){
+        const mid=stack[stack.length-1];
+        stack=stack.slice(0,-1);
+        push({line:15,tag:T('Pop','出栈'),stack,mid,cand:null,msg:(first?T('<b>while stack and …</b>: an empty list counts as False, and <b>and</b> stops at the first False, so heights[stack[-1]] is never read from an empty stack. ','<b>while stack and …</b>：空列表算作 False，而 <b>and</b> 遇到第一个 False 就停止，所以不会在空栈上读取 heights[stack[-1]]。'):'')+
+          T('heights[i] = '+hi+' &lt; heights['+mid+'] = '+H[mid]+', so <b>mid_index = '+mid+'</b> and <b>stack.pop()</b> removes it. stack = '+show(stack)+'.','heights[i] = '+hi+' &lt; heights['+mid+'] = '+H[mid]+'，所以 <b>mid_index = '+mid+'</b>，<b>stack.pop()</b> 把它弹出。stack = '+show(stack)+'。')});
+        first=false;
+        if(stack.length){
+          const L=stack[stack.length-1],w=i-L-1,hh=H[mid],area=w*hh,old=res;
+          res=Math.max(res,area);
+          if(area>old)best={l:L,r:i,h:hh,area};
+          meas=meas.concat([mid]);
+          push({line:21,tag:T('Measure','计算'),cand:{l:L,r:i,h:hh,area},best,result:res,meas,msg:T('<b>if stack</b>: the stack is not empty (its bottom is always a height-0 index, which the while loop never pops). <b>left_index = '+L+'</b>: the new top is the first bar left of '+mid+' that is shorter, because every bar between them was taller and already popped. <b>right_index = i = '+i+'</b>. Every bar strictly between '+L+' and '+i+' is at least '+hh+' tall, so width = '+i+' − '+L+' − 1 = <b>'+w+'</b> and the area is '+w+' × '+hh+' = <b>'+area+'</b>. <b>max</b>('+old+', '+area+') = <b>'+res+'</b>'+(area>old?': a new best.':'.'),'<b>if stack</b>：栈不为空（栈底始终是高度为 0 的下标，while 循环不会弹出它）。<b>left_index = '+L+'</b>：新的栈顶是 '+mid+' 左边第一个更矮的柱子，因为两者之间更高的柱子都已经出栈。<b>right_index = i = '+i+'</b>。'+L+' 和 '+i+' 之间的柱子都至少高 '+hh+'，所以 width = '+i+' − '+L+' − 1 = <b>'+w+'</b>，面积 '+w+' × '+hh+' = <b>'+area+'</b>。<b>max</b>('+old+', '+area+') = <b>'+res+'</b>'+(area>old?'：新的最大值。':'。'))});
+        }else{
+          meas=meas.concat([mid]);
+          push({line:16,tag:T('Empty','栈空'),meas,msg:T('The stack is empty, so there is no left boundary and nothing is measured.','栈空了，没有左边界，不计算。')});
+        }
+      }
+      const nt=stack.length?stack[stack.length-1]:null;
+      stack=stack.concat([i]);
+      push({line:22,tag:T('Push','入栈'),stack,mid:null,cand:null,msg:(nt!==null?T('Now heights['+nt+'] = '+H[nt]+' is not taller than '+hi+', so the while loop stops. ','现在 heights['+nt+'] = '+H[nt]+' 不比 '+hi+' 高，while 循环停止。'):'')+T('<b>stack.append('+i+')</b>: the stack rises again. stack = '+show(stack)+'.','<b>stack.append('+i+')</b>：栈重新保持递增。stack = '+show(stack)+'。')});
+    }
+  }
+  push({line:23,tag:T('Done','完成'),i:null,mid:null,cand:null,done:true,msg:T('The loop is over. Every bar has been measured once, except bars of height 0 and bars replaced by an equal bar, whose rectangle that bar measured. Return <b>'+res+'</b>'+(best?': the rectangle over indices '+(best.l+1)+'–'+(best.r-1)+' (padded) is '+(best.r-best.l-1)+' wide and '+best.h+' tall.':'; every bar has height 0.'),'循环结束。除了高度为 0 的柱子和被同样高的柱子替换掉的柱子（由那根柱子代为计算），每根柱子都计算过一次。返回 <b>'+res+'</b>'+(best?'：覆盖（补过的）下标 '+(best.l+1)+'–'+(best.r-1)+' 的矩形宽 '+(best.r-best.l-1)+'、高 '+best.h+'。':'；所有柱子高度都是 0。'))});
+  return out;
+}
+
+function mountRect(root){
+  const LEFT=90,W=56,UNIT=22,TOPB=44,BASE=TOPB+8*UNIT,BW=34,SY=BASE+70,CW=46;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=RECT_TEMPLATE;
+  $q('code').innerHTML=RECT_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,H=[],n=0,bars=[],vals=[],idxs=[],cand,best,lab,ptr,stk,stkCells=[],SW=0,SH=0;
+  const sx=k=>LEFT+k*W;
+  const bx=k=>sx(k)+(W-BW)/2;
+
+  function setup(a){
+    stop();
+    n=a.length;H=[0].concat(a,[0]);steps=buildRectSteps(a);cur=0;
+    SW=Math.max(LEFT+(n+2)*W+16,LEFT+(n+2)*(CW+6)+60);SH=SY+CW+26;
+    let s='<div class="rowlabel" style="top:'+(TOPB+60)+'px">'+T('<b>heights</b>bars','<b>heights</b>柱子')+'</div>'+
+      '<div class="rowlabel" style="top:'+(SY+4)+'px">'+T('<b>stack</b>bottom → top','<b>stack</b>栈底 → 栈顶')+'</div>'+
+      '<div class="lrbase" style="left:'+LEFT+'px;top:'+BASE+'px;width:'+((n+2)*W)+'px"></div>'+
+      '<div class="lrstk" style="left:'+LEFT+'px;top:'+(SY-4)+'px;width:'+((n+2)*(CW+6)+12)+'px;height:'+(CW+8)+'px"></div>';
+    stage.innerHTML=s;
+    bars=[];vals=[];idxs=[];
+    for(let k=0;k<n+2;k++){
+      const b=document.createElement('div');
+      const sent=k===0||k===n+1;
+      b.className='lrbar'+(sent?' sent':'');
+      const hpx=sent?6:Math.max(H[k]*UNIT,3);
+      b.style.cssText='left:'+bx(k)+'px;top:'+(BASE-hpx)+'px;width:'+BW+'px;height:'+hpx+'px';
+      stage.appendChild(b);bars[k]=b;
+      const v=document.createElement('div');v.className='lrval';v.textContent=H[k];
+      v.style.cssText='left:'+sx(k)+'px;top:'+(BASE-hpx-18)+'px;width:'+W+'px';
+      stage.appendChild(v);vals[k]=v;
+      const ix=document.createElement('div');ix.className='lridx';
+      ix.style.cssText='left:'+sx(k)+'px;top:'+(BASE+5)+'px;width:'+W+'px';
+      stage.appendChild(ix);idxs[k]=ix;
+    }
+    cand=document.createElement('div');cand.className='lrcand';stage.appendChild(cand);
+    best=document.createElement('div');best.className='lrbest';stage.appendChild(best);
+    lab=document.createElement('div');lab.className='lrlab';stage.appendChild(lab);
+    ptr=document.createElement('div');ptr.className='ptr up';ptr.innerHTML='<span></span>';stage.appendChild(ptr);
+    stkCells=[];
+    for(let k=0;k<n+2;k++){
+      const c=document.createElement('div');c.className='acell lrcell';c.style.opacity=0;
+      c.style.transform='translate('+(LEFT+8+k*(CW+6))+'px,'+SY+'px)';
+      stage.appendChild(c);stkCells[k]=c;
+    }
+    stk=document.createElement('div');stk.className='sqlab lrtop';stage.appendChild(stk);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function box(el,r){
+    if(!r){el.style.opacity=0;return}
+    const x1=sx(r.l+1)+4,x2=sx(r.r)-4,hpx=r.h*UNIT;
+    el.style.opacity=1;el.style.left=x1+'px';el.style.width=Math.max(x2-x1,4)+'px';
+    el.style.top=(BASE-Math.max(hpx,2))+'px';el.style.height=Math.max(hpx,2)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const onStack=new Set(s.stack||[]);
+    for(let j=0;j<n+2;j++){
+      const sent=j===0||j===n+1;
+      const shown=!sent||(j===0?s.sl:s.sr);
+      let cls='lrbar'+(sent?' sent':'');
+      if(s.mid===j)cls+=' mid';
+      else if(s.i===j)cls+=' act';
+      else if(onStack.has(j)&&!sent)cls+=' on';
+      else if(s.meas.includes(j))cls+=' meas';
+      bars[j].className=cls;
+      bars[j].style.opacity=shown?1:0;vals[j].style.opacity=shown?1:0;idxs[j].style.opacity=shown?1:0;
+      idxs[j].textContent=s.sl?'['+j+']':(sent?'':'['+(j-1)+']');
+    }
+    box(cand,s.cand);box(best,s.best);
+    if(s.cand){
+      lab.style.opacity=1;
+      lab.textContent=(s.cand.r-s.cand.l-1)+' × '+s.cand.h+' = '+s.cand.area;
+      const mid=(sx(s.cand.l+1)+sx(s.cand.r))/2;
+      lab.style.left=(mid-80)+'px';lab.style.top='6px';
+    }else lab.style.opacity=0;
+    if(s.i===null){ptr.style.opacity=0}else{
+      ptr.style.opacity=1;ptr.firstChild.textContent='i = '+s.i;
+      ptr.style.transform='translate('+(sx(s.i)+W/2-42)+'px,'+(BASE+24)+'px)';
+    }
+    const stack=s.stack||[];
+    stkCells.forEach((c,q)=>{
+      if(q<stack.length){
+        const id=stack[q];
+        c.style.opacity=1;
+        c.innerHTML='<b>'+id+'</b><small>h='+H[id]+'</small>';
+        c.className='acell lrcell alt'+(q===stack.length-1?' ring':'');
+      }else{c.style.opacity=0;c.className='acell lrcell'}
+    });
+    if(stack.length){
+      stk.style.opacity=1;stk.textContent='← top';
+      stk.style.left=(LEFT+8+stack.length*(CW+6)+4)+'px';stk.style.top=(SY+16)+'px';
+    }else stk.style.opacity=0;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    $q('vtop').textContent=stack.length?stack[stack.length-1]:'–';
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[2,1,5,6,2,3]],
+    [T('Two bars','两根柱子'),[2,4]],
+    [T('Equal bars','一样高'),[3,3,3]],
+    [T('Decreasing','递减'),[5,4,3,2,1]],
+    [T('With a zero','中间有 0'),[2,0,2]]
+  ];
+  function parse(t){
+    t=t.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(t))return null;
+    const a=t.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=10&&a.every(x=>x>=0&&x<=8)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('hin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 10 whole numbers from 0 to 8, separated by commas.','请输入 1 到 10 个 0 到 8 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('hin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('hin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountRect(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

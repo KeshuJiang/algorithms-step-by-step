@@ -82,6 +82,11 @@ python3 -m http.server 8000
 | 322 | Coin Change | Dynamic Programming | `problems/322-coin-change.html` |
 | 300 | Longest Increasing Subsequence | Dynamic Programming | `problems/300-longest-increasing-subsequence.html` |
 | 1143 | Longest Common Subsequence | Dynamic Programming | `problems/1143-longest-common-subsequence.html` |
+| 739 | Daily Temperatures | Monotonic Stack | `problems/739-daily-temperatures.html` |
+| 496 | Next Greater Element I | Monotonic Stack | `problems/496-next-greater-element-i.html` |
+| 503 | Next Greater Element II | Monotonic Stack | `problems/503-next-greater-element-ii.html` |
+| 42 | Trapping Rain Water | Monotonic Stack | `problems/42-trapping-rain-water.html` |
+| 84 | Largest Rectangle in Histogram | Monotonic Stack | `problems/84-largest-rectangle-in-histogram.html` |
 | 200 | Number of Islands | Graph Theory | `problems/200-number-of-islands.html` |
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.

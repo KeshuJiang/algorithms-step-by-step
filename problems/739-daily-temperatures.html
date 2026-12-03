@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Temperatures · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='739';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const TEMP_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> dailyTemperatures(self, temperatures):',
+'        answer = [<span class="nb">0</span>] * <span class="nb">len</span>(temperatures)  <span class="cm"># '+T('0 = no warmer day found (yet)','0 = （还）没找到更暖的一天')+'</span>',
+'        stack = [<span class="nb">0</span>]  <span class="cm"># '+T('indices still waiting for a warmer day','还在等更暖一天的下标')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">1</span>, <span class="nb">len</span>(temperatures)):',
+'            <span class="kw">if</span> temperatures[i] <= temperatures[stack[-<span class="nb">1</span>]]:  <span class="cm"># '+T('not warmer than the top','不比栈顶暖')+'</span>',
+'                stack.append(i)',
+'            <span class="kw">else</span>:',
+'                <span class="kw">while</span> <span class="nb">len</span>(stack) != <span class="nb">0</span> <span class="kw">and</span> temperatures[i] > temperatures[stack[-<span class="nb">1</span>]]:',
+'                    answer[stack[-<span class="nb">1</span>]] = i - stack[-<span class="nb">1</span>]  <span class="cm"># '+T('days it waited','它等了几天')+'</span>',
+'                    stack.pop()',
+'                stack.append(i)',
+'        <span class="kw">return</span> answer'
+];
+
+const TEMP_TEMPLATE=
+'<div class="eyebrow">'+T('Monotonic Stack','单调栈')+' · LeetCode 739</div>'+
+'<h1>'+T('Daily temperatures','每日温度')+'</h1>'+
+UI.statement(T('Given an array <code>temperatures</code> of daily temperatures, return an array <code>answer</code> where <code>answer[i]</code> is the number of days you have to wait after day <code>i</code> to get a warmer temperature. If no later day is warmer, <code>answer[i] = 0</code>.','给定每日温度数组 <code>temperatures</code>，返回数组 <code>answer</code>，其中 <code>answer[i]</code> 是第 <code>i</code> 天之后还要等几天才会遇到更高的温度。如果之后都没有更暖的一天，<code>answer[i] = 0</code>。'),
+  {input:'temperatures = [73,74,75,71,69,72,76,73]',output:'[1,1,4,2,1,1,0,0]',explain:T('Day 2 (75) waits until day 6 (76): 6 − 2 = 4 days. Days 6 and 7 never see a warmer day, so they stay 0.','第 2 天（75）要等到第 6 天（76）：6 − 2 = 4 天。第 6、7 天之后没有更暖的一天，保持 0。')})+
+UI.approach_(T('<b>Monotonic stack of indices.</b> Walk through the days once. The stack holds the <b>indices</b> of days that have not found a warmer day yet, and their temperatures never increase from the bottom to the top. When today is warmer than the day on top, that day has just found its answer: <b>answer[top] = i − top</b>. Pop it and check the new top, until the top is at least as warm as today, then push today. Days still in the stack at the end never found a warmer day, so they keep the 0 they started with. Each day is pushed once and popped at most once, so the whole thing is O(n) time instead of comparing every pair of days.','<b>存下标的单调栈。</b>把每一天走一遍。栈里存的是还没找到更暖一天的那些天的<b>下标</b>，它们的温度从栈底到栈顶不会上升。如果今天比栈顶那天暖，栈顶那天就找到了答案：<b>answer[top] = i − top</b>。把它弹出，再看新的栈顶，直到栈顶不比今天冷，然后把今天压入。最后还留在栈里的天一直没遇到更暖的日子，所以保持最初的 0。每一天最多入栈一次、出栈一次，所以总共是 O(n) 时间，不用两两比较所有的天。'))+
+'<div class="legend">'+T('<span><b>Bars</b> = temperatures</span><span><b>Orange</b> = today (i)</span><span><b>Blue</b> = in the stack, still waiting</span><span><b>Green</b> = found its warmer day</span><span><b>Arcs</b> = waited from a day to the warmer day, with the number of days</span>','<span><b>竖条</b> = 温度</span><span><b>橙色</b> = 今天（i）</span><span><b>蓝色</b> = 在栈里，还在等</span><span><b>绿色</b> = 已找到更暖的一天</span><span><b>弧线</b> = 从某天等到更暖的那天，标出等了几天</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>i</small><strong id="vi">–</strong></div><div><small>stack[-1]</small><strong id="vtop">–</strong></div><div><small>answer[top]</small><strong id="vans">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="tin">temperatures</label><input id="tin" style="width:380px" value="73, 74, 75, 71, 69, 72, 76, 73"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   stack = indices (bottom → top); ans = the answer array; arcs = [{j, i, d}] found so far;
+   cmp = [i, top] being compared; set = index whose answer was just written. */
+function buildTempSteps(t){
+  const n=t.length;
+  const out=[];
+  let st={i:null,stack:[],ans:t.map(()=>0),arcs:[],cmp:null,set:null,ansShown:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const list=a=>'['+a.join(', ')+']';
+  push({line:1,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> day'+(n>1?'s':'')+'. For each day, count how many days you wait until a warmer one. Comparing every pair would take O(n²); a stack does it in one pass.','一共有 <b>'+n+'</b> 天。对每一天，数一数要等几天才会更暖。两两比较需要 O(n²)；用栈只要走一遍。')});
+  push({line:2,tag:T('Setup','初始化'),ansShown:true,msg:T('<b>[0] * '+n+'</b> makes a list of '+n+' zeros: '+list(t.map(()=>0))+'. 0 means "no warmer day found". A day that never finds one simply keeps its 0.','<b>[0] * '+n+'</b> 生成 '+n+' 个 0 组成的列表：'+list(t.map(()=>0))+'。0 表示“没找到更暖的一天”。永远找不到的那天就保持 0。')});
+  let stack=[0];
+  push({line:3,tag:T('Setup','初始化'),stack:stack.slice(),msg:T('<b>stack = [0]</b>: a Python list used as a stack, starting with day 0 (temperature '+t[0]+'). It stores <b>indices</b>, not temperatures, because the answer is a distance between indices. <b>append</b> pushes onto the end, <b>pop()</b> removes the end, and <b>stack[-1]</b> reads the end, the top (index −1 means the last element).','<b>stack = [0]</b>：把 Python 列表当栈用，先放入第 0 天（温度 '+t[0]+'）。它存的是<b>下标</b>而不是温度，因为答案是下标之间的距离。<b>append</b> 压到末尾，<b>pop()</b> 弹出末尾，<b>stack[-1]</b> 读取末尾，也就是栈顶（下标 −1 表示最后一个元素）。')});
+  const ans=t.map(()=>0);
+  let arcs=[];
+  let firstWhile=true;
+  if(n===1){
+    push({line:4,tag:T('Loop','循环'),msg:T('<b>range(1, 1)</b> is empty, so the loop body never runs: there is only one day.','<b>range(1, 1)</b> 是空的，循环体一次也不执行：只有一天。')});
+  }
+  for(let i=1;i<n;i++){
+    push({line:4,tag:T('Next day','下一天'),i,cmp:null,set:null,msg:T((i===1?'<b>range(1, '+n+')</b> gives i = 1, 2, …, '+(n-1)+'. Day 0 is already on the stack. ':'')+'Today is day <b>'+i+'</b>, temperature <b>'+t[i]+'</b>.',(i===1?'<b>range(1, '+n+')</b> 依次给出 i = 1, 2, …, '+(n-1)+'。第 0 天已经在栈里。':'')+'今天是第 <b>'+i+'</b> 天，温度 <b>'+t[i]+'</b>。')});
+    const top=stack[stack.length-1];
+    if(t[i]<=t[top]){
+      push({line:5,tag:T('Compare','比较'),cmp:[i,top],msg:T('The top is day '+top+' ('+t[top]+'). Is temperatures['+i+'] = '+t[i]+' ≤ '+t[top]+'? <b>Yes.</b> Today is not warmer, so no waiting day is answered. Today has to wait too.','栈顶是第 '+top+' 天（'+t[top]+'）。temperatures['+i+'] = '+t[i]+' ≤ '+t[top]+' 吗？<b>是。</b>今天不更暖，没有哪一天得到答案。今天也得等。')});
+      stack=stack.concat([i]);
+      push({line:6,tag:T('Push','入栈'),cmp:null,stack:stack.slice(),msg:T('Push day '+i+'. The stack is now '+list(stack)+', with temperatures '+list(stack.map(k=>t[k]))+' from bottom to top: never increasing.','把第 '+i+' 天压入。栈现在是 '+list(stack)+'，从栈底到栈顶的温度是 '+list(stack.map(k=>t[k]))+'：不会上升。')});
+      continue;
+    }
+    push({line:5,tag:T('Compare','比较'),cmp:[i,top],msg:T('The top is day '+top+' ('+t[top]+'). Is temperatures['+i+'] = '+t[i]+' ≤ '+t[top]+'? <b>No</b>, today is warmer, so the <b>else</b> branch runs: some waiting days are about to get their answer.','栈顶是第 '+top+' 天（'+t[top]+'）。temperatures['+i+'] = '+t[i]+' ≤ '+t[top]+' 吗？<b>否</b>，今天更暖，于是执行 <b>else</b> 分支：有些在等的天马上要得到答案了。')});
+    while(true){
+      const tp=stack.length?stack[stack.length-1]:null;
+      if(tp===null||!(t[i]>t[tp])){
+        push({line:8,tag:T('Loop check','循环判断'),cmp:tp===null?null:[i,tp],set:null,msg:tp===null?T('<b>len(stack) != 0</b> is false: the stack is empty, so the loop stops. Every earlier waiting day was colder than today.','<b>len(stack) != 0</b> 不成立：栈空了，循环结束。之前在等的每一天都比今天冷。'):T('The new top is day '+tp+' ('+t[tp]+'). Is '+t[i]+' > '+t[tp]+'? <b>No</b>, so the loop stops. Day '+tp+' is at least as warm as today and keeps waiting.','新的栈顶是第 '+tp+' 天（'+t[tp]+'）。'+t[i]+' > '+t[tp]+' 吗？<b>否</b>，循环结束。第 '+tp+' 天不比今天冷，继续等。')});
+        break;
+      }
+      push({line:8,tag:T('Loop check','循环判断'),cmp:[i,tp],set:null,msg:(firstWhile?T('<b>len(stack) != 0</b> checks there is a top to read. <b>and</b> stops at the first false part, so stack[-1] is never read on an empty list. ','<b>len(stack) != 0</b> 先确认有栈顶可读。<b>and</b> 遇到第一个不成立的部分就停，所以不会在空列表上读 stack[-1]。'):'')+T('Top is day '+tp+' ('+t[tp]+'). Is '+t[i]+' > '+t[tp]+'? <b>Yes.</b>','栈顶是第 '+tp+' 天（'+t[tp]+'）。'+t[i]+' > '+t[tp]+' 吗？<b>是。</b>')});
+      firstWhile=false;
+      ans[tp]=i-tp;
+      arcs=arcs.concat([{j:tp,i,d:i-tp}]);
+      push({line:9,tag:T('Answer','得到答案'),ans:ans.slice(),arcs:arcs.slice(),set:tp,msg:T('Day '+tp+' has found its warmer day: today. answer['+tp+'] = i − stack[-1] = '+i+' − '+tp+' = <b>'+(i-tp)+'</b> day'+(i-tp>1?'s':'')+'.','第 '+tp+' 天找到了更暖的一天：就是今天。answer['+tp+'] = i − stack[-1] = '+i+' − '+tp+' = <b>'+(i-tp)+'</b> 天。')});
+      stack=stack.slice(0,-1);
+      push({line:10,tag:T('Pop','出栈'),stack:stack.slice(),cmp:null,msg:T('Day '+tp+' is done, so <b>pop()</b> removes it. The stack is now '+(stack.length?list(stack):'[] (empty)')+'.','第 '+tp+' 天处理完了，用 <b>pop()</b> 把它弹出。栈现在是 '+(stack.length?list(stack):'[]（空）')+'。')});
+    }
+    stack=stack.concat([i]);
+    push({line:11,tag:T('Push','入栈'),cmp:null,set:null,stack:stack.slice(),msg:T('Now push today, day '+i+'. Everything below it is at least as warm, so the stack is still never increasing: '+list(stack.map(k=>t[k]))+'.','现在把今天（第 '+i+' 天）压入。它下面的天都不比它冷，所以栈仍然不会上升：'+list(stack.map(k=>t[k]))+'。')});
+  }
+  const left=stack.slice();
+  push({line:12,tag:T('Done','完成'),i:null,cmp:null,set:null,done:true,msg:T('Return <b>'+list(ans)+'</b>. '+(left.length?'Day'+(left.length>1?'s':'')+' '+left.join(', ')+' '+(left.length>1?'are':'is')+' still in the stack: no later day was warmer, so '+(left.length>1?'they keep':'it keeps')+' 0. ':'')+'Each day was pushed once and popped at most once: O(n).','返回 <b>'+list(ans)+'</b>。'+(left.length?'第 '+left.join('、')+' 天还在栈里：之后没有更暖的一天，所以保持 0。':'')+'每一天最多入栈一次、出栈一次：O(n)。')});
+  return out;
+}
+
+function mountTemps(root){
+  const LEFT=90,W=56,TOP=112,BH=150,BASE=TOP+BH,ANSY=BASE+30,PTRY=ANSY+62;
+  const CH=34,PITCH=38;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=TEMP_TEMPLATE;
+  $q('code').innerHTML=TEMP_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,t=[],n=0,barEls=[],valEls=[],ansEls=[],stEls=[],arcSvg,ptrI,topLab,SW=0,SH=0,SX=0,binTop=0,binBot=0,mn=0,mx=0;
+  const cx=i=>LEFT+i*W+W/2;
+  const bh=v=>mx===mn?BH*.6:16+(v-mn)/(mx-mn)*(BH-16);
+  const btop=i=>BASE-bh(t[i]);
+  const slotY=k=>binBot-6-(k+1)*PITCH+2;
+
+  function setup(a){
+    stop();
+    t=a;n=a.length;steps=buildTempSteps(a);cur=0;
+    mn=Math.min(...a);mx=Math.max(...a);
+    const depth=Math.max(4,...steps.map(s=>s.stack.length));
+    SX=LEFT+n*W+46;
+    binTop=40;binBot=binTop+depth*PITCH+10;
+    SW=SX+64+70;SH=Math.max(PTRY+40,binBot+40);
+    let h='<div class="rowlabel" style="top:'+(TOP+BH/2-20)+'px">'+T('<b>temps</b>per day','<b>温度</b>每天')+'</div>'+
+      '<div class="rowlabel" style="top:'+(ANSY+6)+'px">answer</div>'+
+      '<div class="dtbase" style="left:'+LEFT+'px;top:'+BASE+'px;width:'+(n*W)+'px"></div>'+
+      '<div class="stk" style="left:'+SX+'px;top:'+binTop+'px;height:'+(binBot-binTop)+'px"></div>'+
+      '<div class="sqlab" style="left:'+(SX-8)+'px;top:'+(binBot+8)+'px;width:80px"><b>stack</b></div>';
+    for(let i=0;i<n;i++)h+='<span class="aidx" style="left:'+(cx(i)-24)+'px;top:'+(BASE+6)+'px">['+i+']</span>';
+    stage.innerHTML=h;
+    arcSvg=document.createElementNS(NS,'svg');arcSvg.setAttribute('class','lsvg');arcSvg.setAttribute('width',SW);arcSvg.setAttribute('height',SH);
+    stage.appendChild(arcSvg);
+    barEls=[];valEls=[];ansEls=[];stEls=[];
+    a.forEach((v,i)=>{
+      const b=document.createElement('div');b.className='dtbar';
+      const hh=bh(v);b.style.left=(cx(i)-15)+'px';b.style.top=(BASE-hh)+'px';b.style.height=hh+'px';
+      stage.appendChild(b);barEls[i]=b;
+      const tv=document.createElement('div');tv.className='dtval';tv.textContent=v;
+      tv.style.left=(cx(i)-28)+'px';tv.style.top=(BASE-hh-18)+'px';stage.appendChild(tv);valEls[i]=tv;
+      const c=document.createElement('div');c.className='acell';c.textContent='0';
+      c.style.transform='translate('+(cx(i)-24)+'px,'+ANSY+'px)';stage.appendChild(c);ansEls[i]=c;
+      const s=document.createElement('div');s.className='acell alt dtsc';s.innerHTML='<b>'+i+'</b><small>'+v+'</small>';
+      s.style.opacity=0;s.style.transform=offPos(i);stage.appendChild(s);stEls[i]=s;
+    });
+    topLab=document.createElement('div');topLab.className='sqlab dttop';topLab.innerHTML='← <b>top</b> · stack[-1]';stage.appendChild(topLab);
+    ptrI=document.createElement('div');ptrI.className='ptr up';ptrI.innerHTML='<span></span>';stage.appendChild(ptrI);
+    doFit();
+    render(0);
+  }
+  function offPos(i){return 'translate('+(cx(i)-24)+'px,'+(btop(i)-40)+'px)'}
+  function gonePos(i){return 'translate('+(cx(i)-24)+'px,'+(ANSY+6)+'px)'}
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const onStack=new Set(s.stack),resolved=new Set(s.arcs.map(a=>a.j));
+    const topIdx=s.stack.length?s.stack[s.stack.length-1]:null;
+    barEls.forEach((b,i)=>{
+      let c='dtbar';
+      if(s.i===i)c+=' act';else if(resolved.has(i))c+=' ok';else if(onStack.has(i))c+=' alt';
+      if(s.cmp&&s.cmp[1]===i)c+=' ring';
+      b.className=c;
+    });
+    ansEls.forEach((c,i)=>{
+      c.textContent=s.ans[i];
+      c.className='acell'+(!s.ansShown?' empty':(resolved.has(i)?' ok':(s.done?' dim':'')))+(s.set===i?' ring':'');
+    });
+    stEls.forEach((c,i)=>{
+      const k2=s.stack.indexOf(i);
+      if(k2>=0){c.style.opacity=1;c.style.transform='translate('+(SX+8)+'px,'+slotY(k2)+'px)';c.className='acell alt dtsc'+(s.cmp&&s.cmp[1]===i?' ring':'')+(s.set===i?' ok':'')}
+      else if(resolved.has(i)){c.style.opacity=0;c.style.transform=gonePos(i);c.className='acell ok dtsc'}
+      else{c.style.opacity=0;c.style.transform=offPos(i);c.className='acell alt dtsc'}
+    });
+    if(topIdx===null){topLab.style.opacity=0}else{
+      topLab.style.opacity=1;topLab.style.transform='translate('+(SX+62)+'px,'+(slotY(s.stack.length-1)+8)+'px)';
+    }
+    let a='';
+    s.arcs.forEach((r,q)=>{
+      const isNew=q===s.arcs.length-1&&s.set===r.j;
+      const x1=cx(r.j),y1=btop(r.j)-22,x2=cx(r.i),y2=btop(r.i)-22;
+      const peak=Math.min(y1,y2)-14-5*(r.i-r.j),mxp=(x1+x2)/2;
+      a+='<path class="dtarc'+(isNew?' new':'')+'" pathLength="1" d="M'+x1+' '+y1+' Q'+mxp+' '+(2*peak-(y1+y2)/2)+' '+x2+' '+y2+'"/>'+
+         '<text class="dtarct'+(isNew?' new':'')+'" x="'+mxp+'" y="'+(peak-4)+'">+'+r.d+'</text>';
+    });
+    arcSvg.innerHTML=a;
+    if(s.i===null){ptrI.style.opacity=0}else{
+      ptrI.style.opacity=1;ptrI.firstChild.textContent='i = '+s.i;
+      ptrI.style.transform='translate('+(cx(s.i)-42)+'px,'+PTRY+'px)';
+    }
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vi').textContent=s.i===null?'–':s.i;
+    const shownTop=s.set!==null?s.set:topIdx;
+    $q('vtop').textContent=shownTop===null?'–':shownTop;
+    const va=$q('vans');const prev=va.textContent;va.textContent=shownTop===null||!s.ansShown?'–':s.ans[shownTop];
+    if(prev!==va.textContent){va.classList.add('pop');setTimeout(()=>va.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),[73,74,75,71,69,72,76,73]],
+    [T('Rising','一路升温'),[30,40,50,60]],
+    [T('Big jumps','大幅升温'),[30,60,90]],
+    [T('Falling','一路降温'),[80,70,60]],
+    [T('Equal days','温度相同'),[70,70,71]]
+  ];
+  function parse(txt){
+    const tt=txt.trim().replace(/^\[/,'').replace(/\]$/,'');
+    if(!/^\s*\d+(\s*,\s*\d+)*\s*$/.test(tt))return null;
+    const a=tt.split(',').map(x=>parseInt(x,10));
+    return a.length>=1&&a.length<=12&&a.every(x=>x>=30&&x<=100)?a:null;
+  }
+  function runInputs(){
+    const a=parse($q('tin').value);
+    if(!a){$q('err').textContent=T('Enter 1 to 12 whole numbers from 30 to 100, separated by commas.','请输入 1 到 12 个 30 到 100 之间的整数，用逗号分隔。');return false}
+    $q('err').textContent='';setup(a);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('tin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('tin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountTemps(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
