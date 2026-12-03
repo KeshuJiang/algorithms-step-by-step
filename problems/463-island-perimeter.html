@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Perimeter · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='463';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const PERIM_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> islandPerimeter(self, grid):',
+'        direction = [(<span class="nb">0</span>, <span class="nb">1</span>), (<span class="nb">1</span>, <span class="nb">0</span>), (-<span class="nb">1</span>, <span class="nb">0</span>), (<span class="nb">0</span>, -<span class="nb">1</span>)]  <span class="cm"># '+T('right, down, up, left','右、下、上、左')+'</span>',
+'        result = <span class="nb">0</span>  <span class="cm"># '+T('perimeter counted so far','已数出的周长')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(grid)):',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">len</span>(grid[<span class="nb">0</span>])):',
+'                <span class="kw">if</span> grid[i][j] == <span class="nb">1</span>:  <span class="cm"># '+T('only land adds perimeter','只有陆地会贡献周长')+'</span>',
+'                    <span class="kw">for</span> k <span class="kw">in</span> <span class="nb">range</span>(<span class="nb">4</span>):  <span class="cm"># '+T('check all 4 sides','检查 4 条边')+'</span>',
+'                        x = i + direction[k][<span class="nb">0</span>]',
+'                        y = j + direction[k][<span class="nb">1</span>]',
+'                        <span class="kw">if</span> (x < <span class="nb">0</span> <span class="kw">or</span> x >= <span class="nb">len</span>(grid) <span class="kw">or</span> y < <span class="nb">0</span> <span class="kw">or</span> y >= <span class="nb">len</span>(grid[<span class="nb">0</span>]) <span class="kw">or</span> grid[x][y] == <span class="nb">0</span>):',
+'                            result += <span class="nb">1</span>  <span class="cm"># '+T('this side faces water or the edge','这条边朝向水或地图边界')+'</span>',
+'        <span class="kw">return</span> result'
+];
+
+const PERIM_TEMPLATE=
+'<div class="eyebrow">'+T('Graph Theory','图论')+' · LeetCode 463</div>'+
+'<h1>'+T('Island perimeter','岛屿的周长')+'</h1>'+
+UI.statement(T('You are given a <code>row × col</code> grid where <code>grid[i][j] = 1</code> is land and <code>0</code> is water. Cells connect horizontally and vertically (not diagonally). The grid holds exactly one island, and the island has no lakes (no water trapped inside it). Each cell is a 1 × 1 square. Return the perimeter of the island.','给定一个 <code>row × col</code> 的网格，<code>grid[i][j] = 1</code> 表示陆地，<code>0</code> 表示水。格子只在水平和竖直方向相连（斜对角不算）。网格中恰好有一座岛，岛中没有"湖"（被陆地围住的水）。每个格子是边长为 1 的正方形。返回这座岛的周长。'),
+  {input:'grid = [[0,1,0,0],\n        [1,1,1,0],\n        [0,1,0,0],\n        [1,1,0,0]]',output:'16',explain:T('The outline of the island is made of 16 unit-length sides.','岛屿的轮廓由 16 条长度为 1 的边组成。')})+
+UI.approach_(T('<b>Count the sides that face outward.</b> Look at every land cell and its 4 sides. A side adds 1 to the perimeter when the neighbor across it is water or off the map; a side shared with another land cell is inside the island and adds nothing. No search is needed, just one pass over the grid: O(rows · cols) time, O(1) extra space. Another way to get the same number: every land cell has 4 sides, and every pair of touching land cells hides 2 of them, so the perimeter is <b>4 · land − 2 · neighbors</b>.','<b>数出朝外的边。</b>依次看每个陆地格子的 4 条边。如果这条边另一侧是水或超出地图，周长加 1；如果另一侧也是陆地，这条边在岛的内部，不计入。不需要搜索，只要把网格扫一遍：时间 O(行数 · 列数)，额外空间 O(1)。也可以这样算：每个陆地格子有 4 条边，每对相邻的陆地格子会遮住其中 2 条，所以周长 = <b>4 · 陆地数 − 2 · 相邻对数</b>。'))+
+'<div class="legend">'+T('<span><b>Blue</b> = water</span><span><b>Sand</b> = land not checked yet</span><span><b>Green</b> = land already checked</span><span><b>Black frame</b> = scan position (i, j)</span><span><b>Orange side</b> = faces water or the edge (+1)</span><span><b>Gray side</b> = shared with land (+0)</span><span><b>Dark green line</b> = perimeter counted so far</span>','<span><b>蓝色</b> = 水</span><span><b>沙色</b> = 还没检查的陆地</span><span><b>绿色</b> = 已检查的陆地</span><span><b>黑框</b> = 扫描位置 (i, j)</span><span><b>橙色边</b> = 朝向水或边界（+1）</span><span><b>灰色边</b> = 与陆地相邻（+0）</span><span><b>深绿线</b> = 已数出的周长</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>(i, j)</small><strong id="vcell">–</strong></div><div><small>'+T('side','边')+'</small><strong id="vside">–</strong></div><div><small>result</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="gin">'+T('Grid rows','网格的行')+'</label><input id="gin" style="width:380px" value="0100, 1110, 0100, 1100"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Direction table, in the same order as the Python code. */
+const PERIM_DIRS=[[0,1,T('right','右')],[1,0,T('down','下')],[-1,0,T('up','上')],[0,-1,T('left','左')]];
+
+/* Parse "0100, 1110" (rows of 0/1) or LeetCode's [[0,1,0,0],[1,1,1,0]].
+   Returns {grid} or {error}. The grid must hold exactly one island. */
+function parsePerimeterGrid(t){
+  t=String(t).trim();
+  const rows=t.includes('[')
+    ?[...t.matchAll(/\[([^\[\]]*)\]/g)].map(r=>r[1].replace(/[\s,"']/g,''))
+    :t.split(/[\s,;]+/).filter(Boolean);
+  const bad=T('Enter 1 to 6 rows of 0s and 1s, all the same length (1 to 8), like 0110, 1110.','请输入 1 到 6 行由 0 和 1 组成的字符串，每行长度相同（1 到 8），例如 0110, 1110。');
+  if(rows.length<1||rows.length>6)return {error:bad};
+  const w=rows[0].length;
+  if(!(w>=1&&w<=8&&rows.every(r=>/^[01]+$/.test(r)&&r.length===w)))return {error:bad};
+  const grid=rows.map(r=>r.split('').map(Number));
+  /* count islands with a flood fill */
+  const m=grid.length,n=w,seen=new Set();let islands=0;
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++)if(grid[i][j]===1&&!seen.has(i*n+j)){
+    islands++;const st=[[i,j]];seen.add(i*n+j);
+    while(st.length){const [x,y]=st.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a>=0&&a<m&&b>=0&&b<n&&grid[a][b]===1&&!seen.has(a*n+b)){seen.add(a*n+b);st.push([a,b])}}}
+  }
+  if(islands!==1)return {error:islands===0?T('The grid has no land. Add at least one 1.','网格里没有陆地，请至少放一个 1。'):T('The grid has '+islands+' islands, but this problem needs exactly one. Connect the land cells up, down, left, or right.','网格里有 '+islands+' 座岛，但本题要求恰好一座。请让陆地格子上下左右相连。')};
+  return {grid};
+}
+
+/* Pure step generator (no DOM), so it is easy to test.
+   segs lists the perimeter sides counted so far as [i, j, k] (cell and direction index).
+   pos is the row-major index of the cell being scanned (m*n once the scan is over). */
+function buildPerimeterSteps(grid){
+  const m=grid.length,n=grid[0].length;
+  const land=grid.flat().filter(v=>v===1).length;
+  const batch=land>20;
+  const fmt=v=>v<0?'−'+(-v):''+v;
+  const P=(x,y)=>'('+fmt(x)+', '+fmt(y)+')';
+  const sgn=v=>v<0?'('+fmt(v)+')':''+v;  /* 0 + (−1), not 0 + −1 */
+  const out=[];
+  let st={scan:null,pos:-1,side:null,sides:null,segs:[],result:null,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('The grid has '+m+' row'+(m>1?'s':'')+' and '+n+' column'+(n>1?'s':'')+', and one island of <b>'+land+'</b> land cell'+(land>1?'s':'')+'. Its perimeter is the number of cell sides where land meets water or the edge of the map.','网格有 '+m+' 行 '+n+' 列，其中有一座由 <b>'+land+'</b> 个陆地格子组成的岛。它的周长就是陆地与水或地图边界相接的格子边数。')});
+  push({line:2,tag:T('Setup','初始化'),msg:T('<b>direction</b> lists the 4 neighbors as (row change, column change) tuples: (0, 1) is right, (1, 0) is down, (−1, 0) is up, (0, −1) is left. <b>direction[k][0]</b> is the row change of the k-th tuple and <b>direction[k][1]</b> its column change.','<b>direction</b> 用（行变化, 列变化）元组列出 4 个邻居方向：(0, 1) 是右，(1, 0) 是下，(−1, 0) 是上，(0, −1) 是左。<b>direction[k][0]</b> 是第 k 个元组的行变化，<b>direction[k][1]</b> 是列变化。')});
+  push({line:3,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> counts perimeter sides. It starts at 0.','<b>result</b> 记录周长的边数，初始为 0。')});
+  let res=0,segs=[],pending=[],firstScan=true,firstOob=true,firstWaterSide=true,firstLandSide=true;
+  const scanIntro=()=>{if(!firstScan)return '';firstScan=false;return T('The two loops visit every cell row by row: <b>range(len(grid))</b> gives i = 0 … '+(m-1)+' and <b>range(len(grid[0]))</b> gives j = 0 … '+(n-1)+'. ','两层循环逐行访问每个格子：<b>range(len(grid))</b> 给出 i = 0 … '+(m-1)+'，<b>range(len(grid[0]))</b> 给出 j = 0 … '+(n-1)+'。')};
+  const flush=()=>{
+    if(!pending.length)return;
+    const [li,lj]=pending[pending.length-1];
+    const list=pending.map(([a,b])=>P(a,b)).join(', ');
+    push({line:6,tag:T('Scan','扫描'),scan:[li,lj],pos:li*n+lj,side:null,sides:null,msg:scanIntro()+(pending.length===1?T('Cell <b>'+list+'</b> is water (0), so it adds nothing.','格子 <b>'+list+'</b> 是水（0），不贡献周长。'):T('Cells <b>'+list+'</b> are water (0), so they add nothing.','格子 <b>'+list+'</b> 都是水（0），不贡献周长。'))});
+    pending=[];
+  };
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    if(grid[i][j]===0){pending.push([i,j]);continue}
+    flush();
+    push({line:6,tag:T('Scan','扫描'),scan:[i,j],pos:i*n+j,side:null,sides:null,msg:scanIntro()+T('Cell <b>'+P(i,j)+'</b> is land (1). Check its 4 sides.','格子 <b>'+P(i,j)+'</b> 是陆地（1），检查它的 4 条边。')});
+    const sides=[];
+    for(let k=0;k<4;k++){
+      const x=i+PERIM_DIRS[k][0],y=j+PERIM_DIRS[k][1];
+      const kind=(x<0||x>=m||y<0||y>=n)?'edge':(grid[x][y]===0?'water':'land');
+      sides.push({k,x,y,kind});
+    }
+    if(!batch){
+      for(const s of sides){
+        const name=PERIM_DIRS[s.k][2];
+        const head=T('k = '+s.k+', '+name+': x = '+i+' + '+sgn(PERIM_DIRS[s.k][0])+' = '+fmt(s.x)+', y = '+j+' + '+sgn(PERIM_DIRS[s.k][1])+' = '+fmt(s.y)+'. ','k = '+s.k+'，'+name+'：x = '+i+' + '+sgn(PERIM_DIRS[s.k][0])+' = '+fmt(s.x)+'，y = '+j+' + '+sgn(PERIM_DIRS[s.k][1])+' = '+fmt(s.y)+'。');
+        if(s.kind==='land'){
+          let note='';
+          if(firstLandSide){firstLandSide=false;note=T(' Every test in the <b>or</b> chain is false, so result does not change.','<b>or</b> 链上每个条件都不成立，所以 result 不变。')}
+          push({line:10,tag:T('Side','边'),scan:[i,j],pos:i*n+j,side:s,msg:head+T('Neighbor '+P(s.x,s.y)+' is land, so this side is inside the island, not perimeter.'+note,'邻居 '+P(s.x,s.y)+' 是陆地，这条边在岛的内部，不是周长。'+note)});
+        }else{
+          res++;segs=segs.concat([[i,j,s.k]]);
+          let why;
+          if(s.kind==='edge'){
+            why=T('Neighbor '+P(s.x,s.y)+' is off the map, so this side is on the edge of the grid.','邻居 '+P(s.x,s.y)+' 超出了地图，这条边在网格的边界上。');
+            if(firstOob){firstOob=false;why+=T(' The bounds tests come first on purpose: <b>or</b> stops at the first true test, so grid[x][y] is never read here. That matters, because in Python grid[−1] would not fail: it would quietly read the last row.','边界判断故意放在前面：<b>or</b> 遇到第一个成立的条件就停下，所以这里不会读取 grid[x][y]。这很重要，因为在 Python 里 grid[−1] 不会报错，而是悄悄读到最后一行。')}
+          }else{
+            why=T('Neighbor '+P(s.x,s.y)+' is water (0), so this side touches water.','邻居 '+P(s.x,s.y)+' 是水（0），这条边挨着水。');
+            if(firstWaterSide){firstWaterSide=false;why+=T(' All the bounds tests are false, so <b>or</b> moves on to grid[x][y] == 0, which is true.','边界条件都不成立，<b>or</b> 就继续检查 grid[x][y] == 0，它成立。')}
+          }
+          push({line:11,tag:T('Side','边'),scan:[i,j],pos:i*n+j,side:s,segs,result:res,msg:head+why+T(' result += 1 → <b>'+res+'</b>.','result += 1 → <b>'+res+'</b>。')});
+        }
+      }
+    }else{
+      const add=sides.filter(s=>s.kind!=='land');
+      for(const s of add){res++;segs=segs.concat([[i,j,s.k]])}
+      const desc=sides.map(s=>PERIM_DIRS[s.k][2]+T(': ','：')+(s.kind==='edge'?T('edge +1','边界 +1'):s.kind==='water'?T('water +1','水 +1'):T('land','陆地'))).join(T(', ','，'));
+      push({line:add.length?11:10,tag:T('4 sides','4 条边'),scan:[i,j],pos:i*n+j,side:null,sides,segs,result:res,msg:(batch&&!out.some(x=>x.sides)?T('This island is big, so the 4 sides of each cell are shown in one step. ','这座岛比较大，所以每个格子的 4 条边合成一步展示。'):'')+T('Sides of '+P(i,j)+' — '+desc+'. That adds '+add.length+', so result = <b>'+res+'</b>.',P(i,j)+' 的边：'+desc+'。共加 '+add.length+'，result = <b>'+res+'</b>。')});
+    }
+  }
+  flush();
+  let shared=0;
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++)if(grid[i][j]===1){if(j+1<n&&grid[i][j+1]===1)shared++;if(i+1<m&&grid[i+1][j]===1)shared++}
+  push({line:12,tag:T('Done','完成'),scan:null,pos:m*n,side:null,sides:null,done:true,msg:T('Every cell is checked. Return <b>'+res+'</b>. Check with the formula: 4 × '+land+' land − 2 × '+shared+' touching pair'+(shared===1?'':'s')+' = '+(4*land)+' − '+(2*shared)+' = '+(4*land-2*shared)+'.','所有格子都检查完了。返回 <b>'+res+'</b>。用公式验证：4 × '+land+' 个陆地 − 2 × '+shared+' 对相邻 = '+(4*land)+' − '+(2*shared)+' = '+(4*land-2*shared)+'。')});
+  return out;
+}
+
+function mountPerimeter(root){
+  const C=52,GX=30+C,GY=22+C;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=PERIM_TEMPLATE;
+  $q('code').innerHTML=PERIM_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,grid=[],m=0,n=0,cellEls=[],segEls=new Map(),scanEl,probeEl,sideEl,badgeEl,SW=0,SH=0;
+  const px=y=>GX+y*C+2,py=x=>GY+x*C+2;
+  const P=(x,y)=>'('+x+', '+y+')';
+  /* Rectangle for side k of cell (i, j), drawn in the gap between slots. */
+  function sideRect(i,j,k){
+    const L=GX+j*C,Tp=GY+i*C;
+    if(k===0)return [L+C-2,Tp-2,4,C+4];
+    if(k===1)return [L-2,Tp+C-2,C+4,4];
+    if(k===2)return [L-2,Tp-2,C+4,4];
+    return [L-2,Tp-2,4,C+4];
+  }
+  const place=(el,r)=>{el.style.left=r[0]+'px';el.style.top=r[1]+'px';el.style.width=r[2]+'px';el.style.height=r[3]+'px'};
+
+  function setup(g){
+    stop();
+    grid=g;m=g.length;n=g[0].length;steps=buildPerimeterSteps(g);cur=0;
+    SW=GX+n*C+C+170;SH=Math.max(GY+m*C+C+8,200);
+    let h='';
+    for(let j=0;j<n;j++)h+='<span class="iax" style="left:'+(px(j)+12)+'px;top:2px">'+j+'</span>';
+    for(let i=0;i<m;i++)h+='<span class="iax" style="left:0;top:'+(py(i)+16)+'px">'+i+'</span>';
+    stage.innerHTML=h;
+    cellEls=[];segEls=new Map();
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+      const d=document.createElement('div');
+      d.style.transform='translate('+px(j)+'px,'+py(i)+'px)';
+      d.textContent=g[i][j];
+      stage.appendChild(d);cellEls[i*n+j]=d;
+    }
+    scanEl=document.createElement('div');scanEl.className='iscan';stage.appendChild(scanEl);
+    probeEl=document.createElement('div');probeEl.className='iprobe';stage.appendChild(probeEl);
+    sideEl=document.createElement('div');sideEl.className='ipside';stage.appendChild(sideEl);
+    badgeEl=document.createElement('div');badgeEl.className='ipbadge';badgeEl.style.left=(GX+n*C+C+10)+'px';badgeEl.style.top=(GY+2)+'px';stage.appendChild(badgeEl);
+    doFit();
+    render(0,true);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k,instant){
+    const s=steps[k];cur=k;
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+      const idx=i*n+j,isLand=grid[i][j]===1;
+      const checked=isLand&&(idx<s.pos||(s.done&&idx<m*n));
+      const here=s.scan&&s.scan[0]===i&&s.scan[1]===j&&isLand;
+      cellEls[idx].className='icell '+(isLand?'land':'water')+(checked?' g0':'')+(here?' cur':'');
+    }
+    if(s.scan){scanEl.style.opacity=1;scanEl.style.transform='translate('+(px(s.scan[1])-4)+'px,'+(py(s.scan[0])-4)+'px)'}else scanEl.style.opacity=0;
+    if(s.side){
+      const sd=s.side;
+      probeEl.style.opacity=1;
+      probeEl.className='iprobe '+(sd.kind==='edge'?'oob':sd.kind==='water'?'hit':'ipland');
+      probeEl.textContent=sd.kind==='edge'?'✕':'';
+      probeEl.style.transform='translate('+px(sd.y)+'px,'+py(sd.x)+'px)';
+      place(sideEl,sideRect(s.scan[0],s.scan[1],sd.k));
+      sideEl.className='ipside '+(sd.kind==='land'?'in':'on');
+    }else{probeEl.style.opacity=0;sideEl.className='ipside'}
+    const want=new Set();
+    s.segs.forEach(([i,j,d])=>{
+      const key=i+','+j+','+d;want.add(key);
+      if(!segEls.has(key)){
+        const e=document.createElement('div');e.className='ipseg'+(instant?'':' new');
+        place(e,sideRect(i,j,d));stage.appendChild(e);segEls.set(key,e);
+      }
+    });
+    segEls.forEach((e,key)=>{if(!want.has(key)){e.remove();segEls.delete(key)}});
+    badgeEl.innerHTML=T('perimeter','周长')+' = <b>'+(s.result===null?'–':s.result)+'</b>';
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vcell').textContent=s.scan?P(s.scan[0],s.scan[1]):'–';
+    $q('vside').textContent=s.side?PERIM_DIRS[s.side.k][2]:(s.sides?T('all 4','全部 4 条'):'–');
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.result===null?'–':s.result;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0,true)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1,true)};
+  $q('reset').onclick=()=>{stop();render(0,true)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),['0100','1110','0100','1100']],
+    [T('Single cell','单个格子'),['1']],
+    [T('One row','一行'),['10']],
+    [T('2 × 3 block','2 × 3 方块'),['111','111']],
+    [T('Big island','大岛'),['111111','111111','111111','111111']]
+  ];
+  function runInputs(){
+    const r=parsePerimeterGrid($q('gin').value);
+    if(r.error){$q('err').textContent=r.error;return false}
+    $q('err').textContent='';setup(r.grid);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('gin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('gin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountPerimeter(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

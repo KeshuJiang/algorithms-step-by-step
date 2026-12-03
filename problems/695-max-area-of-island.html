@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Area of Island · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='695';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const AREA_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> maxAreaOfIsland(self, grid):',
+'        m, n = <span class="nb">len</span>(grid), <span class="nb">len</span>(grid[<span class="nb">0</span>])',
+'        visited = [[<span class="kw">False</span>] * n <span class="kw">for</span> _ <span class="kw">in</span> <span class="nb">range</span>(m)]',
+'        result = <span class="nb">0</span>  <span class="cm"># '+T('largest area found so far','目前找到的最大面积')+'</span>',
+'        <span class="kw">for</span> i <span class="kw">in</span> <span class="nb">range</span>(m):',
+'            <span class="kw">for</span> j <span class="kw">in</span> <span class="nb">range</span>(n):',
+'                <span class="kw">if</span> grid[i][j] == <span class="nb">1</span> <span class="kw">and not</span> visited[i][j]:  <span class="cm"># '+T('ints here, not strings','这里是整数，不是字符串')+'</span>',
+'                    self.count = <span class="nb">1</span>  <span class="cm"># '+T('this island has 1 cell so far','这座岛目前有 1 格')+'</span>',
+'                    visited[i][j] = <span class="kw">True</span>',
+'                    self.dfs(grid, visited, i, j)  <span class="cm"># '+T('count the rest of the island','数出岛的其余部分')+'</span>',
+'                    result = <span class="nb">max</span>(result, self.count)',
+'        <span class="kw">return</span> result',
+'',
+'    <span class="kw">def</span> dfs(self, grid, visited, x, y):',
+'        <span class="kw">for</span> dx, dy <span class="kw">in</span> [(<span class="nb">0</span>, <span class="nb">1</span>), (<span class="nb">1</span>, <span class="nb">0</span>), (<span class="nb">0</span>, -<span class="nb">1</span>), (-<span class="nb">1</span>, <span class="nb">0</span>)]:  <span class="cm"># '+T('right, down, left, up','右、下、左、上')+'</span>',
+'            nx, ny = x + dx, y + dy',
+'            <span class="kw">if</span> nx < <span class="nb">0</span> <span class="kw">or</span> nx >= <span class="nb">len</span>(grid) <span class="kw">or</span> ny < <span class="nb">0</span> <span class="kw">or</span> ny >= <span class="nb">len</span>(grid[<span class="nb">0</span>]):',
+'                <span class="kw">continue</span>  <span class="cm"># '+T('off the map','超出地图')+'</span>',
+'            <span class="kw">if</span> grid[nx][ny] == <span class="nb">1</span> <span class="kw">and not</span> visited[nx][ny]:',
+'                visited[nx][ny] = <span class="kw">True</span>',
+'                self.count += <span class="nb">1</span>  <span class="cm"># '+T('one more cell of this island','这座岛又多一格')+'</span>',
+'                self.dfs(grid, visited, nx, ny)'
+];
+
+const AREA_TEMPLATE=
+'<div class="eyebrow">'+T('Graph Theory','图论')+' · LeetCode 695</div>'+
+'<h1>'+T('Max area of island','岛屿的最大面积')+'</h1>'+
+UI.statement(T('You are given an <code>m × n</code> grid of <code>0</code>s (water) and <code>1</code>s (land). An island is a group of land cells joined horizontally or vertically; everything outside the grid is water. The <b>area</b> of an island is the number of cells in it. Return the largest area, or <code>0</code> if there is no island.','给你一个由 <code>0</code>（水）和 <code>1</code>（陆地）组成的 <code>m × n</code> 网格。岛屿由水平或竖直方向相邻的陆地组成，网格外都是水。岛屿的<b>面积</b>是它包含的格子数。返回最大的岛屿面积；如果没有岛屿，返回 <code>0</code>。'),
+  {input:'grid = [[0,0,1,0,0,0,0,1],\n        [0,0,0,0,0,0,0,1],\n        [0,1,1,0,1,0,0,0],\n        [0,1,0,0,1,1,0,0],\n        [0,1,0,0,1,1,0,0]]',output:'5',explain:T('The islands have areas 1, 2, 4 and 5. The biggest one, on the right, has 5 cells.','各岛面积分别为 1、2、4 和 5。最大的在右边，有 5 格。')})+
+UI.approach_(T('<b>Depth-first search that counts.</b> This is <a href="200-number-of-islands.html">200 Number of Islands</a> with a counter. Scan the grid; when the scan reaches land no search has visited, set <b>self.count = 1</b> and run DFS from it. Every new land cell the DFS reaches is marked visited and adds 1 to <b>self.count</b>. Because <b>self.count</b> lives on the object (<code>self</code>), every recursive call updates the same counter, so when the first call returns it holds the island\'s whole area. Then <b>result = max(result, self.count)</b> keeps the biggest. Note that this grid holds the numbers <code>0</code>/<code>1</code>, not the strings <code>\'0\'</code>/<code>\'1\'</code> used in 200. Each cell is handled a constant number of times: O(m·n) time and space.','<b>带计数的深度优先搜索。</b>这就是加了计数器的 <a href="200-number-of-islands.html">200 岛屿数量</a>。扫描网格；遇到还没被搜索过的陆地时，令 <b>self.count = 1</b> 并从它开始 DFS。DFS 每到达一个新的陆地格，就把它标记为已访问，并让 <b>self.count</b> 加 1。<b>self.count</b> 存在对象（<code>self</code>）上，所以每一层递归调用改的都是同一个计数器；最外层调用返回时，它就是整座岛的面积。然后 <b>result = max(result, self.count)</b> 保留最大值。注意这里网格里是数字 <code>0</code>/<code>1</code>，不是 200 中的字符串 <code>\'0\'</code>/<code>\'1\'</code>。每个格子只处理常数次：时间和空间都是 O(m·n)。'))+
+'<div class="legend">'+T('<span><b>Blue</b> = water (0)</span><span><b>Sand</b> = land not visited yet</span><span><b>Other colors</b> = visited, one color per island</span><span><b>Badge</b> = the island\'s area (orange while counting)</span><span><b>Black frame</b> = scan position (i, j)</span><span><b>Orange ring</b> = cell dfs is exploring</span><span><b>Dashed box</b> = neighbor being checked (✕ = off the map)</span>','<span><b>蓝色</b> = 水（0）</span><span><b>沙色</b> = 尚未访问的陆地</span><span><b>其他颜色</b> = 已访问，每座岛一种颜色</span><span><b>徽标</b> = 岛的面积（计数时为橙色）</span><span><b>黑框</b> = 扫描位置 (i, j)</span><span><b>橙色圈</b> = dfs 正在探索的格子</span><span><b>虚线框</b> = 正在检查的邻居（✕ = 超出地图）</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>(i, j)</small><strong id="vscan">–</strong></div><div><small>dfs(x, y)</small><strong id="vdfs">–</strong></div><div><small>count</small><strong id="vcnt">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="gin">'+T('Grid rows','网格的行')+'</label><input id="gin" style="width:380px" value="00100001, 00000001, 01101000, 01001100, 01001100"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   grid is an array of row strings of '0'/'1' (the page shows them as the ints 0/1).
+   vis[r*n+c] = island index (0-based) of a visited cell, or -1. areas[g] = the area
+   counted so far for island g. Consecutive "nothing to do" checks are grouped into one
+   step (probes lists every neighbor checked in that step), and so are runs of skipped
+   scan cells, which keeps big grids to a reasonable number of steps. */
+function buildAreaSteps(grid){
+  const m=grid.length,n=grid[0].length;
+  const land=grid.join('').split('').filter(c=>c==='1').length;
+  const compact=land>16;  /* lots of land: one step per new cell instead of two */
+  const DIRS=[[0,1,T('right','右')],[1,0,T('down','下')],[0,-1,T('left','左')],[-1,0,T('up','上')]];
+  const P=(x,y)=>'('+x+', '+y+')';
+  const out=[];
+  let st={scan:null,skip:[],stack:[],probes:[],vis:Array(m*n).fill(-1),starts:[],areas:[],count:null,result:null,best:-1,running:-1,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const mark=(x,y,g)=>{const v=st.vis.slice();v[x*n+y]=g;return v};
+  push({line:1,tag:T('The problem','题目'),msg:T('The map has <b>'+m+'</b> row'+(m>1?'s':'')+' and <b>'+n+'</b> column'+(n>1?'s':'')+', with '+land+' land cell'+(land===1?'':'s')+'. Find the island with the most cells. Cells join only up, down, left, or right.'+(compact?' (With this much land, each new cell is shown in one step: found, marked, counted and searched.)':''),'地图有 <b>'+m+'</b> 行 <b>'+n+'</b> 列，其中 '+land+' 个陆地格子。找出格子最多的岛屿。格子只在上下左右方向相连。'+(compact?'（陆地较多，每个新格子用一步展示：发现、标记、计数并继续搜索。）':''))});
+  push({line:2,tag:T('Setup','初始化'),msg:T('m = <b>'+m+'</b> rows, n = <b>'+n+'</b> columns.','m = <b>'+m+'</b> 行，n = <b>'+n+'</b> 列。')});
+  push({line:3,tag:T('Setup','初始化'),msg:T('<b>visited</b> starts all False. <code>[False] * n</code> makes one row of n Falses, and the <code>for _ in range(m)</code> part builds m separate rows (<code>_</code> is a loop variable we never use).','<b>visited</b> 全部初始化为 False。<code>[False] * n</code> 生成一行 n 个 False，<code>for _ in range(m)</code> 生成 m 个互不相干的行（<code>_</code> 是不会用到的循环变量）。')});
+  push({line:4,tag:T('Setup','初始化'),result:0,msg:T('<b>result</b> holds the largest area found so far. It starts at 0, which is also the answer if there is no land.','<b>result</b> 记录目前找到的最大面积，初始为 0；如果没有陆地，答案就是 0。')});
+  let res=0,firstCount=true;
+  function dfs(x,y,g){
+    let miss=[];
+    const flushMiss=()=>{
+      if(!miss.length)return;
+      const txt=T('Neighbors of '+P(x,y)+' — ',P(x,y)+' 的邻居 — ')+miss.map(q=>q.text).join(' ')+T(' Nothing to do for '+(miss.length>1?'these.':'it.'),' '+(miss.length>1?'这些都':'它')+'不用处理。');
+      push({line:miss[miss.length-1].oob?18:19,tag:T('Neighbors','邻居'),probes:miss.map(q=>q.p),msg:txt});
+      miss=[];
+    };
+    for(const [dx,dy,name] of DIRS){
+      const nx=x+dx,ny=y+dy,look=T(name+' '+P(nx,ny)+': ',name+'边 '+P(nx,ny)+'：');
+      if(nx<0||nx>=m||ny<0||ny>=n){
+        miss.push({oob:true,p:{x:nx,y:ny,k:'oob'},text:look+T('off the map, <b>continue</b>.','超出地图，<b>continue</b>。')});
+      }else if(grid[nx][ny]==='0'){
+        miss.push({p:{x:nx,y:ny,k:'miss'},text:look+T('water.','是水。')});
+      }else if(st.vis[nx*n+ny]>=0){
+        miss.push({p:{x:nx,y:ny,k:'miss'},text:look+T('already visited.','已访问过。')});
+      }else{
+        flushMiss();
+        const cnt=st.areas[g]+1,areas=st.areas.slice();areas[g]=cnt;
+        const found=T('Look '+name+' of '+P(x,y)+' at <b>'+P(nx,ny)+'</b>: land that is not visited yet, so it belongs to this island too. ','看 '+P(x,y)+' '+name+'边的 <b>'+P(nx,ny)+'</b>：未访问的陆地，所以它也属于这座岛。');
+        if(!compact)push({line:19,tag:T('Neighbor','邻居'),probes:[{x:nx,y:ny,k:'hit'}],msg:found});
+        push({line:22,tag:T('Count','计数'),probes:[{x:nx,y:ny,k:'hit'}],vis:mark(nx,ny,g),areas,count:cnt,stack:st.stack.concat([[nx,ny]]),msg:(compact?found:'')+T('Mark '+P(nx,ny)+' visited, add one (<b>self.count</b> becomes <b>'+cnt+'</b>), and call <b>dfs'+P(nx,ny)+'</b>; dfs'+P(x,y)+' pauses until it returns.'+(firstCount?' <code>+= 1</code> is short for <code>self.count = self.count + 1</code>. Every dfs call changes this same counter, because it is stored on <code>self</code>, not in a local variable.':''),'把 '+P(nx,ny)+' 标记为已访问并加一（<b>self.count</b> 变为 <b>'+cnt+'</b>），然后调用 <b>dfs'+P(nx,ny)+'</b>；dfs'+P(x,y)+' 暂停，等它返回。'+(firstCount?'<code>+= 1</code> 是 <code>self.count = self.count + 1</code> 的简写。每一层 dfs 改的都是同一个计数器，因为它存在 <code>self</code> 上，而不是局部变量。':''))});
+        firstCount=false;
+        dfs(nx,ny,g);
+      }
+    }
+    let pre='',probes=[];
+    if(compact&&miss.length){pre=T('Neighbors of '+P(x,y)+' — ',P(x,y)+' 的邻居 — ')+miss.map(q=>q.text).join(' ')+' ';probes=miss.map(q=>q.p);miss=[]}
+    else flushMiss();
+    const stack=st.stack.slice(0,-1),parent=stack[stack.length-1];
+    push({line:parent?22:10,tag:T('Return','返回'),probes,stack,msg:pre+T('All four neighbors of '+P(x,y)+' are checked, so <b>dfs'+P(x,y)+'</b> returns'+(parent?' to dfs'+P(parent[0],parent[1])+'.':'. The whole island is counted: <b>self.count = '+st.areas[g]+'</b>.'),P(x,y)+' 的四个邻居都检查完了，<b>dfs'+P(x,y)+'</b> 返回'+(parent?'到 dfs'+P(parent[0],parent[1])+'。':'。整座岛数完了：<b>self.count = '+st.areas[g]+'</b>。'))});
+  }
+  let skips=[];
+  const flushSkips=()=>{
+    if(!skips.length)return;
+    const first=out.length===4;
+    const w=skips.filter(s=>s.w).length,v=skips.length-w;
+    const list=skips.map(s=>P(s.i,s.j)).join(', ');
+    let why=[];
+    if(w)why.push(T(w+' water','水 '+w+' 格'));
+    if(v)why.push(T(v+' already visited','已访问 '+v+' 格'));
+    push({line:7,tag:T('Scan','扫描'),scan:skips[skips.length-1].ij,skip:skips.map(s=>s.ij),msg:(first?T('Scan the grid row by row. ','逐行扫描网格。'):'')+T('Skip '+list+' ('+why.join(', ')+'). None of them starts a new island.','跳过 '+list+'（'+why.join('，')+'），它们都不会开始新的岛。')});
+    skips=[];
+  };
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    if(grid[i][j]==='0'||st.vis[i*n+j]>=0){skips.push({i,j,ij:[i,j],w:grid[i][j]==='0'});continue}
+    flushSkips();
+    const g=st.starts.length;
+    push({line:7,tag:T('Scan','扫描'),scan:[i,j],skip:[],msg:(out.length===4?T('Scan the grid row by row. ','逐行扫描网格。'):'')+T('Cell <b>'+P(i,j)+'</b>: grid[i][j] == 1 and it is not visited, so a <b>new island</b> starts here.','格子 <b>'+P(i,j)+'</b>：grid[i][j] == 1 且未访问，所以这里开始一座<b>新岛</b>。')});
+    push({line:8,tag:T('Count','计数'),starts:st.starts.concat([[i,j]]),areas:st.areas.concat([1]),running:g,count:1,msg:T('<b>self.count = 1</b>: this island has one cell so far, '+P(i,j)+' itself.','<b>self.count = 1</b>：这座岛目前只有一格，就是 '+P(i,j)+' 本身。')});
+    push({line:9,tag:T('Mark','标记'),vis:mark(i,j,g),msg:T('Mark '+P(i,j)+' visited.','把 '+P(i,j)+' 标记为已访问。')});
+    push({line:10,tag:T('Search','搜索'),stack:[[i,j]],msg:T('Call <b>dfs'+P(i,j)+'</b> to count every land cell joined to it.','调用 <b>dfs'+P(i,j)+'</b>，数出与它相连的所有陆地。')});
+    dfs(i,j,g);
+    const area=st.areas[g],old=res;
+    res=Math.max(res,area);
+    push({line:11,tag:T('Max','取最大'),result:res,running:-1,best:res>old?g:st.best,msg:T('result = max('+old+', '+area+') = <b>'+res+'</b>. '+(res>old?'This island is the biggest so far.':'The biggest island so far is still bigger or the same size, so result stays.')+(g===0?' <code>max(a, b)</code> returns the larger of its arguments.':''),'result = max('+old+', '+area+') = <b>'+res+'</b>。'+(res>old?'这是目前最大的岛。':'之前的最大岛不比它小，result 不变。')+(g===0?'<code>max(a, b)</code> 返回参数中较大的那个。':''))});
+  }
+  flushSkips();
+  const nIs=st.starts.length;
+  push({line:12,tag:T('Done','完成'),scan:null,skip:[],count:null,done:true,msg:nIs?T('Return <b>'+res+'</b>. The map has '+nIs+' island'+(nIs>1?'s':'')+' with area'+(nIs>1?'s ':' ')+st.areas.join(', ')+'; the biggest has <b>'+res+'</b> cell'+(res>1?'s':'')+'.','返回 <b>'+res+'</b>。地图上有 '+nIs+' 座岛，面积分别为 '+st.areas.join('、')+'；最大的有 <b>'+res+'</b> 格。'):T('Return <b>0</b>. There is no land, so there is no island.','返回 <b>0</b>。没有陆地，也就没有岛。')});
+  return out;
+}
+
+/* Accepts "0110, 1001" (rows of 0/1) or LeetCode's [[0,1,1],[1,0,0]]. */
+function parseAreaGrid(t){
+  const rows=t.includes('[')
+    ?[...t.matchAll(/\[([^\[\]]*)\]/g)].map(r=>r[1].replace(/[^01]/g,''))
+    :t.trim().split(/[\s,;]+/).filter(Boolean);
+  if(rows.length<1||rows.length>6)return null;
+  const w=rows[0].length;
+  return w>=1&&w<=8&&rows.every(r=>/^[01]+$/.test(r)&&r.length===w)?rows:null;
+}
+
+function mountArea(root){
+  const C=52,GX=30+C,GY=22+C;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=AREA_TEMPLATE;
+  $q('code').innerHTML=AREA_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,grid=[],m=0,n=0,cellEls=[],scanEl,probeEls=[],stackEl,SW=0,SH=0;
+  const px=y=>GX+y*C+2,py=x=>GY+x*C+2;
+  const P=(x,y)=>'('+x+', '+y+')';
+
+  function setup(g){
+    stop();
+    grid=g;m=g.length;n=g[0].length;steps=buildAreaSteps(g);cur=0;
+    const SX=GX+n*C+C+24;
+    SW=SX+160;SH=Math.max(GY+m*C+C+8,300);
+    let h='';
+    for(let j=0;j<n;j++)h+='<span class="iax" style="left:'+(px(j)+12)+'px;top:2px">'+j+'</span>';
+    for(let i=0;i<m;i++)h+='<span class="iax" style="left:0;top:'+(py(i)+16)+'px">'+i+'</span>';
+    stage.innerHTML=h;
+    cellEls=[];
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+      const d=document.createElement('div');
+      d.style.transform='translate('+px(j)+'px,'+py(i)+'px)';
+      stage.appendChild(d);cellEls[i*n+j]=d;
+    }
+    scanEl=document.createElement('div');scanEl.className='iscan';stage.appendChild(scanEl);
+    probeEls=[];
+    for(let k=0;k<4;k++){const p=document.createElement('div');p.className='iprobe';p.style.opacity=0;stage.appendChild(p);probeEls.push(p)}
+    stackEl=document.createElement('div');stackEl.className='istack';stackEl.style.left=SX+'px';stackEl.style.top='2px';stage.appendChild(stackEl);
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const top=s.stack[s.stack.length-1];
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+      const d=cellEls[i*n+j],v=s.vis[i*n+j];
+      d.className='icell '+(grid[i][j]==='1'?'land':'water')+(v>=0?' g'+(v%4):'')+(top&&top[0]===i&&top[1]===j?' cur':'')+(s.done&&v>=0&&v===s.best?' ma-bestc':'');
+      const si=s.starts.findIndex(p=>p[0]===i&&p[1]===j);
+      let badge='';
+      if(si>=0){
+        const cls=si===s.running?' ma-run':(s.done&&si===s.best?' ma-top':'');
+        badge='<span class="ibadge'+cls+'" title="'+T('area','面积')+'">'+s.areas[si]+'</span>';
+      }
+      d.innerHTML=grid[i][j]+badge;
+    }
+    if(s.scan){scanEl.style.opacity=1;scanEl.style.transform='translate('+(px(s.scan[1])-4)+'px,'+(py(s.scan[0])-4)+'px)'}else scanEl.style.opacity=0;
+    probeEls.forEach((p,q)=>{
+      const pr=s.probes[q];
+      if(!pr){p.style.opacity=0;return}
+      p.style.opacity=1;p.className='iprobe '+pr.k;p.textContent=pr.k==='oob'?'✕':'';
+      p.style.transform='translate('+px(pr.y)+'px,'+py(pr.x)+'px)';
+    });
+    const MAX=7,fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((p,q)=>{h+='<div class="fr'+(q===0?' top':'')+'">dfs'+P(p[0],p[1])+'</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    h+='<div class="fr base">maxAreaOfIsland</div>';
+    stackEl.innerHTML=h;
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vscan').textContent=s.scan?P(s.scan[0],s.scan[1]):'–';
+    $q('vdfs').textContent=top?P(top[0],top[1]):'–';
+    const vc=$q('vcnt');const prev=vc.textContent;vc.textContent=s.count===null?'–':s.count;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg+(s.result!==null?'<span class="ma-res">result = '+s.result+'</span>':'');
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),['00100001','00000001','01101000','01001100','01001100']],
+    [T('Single cells','单个格子'),['101','010','101']],
+    [T('One big island','一座大岛'),['11110','11010','11000','00000']],
+    [T('All water','全是水'),['000','000']]
+  ];
+  function runInputs(){
+    const g=parseAreaGrid($q('gin').value);
+    if(!g){$q('err').textContent=T('Enter 1 to 6 rows of 0s and 1s separated by commas, all the same length (1 to 8), like 110, 011.','请输入 1 到 6 行由 0 和 1 组成的字符串，用逗号分隔，每行长度相同（1 到 8），例如 110, 011。');return false}
+    $q('err').textContent='';setup(g);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('gin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('gin').value=p[1].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountArea(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

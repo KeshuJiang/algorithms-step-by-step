@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Paths From Source to Target · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='797';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const PATHS_CODE=[
+'<span class="kw">class</span> Solution:',
+'    <span class="kw">def</span> allPathsSourceTarget(self, graph):',
+'        self.result = []  <span class="cm"># '+T('every path found','找到的所有路径')+'</span>',
+'        self.path = [<span class="nb">0</span>]  <span class="cm"># '+T('the path so far; it always starts at node 0','当前路径，总是从节点 0 出发')+'</span>',
+'        self.dfs(graph, <span class="nb">0</span>)',
+'        <span class="kw">return</span> self.result',
+'',
+'    <span class="kw">def</span> dfs(self, graph, root):',
+'        <span class="kw">if</span> root == <span class="nb">len</span>(graph) - <span class="nb">1</span>:  <span class="cm"># '+T('reached the target','到达终点')+'</span>',
+'            self.result.append(self.path[:])  <span class="cm"># '+T('save a copy','保存一份副本')+'</span>',
+'            <span class="kw">return</span>',
+'        <span class="kw">for</span> node <span class="kw">in</span> graph[root]:  <span class="cm"># '+T('every node that root points to','root 指向的每个节点')+'</span>',
+'            self.path.append(node)  <span class="cm"># '+T('walk along the edge root → node','沿边 root → node 前进')+'</span>',
+'            self.dfs(graph, node)',
+'            self.path.pop()  <span class="cm"># '+T('undo: step back to root','撤销：退回 root')+'</span>'
+];
+
+const PATHS_TEMPLATE=
+'<div class="eyebrow">'+T('Graph Theory','图论')+' · LeetCode 797</div>'+
+'<h1>'+T('All paths from source to target','所有可能的路径')+'</h1>'+
+UI.statement(T('You are given a directed acyclic graph (DAG) of <code>n</code> nodes labeled <code>0</code> to <code>n − 1</code>. Find every path from node <code>0</code> to node <code>n − 1</code> and return them in any order. <code>graph[i]</code> is the list of nodes you can go to from node <code>i</code>: there is a directed edge from <code>i</code> to each <code>graph[i][j]</code>.','给你一个有 <code>n</code> 个节点的有向无环图（DAG），节点编号为 <code>0</code> 到 <code>n − 1</code>。找出所有从节点 <code>0</code> 到节点 <code>n − 1</code> 的路径，按任意顺序返回。<code>graph[i]</code> 是从节点 <code>i</code> 可以到达的节点列表：从 <code>i</code> 到每个 <code>graph[i][j]</code> 都有一条有向边。'),
+  {input:'graph = [[1,2],[3],[3],[]]',output:'[[0,1,3],[0,2,3]]',explain:T('There are two paths: 0 → 1 → 3 and 0 → 2 → 3.','有两条路径：0 → 1 → 3 和 0 → 2 → 3。')})+
+UI.approach_(T('<b>Depth-first search with backtracking.</b> The graph comes as an <b>adjacency list</b>: graph[i] lists the nodes that node i points to. Start with path = [0] and follow one edge at a time: append the next node, explore from there, then <b>pop()</b> it to undo the step and try the next edge. Whenever the walk reaches node n − 1, save a copy of the path. No visited set is needed: the graph has no cycles, so every walk ends, and reaching the same node again along a different route is exactly how different paths are found. In the worst case there are about 2ⁿ paths, each up to n long.','<b>深度优先搜索 + 回溯。</b>图以<b>邻接表</b>给出：graph[i] 列出节点 i 指向的节点。从 path = [0] 出发，每次沿一条边走：追加下一个节点，从那里继续探索，再用 <b>pop()</b> 撤销这一步，尝试下一条边。每当走到节点 n − 1，就保存一份路径副本。不需要 visited 集合：图中没有环，所以每次行走都会结束；沿不同路线再次到达同一个节点，正是找到不同路径的方式。最坏情况下约有 2ⁿ 条路径，每条最长 n。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = node being explored / edge being tried</span><span><b>Purple</b> = nodes waiting on the call stack</span><span><b>Green edges</b> = the current path</span><span><b>Blue</b> = the target</span><span><b>Chips</b> = paths found</span>','<span><b>橙色</b> = 正在探索的节点 / 正在尝试的边</span><span><b>紫色</b> = 调用栈中等待的节点</span><span><b>绿色的边</b> = 当前路径</span><span><b>蓝色</b> = 终点</span><span><b>标签</b> = 找到的路径</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>root</small><strong id="vroot">–</strong></div><div><small>len(path)</small><strong id="vpath">–</strong></div><div><small>len(result)</small><strong id="vres">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="gin">graph</label><input id="gin" style="width:380px" value="[[1,2],[3],[3],[]]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* GEN-START */
+const PATHS_MAX_CALLS=24;
+const fmtPath=p=>'['+p.join(', ')+']';
+/* Parse "[[1,2],[3],[3],[]]" into an adjacency list, or return {err} with a message. */
+function parsePathsGraph(text){
+  let g;
+  try{g=JSON.parse(String(text).trim())}catch(e){return {err:T('Write the graph as a list of lists, like [[1,2],[3],[3],[]].','请把图写成列表的列表，例如 [[1,2],[3],[3],[]]。')}}
+  if(!Array.isArray(g)||!g.every(r=>Array.isArray(r)&&r.every(x=>Number.isInteger(x))))return {err:T('Write the graph as a list of lists of whole numbers, like [[1,2],[3],[3],[]].','请把图写成由整数列表组成的列表，例如 [[1,2],[3],[3],[]]。')};
+  const n=g.length;
+  if(n<2||n>6)return {err:T('Use 2 to 6 nodes (the outer list needs 2 to 6 entries).','请使用 2 到 6 个节点（外层列表需要 2 到 6 项）。')};
+  for(let i=0;i<n;i++){
+    for(const x of g[i]){
+      if(x<0||x>=n)return {err:T('graph['+i+'] contains '+x+', but nodes are numbered 0 to '+(n-1)+'.','graph['+i+'] 中有 '+x+'，但节点编号只有 0 到 '+(n-1)+'。')};
+      if(x===i)return {err:T('graph['+i+'] contains '+i+' itself: self-loops are not allowed.','graph['+i+'] 包含它自己 '+i+'：不允许自环。')};
+    }
+    if(new Set(g[i]).size!==g[i].length)return {err:T('graph['+i+'] lists the same node twice.','graph['+i+'] 中有重复的节点。')};
+  }
+  /* cycle check: colors 0 = new, 1 = on the current DFS path, 2 = done */
+  const color=Array(n).fill(0);let cyc=false;
+  const visit=u=>{color[u]=1;for(const v of g[u]){if(color[v]===1)cyc=true;else if(color[v]===0)visit(v)}color[u]=2};
+  for(let i=0;i<n;i++)if(color[i]===0)visit(i);
+  if(cyc)return {err:T('This graph has a cycle. The problem needs a DAG (no cycles), otherwise the paths would never end.','这张图有环。题目要求有向无环图，否则路径会无穷无尽。')};
+  const memo={};const calls=u=>memo[u]!==undefined?memo[u]:(memo[u]=u===n-1?1:1+g[u].reduce((s,v)=>s+calls(v),0));
+  if(calls(0)>PATHS_MAX_CALLS)return {err:T('This graph makes '+calls(0)+' dfs calls, too many to animate. Use at most '+PATHS_MAX_CALLS+' (fewer edges or nodes).','这张图会产生 '+calls(0)+' 次 dfs 调用，太多了，无法演示。最多 '+PATHS_MAX_CALLS+' 次（减少边或节点）。')};
+  return {graph:g.map(r=>r.slice())};
+}
+
+/* Pure step generator (no DOM). stack = open dfs calls (node ids), path = self.path, result = self.result. */
+function buildPathsSteps(graph){
+  const n=graph.length,tg=n-1;
+  const out=[];
+  let st={stack:[],path:[],result:[],tryE:null,saved:false,line:1,tag:'',msg:''};
+  const push=p=>{st={...st,saved:false,...p};out.push(st)};
+  push({line:1,tag:T('The problem','题目'),msg:T('The graph has <b>'+n+'</b> nodes, 0 to '+tg+'. Find every path from the source <b>0</b> to the target <b>'+tg+'</b>. The list on the right is the input: <b>graph[i]</b> lists the nodes that node i points to.','图有 <b>'+n+'</b> 个节点，编号 0 到 '+tg+'。找出从起点 <b>0</b> 到终点 <b>'+tg+'</b> 的所有路径。右边的列表就是输入：<b>graph[i]</b> 列出节点 i 指向的节点。')});
+  push({line:2,tag:T('Setup','初始化'),result:[],msg:T('<b>self.result</b> will collect every path. The <b>self.</b> prefix stores it on the object, so every dfs call adds to the same list.','<b>self.result</b> 用来收集所有路径。<b>self.</b> 前缀把它存在对象上，所以每次 dfs 调用都往同一个列表里加。')});
+  push({line:3,tag:T('Setup','初始化'),path:[0],msg:T('<b>self.path</b> is the walk so far. Every path starts at node 0, so it begins as <b>[0]</b>.','<b>self.path</b> 是目前走过的路线。每条路径都从节点 0 出发，所以它一开始是 <b>[0]</b>。')});
+  push({line:4,tag:T('Call','调用'),stack:[0],msg:T('Call <b>dfs(graph, 0)</b> to explore everything reachable from node 0.','调用 <b>dfs(graph, 0)</b>，探索从节点 0 出发能到达的一切。')});
+  const first={check:true,save:true,loop:true,revisit:true,pop:true};
+  const seen=Array(n).fill(0);seen[0]=1;
+  function finish(r){
+    const stack=st.stack.slice(0,-1),parent=stack[stack.length-1];
+    const back=parent!==undefined?T(', back to dfs('+parent+')','，回到 dfs('+parent+')'):T(', back to allPathsSourceTarget','，回到 allPathsSourceTarget');
+    return {stack,back};
+  }
+  function dfs(r){
+    if(r===tg){
+      push({line:8,tag:T('Target?','到终点了吗？'),tryE:null,msg:T('Is root <b>'+r+'</b> the target? <b>Yes</b>: '+r+' == len(graph) − 1. The path '+fmtPath(st.path)+' runs from 0 to the target.','root <b>'+r+'</b> 是终点吗？<b>是</b>：'+r+' == len(graph) − 1。路径 '+fmtPath(st.path)+' 从 0 走到了终点。')});
+      const result=st.result.concat([st.path.slice()]);
+      push({line:9,tag:T('Save','保存'),result,saved:true,msg:first.save
+        ?T('Save a copy: <b>self.path[:]</b> is a slice of the whole list, which builds a new list with the same nodes. Appending self.path itself would store the very list we keep changing, and the pop() calls later would empty it. result now holds <b>'+result.length+'</b> path'+(result.length>1?'s':'')+'.','保存一份副本：<b>self.path[:]</b> 是整个列表的切片，会生成一个内容相同的新列表。如果直接追加 self.path，存进去的就是我们还在不断修改的那个列表，之后的 pop() 会把它清空。result 现在有 <b>'+result.length+'</b> 条路径。')
+        :T('Save a copy of '+fmtPath(st.path)+'. result now holds <b>'+result.length+'</b> path'+(result.length>1?'s':'')+'.','保存 '+fmtPath(st.path)+' 的副本。result 现在有 <b>'+result.length+'</b> 条路径。')});
+      first.save=false;
+      const f=finish(r);
+      push({line:10,tag:T('Return','返回'),stack:f.stack,msg:T('<b>return</b>: there is nothing to explore beyond the target'+f.back+'.','<b>return</b>：终点之后没有需要探索的了'+f.back+'。')});
+      return;
+    }
+    push({line:8,tag:T('Target?','到终点了吗？'),tryE:null,msg:first.check
+      ?T('Is root <b>'+r+'</b> the target? The target is the last node, len(graph) − 1 = '+n+' − 1 = '+tg+'. '+r+' ≠ '+tg+', so <b>not yet</b>.','root <b>'+r+'</b> 是终点吗？终点是最后一个节点，len(graph) − 1 = '+n+' − 1 = '+tg+'。'+r+' ≠ '+tg+'，所以<b>还没到</b>。')
+      :T('Is root <b>'+r+'</b> the target '+tg+'? <b>Not yet.</b>','root <b>'+r+'</b> 是终点 '+tg+' 吗？<b>还没到。</b>')});
+    first.check=false;
+    for(const v of graph[r]){
+      const path=st.path.concat([v]);
+      push({line:12,tag:T('Try an edge','尝试一条边'),tryE:[r,v],path,msg:(first.loop
+        ?T('<b>for node in graph['+r+']</b> visits each node in the list '+fmtPath(graph[r])+' in turn. ','<b>for node in graph['+r+']</b> 依次访问列表 '+fmtPath(graph[r])+' 中的每个节点。')
+        :'')+T('Next: node <b>'+v+'</b>. Walk along '+r+' → '+v+' by appending it: path = '+fmtPath(path)+'.','下一个：节点 <b>'+v+'</b>。追加它，沿 '+r+' → '+v+' 前进：path = '+fmtPath(path)+'。')});
+      first.loop=false;
+      let note='';
+      if(seen[v]>0&&first.revisit){note=T(' Node '+v+' was already reached along another route. In a DAG that is fine, and even needed: this visit continues a different path. Because there are no cycles, the search can never loop forever, so no visited set is needed.',' 节点 '+v+' 之前已经沿另一条路线到过了。在 DAG 中这没问题，甚至是必需的：这次访问延续的是另一条路径。因为没有环，搜索不可能无限循环，所以不需要 visited 集合。');first.revisit=false}
+      seen[v]++;
+      push({line:13,tag:T('Recurse','递归'),tryE:null,stack:st.stack.concat([v]),msg:T('Call <b>dfs(graph, '+v+')</b>. The call stack grows, and dfs('+r+') waits here until it returns.','调用 <b>dfs(graph, '+v+')</b>。调用栈加深，dfs('+r+') 在这里等它返回。')+note});
+      dfs(v);
+      const back=st.path.slice(0,-1);
+      push({line:14,tag:T('Undo','撤销'),path:back,msg:T('Back in dfs('+r+'). <b>self.path.pop()</b> removes the last node, '+v+(first.pop?'. This is the undo step of backtracking: path is again exactly what it was before trying '+v+', so the next edge starts from a clean state':'')+'. path = '+fmtPath(back)+'.','回到 dfs('+r+')。<b>self.path.pop()</b> 删掉最后一个节点 '+v+(first.pop?'。这就是回溯中的撤销：path 恢复成尝试 '+v+' 之前的样子，下一条边从干净的状态开始':'')+'。path = '+fmtPath(back)+'。')});
+      first.pop=false;
+    }
+    const f=finish(r);
+    push({line:11,tag:T('Return','返回'),stack:f.stack,tryE:null,msg:graph[r].length===0
+      ?T('graph['+r+'] is <b>[]</b>: node '+r+' points nowhere, so the loop body never runs. A dead end: dfs('+r+') returns'+f.back+' without saving anything.','graph['+r+'] 是 <b>[]</b>：节点 '+r+' 没有出边，所以循环体一次也不执行。这是死路：dfs('+r+') 什么也没保存就返回'+f.back+'。')
+      :T('No more nodes in graph['+r+'] = '+fmtPath(graph[r])+'. dfs('+r+') is finished and returns'+f.back+'.','graph['+r+'] = '+fmtPath(graph[r])+' 中没有更多节点了。dfs('+r+') 结束并返回'+f.back+'。')});
+  }
+  dfs(0);
+  const res=st.result,list='['+res.map(fmtPath).join(', ')+']';
+  push({line:5,tag:T('Done','完成'),done:true,msg:res.length
+    ?T('Return <b>'+list+'</b>: '+res.length+' path'+(res.length>1?'s':'')+' from 0 to '+tg+'.','返回 <b>'+list+'</b>：共 '+res.length+' 条从 0 到 '+tg+' 的路径。')
+    :T('Return <b>[]</b>: node '+tg+' cannot be reached from node 0.','返回 <b>[]</b>：从节点 0 无法到达节点 '+tg+'。')});
+  return out;
+}
+/* GEN-END */
+
+function mountPaths(root){
+  const R=22,LX=112,LY=84,GX=44,GY=34,NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=PATHS_TEMPLATE;
+  $q('code').innerHTML=PATHS_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,graph=[],n=0,pos=[],nodeEls=[],edgeEls=new Map(),adjEl,stackEl,pathEls=[],chipEls=[],SW=0,SH=0;
+  const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+
+  /* Layered layout: a node's layer is the longest edge count from any source, so every edge points right. */
+  function layout(g){
+    const N=g.length,indeg=Array(N).fill(0),depth=Array(N).fill(0);
+    g.forEach(r=>r.forEach(v=>indeg[v]++));
+    const q=[];for(let i=0;i<N;i++)if(!indeg[i])q.push(i);
+    const deg=indeg.slice();
+    while(q.length){const u=q.shift();for(const v of g[u]){depth[v]=Math.max(depth[v],depth[u]+1);if(--deg[v]===0)q.push(v)}}
+    const layers=[];depth.forEach((d,i)=>{(layers[d]=layers[d]||[]).push(i)});
+    const tallest=Math.max(...layers.map(l=>l.length));
+    const p=[];
+    layers.forEach((l,d)=>l.forEach((id,k)=>{p[id]={x:GX+d*LX+R,y:GY+(tallest-l.length)*LY/2+k*LY+R}}));
+    return {p,nLayers:layers.length,tallest};
+  }
+  /* Straight edge unless it would pass near another node; then bend it. */
+  function edgeD(a,b){
+    const A=pos[a],B=pos[b];let cx=(A.x+B.x)/2,cy=(A.y+B.y)/2,bend=false;
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;
+    for(let c=0;c<n;c++){
+      if(c===a||c===b)continue;
+      const t=((pos[c].x-A.x)*dx+(pos[c].y-A.y)*dy)/(L*L);
+      if(t<=0||t>=1)continue;
+      const px=A.x+t*dx,py=A.y+t*dy;
+      if(Math.hypot(pos[c].x-px,pos[c].y-py)<R+10){bend=true;const side=(pos[c].y<=py)?1:-1;cx+=-dy/L*48*side;cy+=dx/L*48*side;break}
+    }
+    const u1x=cx-A.x,u1y=cy-A.y,l1=Math.hypot(u1x,u1y)||1,u2x=B.x-cx,u2y=B.y-cy,l2=Math.hypot(u2x,u2y)||1;
+    const sx=A.x+u1x/l1*R,sy=A.y+u1y/l1*R,ex=B.x-u2x/l2*(R+6),ey=B.y-u2y/l2*(R+6);
+    return bend?'M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)
+               :'M'+sx.toFixed(1)+' '+sy.toFixed(1)+' L'+ex.toFixed(1)+' '+ey.toFixed(1);
+  }
+
+  function setup(g){
+    stop();
+    graph=g;n=g.length;steps=buildPathsSteps(g);cur=0;
+    const L=layout(g);pos=L.p;
+    const graphW=GX+(L.nLayers-1)*LX+2*R+GX, graphH=GY+L.tallest*LY+12;
+    const PX=Math.max(graphW,380)+16;
+    const maxRes=steps[steps.length-1].result.length;
+    const panelH=24+n*27+22+24+8*31;
+    const topH=Math.max(graphH,panelH);
+    const PY=topH+12, RY=PY+76;
+    SW=PX+210;
+    const chipW=24+8*Math.max(...steps[steps.length-1].result.map(p=>p.length),n)+6, perRow=Math.max(1,Math.floor((SW-90)/(chipW+8)));
+    SH=RY+Math.max(1,Math.ceil(maxRes/perRow))*40+8;
+    stage.innerHTML='';
+    const svg=el('svg',{class:'lsvg',width:SW,height:SH});
+    const defs=el('defs',{});
+    [['def','#b9a58f'],['act','#d9825a'],['ok','#86a672']].forEach(([k,c])=>{
+      const m=el('marker',{id:'ap-h-'+k,viewBox:'0 0 10 10',refX:'6',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});
+      m.appendChild(el('path',{d:'M0 1L8 5L0 9z',fill:c}));defs.appendChild(m);
+    });
+    svg.appendChild(defs);
+    edgeEls=new Map();
+    g.forEach((r,a)=>r.forEach(b=>{const p=el('path',{class:'tedge apedge',d:edgeD(a,b),'marker-end':'url(#ap-h-def)'});svg.appendChild(p);edgeEls.set(a+'-'+b,p)}));
+    stage.appendChild(svg);
+    nodeEls=[];
+    for(let i=0;i<n;i++){
+      const d=document.createElement('div');d.className='tnode';d.textContent=i;
+      d.style.transform='translate('+(pos[i].x-R)+'px,'+(pos[i].y-R)+'px)';
+      stage.appendChild(d);nodeEls[i]=d;
+    }
+    const lab=(i,t)=>{const s=document.createElement('div');s.className='apnl';s.textContent=t;s.style.left=(pos[i].x-40)+'px';s.style.top=(pos[i].y+R+4)+'px';stage.appendChild(s)};
+    lab(0,T('source','起点'));lab(n-1,T('target','终点'));
+    adjEl=document.createElement('div');adjEl.className='apadj';adjEl.style.left=PX+'px';adjEl.style.top='2px';stage.appendChild(adjEl);
+    stackEl=document.createElement('div');stackEl.className='istack apstk';stackEl.style.left=PX+'px';stackEl.style.top=(24+n*27+22)+'px';stage.appendChild(stackEl);
+    stage.insertAdjacentHTML('beforeend','<div class="rowlabel" style="top:'+(PY+14)+'px">'+T('<b>path</b>self.path','<b>path</b>self.path')+'</div><div class="rowlabel" style="top:'+(RY+2)+'px">'+T('<b>result</b>paths found','<b>result</b>找到的路径')+'</div>');
+    pathEls=[];
+    for(let k=0;k<n;k++){const c=document.createElement('div');c.className='acell';c.style.opacity=0;c.style.transform='translate('+(90+k*56)+'px,'+(PY+6)+'px)';stage.appendChild(c);pathEls[k]=c}
+    chipEls=[];
+    for(let k=0;k<maxRes;k++){
+      const c=document.createElement('div');c.className='hent ok';c.style.width=chipW+'px';c.style.opacity=0;
+      c.style.transform='translate('+(90+(k%perRow)*(chipW+8))+'px,'+(RY+Math.floor(k/perRow)*40)+'px)';
+      stage.appendChild(c);chipEls[k]=c;
+    }
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const top=s.stack.length?s.stack[s.stack.length-1]:null;
+    const onPath=new Set();for(let i=1;i<s.path.length;i++)onPath.add(s.path[i-1]+'-'+s.path[i]);
+    const tryKey=s.tryE?s.tryE[0]+'-'+s.tryE[1]:null;
+    edgeEls.forEach((p,key)=>{
+      const st=key===tryKey?'act':(onPath.has(key)?'ok':'');
+      p.setAttribute('class','tedge apedge'+(st?' '+st:''));
+      p.setAttribute('marker-end','url(#ap-h-'+(st||'def')+')');
+    });
+    const inStack=new Set(s.stack);
+    nodeEls.forEach((d,i)=>{
+      let c='tnode';
+      if(i===top)c+=' act ring';
+      else if(s.saved&&s.path.includes(i))c+=' ok';
+      else if(inStack.has(i))c+=' win';
+      else if(i===n-1)c+=' alt';
+      d.className=c;
+    });
+    adjEl.innerHTML='<div class="hd">'+T('graph (adjacency list)','graph（邻接表）')+'</div>'+graph.map((r,i)=>
+      '<div class="aprow'+(i===top?' on':'')+'">'+i+' → ['+r.map(v=>(s.tryE&&s.tryE[0]===i&&s.tryE[1]===v)?'<b>'+v+'</b>':v).join(', ')+']</div>').join('');
+    const MAX=6,fr=s.stack.slice().reverse();
+    let h='<div class="hd">'+T('Call stack','调用栈')+'</div>';
+    fr.slice(0,MAX).forEach((v,q)=>{h+='<div class="fr'+(q===0?' top':'')+'">dfs('+v+')</div>'});
+    if(fr.length>MAX)h+='<div class="more">'+T('… '+(fr.length-MAX)+' more','… 还有 '+(fr.length-MAX)+' 层')+'</div>';
+    h+='<div class="fr base">allPathsSourceTarget</div>';
+    stackEl.innerHTML=h;
+    pathEls.forEach((c,i)=>{
+      if(i<s.path.length){
+        c.textContent=s.path[i];c.style.opacity=1;
+        c.className='acell '+(s.saved?'ok':(s.line===12&&i===s.path.length-1?'act':'win'));
+      }else{c.style.opacity=0;c.className='acell'}
+    });
+    chipEls.forEach((c,i)=>{
+      if(i<s.result.length){c.textContent=fmtPath(s.result[i]);c.style.opacity=1;c.className='hent ok'+(s.saved&&i===s.result.length-1?' new':'')}
+      else c.style.opacity=0;
+    });
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vroot').textContent=top===null?'–':top;
+    $q('vpath').textContent=s.line<3?'–':s.path.length;
+    const vr=$q('vres');const prev=vr.textContent;vr.textContent=s.line<2?'–':s.result.length;
+    if(prev!==vr.textContent){vr.classList.add('pop');setTimeout(()=>vr.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(k/(steps.length-1)*100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'[[1,2],[3],[3],[]]'],
+    [T('Five paths','五条路径'),'[[4,3,1],[3,2,4],[3],[4],[]]'],
+    [T('Dead end','死路'),'[[1,2],[],[3],[]]'],
+    [T('Six nodes','六个节点'),'[[1,2],[3,4],[4],[5],[5],[]]'],
+    [T('No path','没有路径'),'[[1],[],[]]']
+  ];
+  function runInputs(){
+    const r=parsePathsGraph($q('gin').value);
+    if(r.err){$q('err').textContent=r.err;return false}
+    $q('err').textContent='';setup(r.graph);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  $q('gin').addEventListener('input',()=>$q('err').textContent='');
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('gin').value=p[1];runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountPaths(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

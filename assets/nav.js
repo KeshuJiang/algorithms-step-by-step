@@ -236,7 +236,12 @@ const FILES={
   '503':'problems/503-next-greater-element-ii.html',
   '42':'problems/42-trapping-rain-water.html',
   '84':'problems/84-largest-rectangle-in-histogram.html',
-  '200':'problems/200-number-of-islands.html'
+  '797':'problems/797-all-paths-from-source-to-target.html',
+  '200':'problems/200-number-of-islands.html',
+  '695':'problems/695-max-area-of-island.html',
+  '463':'problems/463-island-perimeter.html',
+  '127':'problems/127-word-ladder.html',
+  '207':'problems/207-course-schedule.html'
 };
 
 function findItem(id){

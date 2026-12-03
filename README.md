@@ -87,7 +87,12 @@ python3 -m http.server 8000
 | 503 | Next Greater Element II | Monotonic Stack | `problems/503-next-greater-element-ii.html` |
 | 42 | Trapping Rain Water | Monotonic Stack | `problems/42-trapping-rain-water.html` |
 | 84 | Largest Rectangle in Histogram | Monotonic Stack | `problems/84-largest-rectangle-in-histogram.html` |
+| 797 | All Paths From Source to Target | Graph Theory | `problems/797-all-paths-from-source-to-target.html` |
 | 200 | Number of Islands | Graph Theory | `problems/200-number-of-islands.html` |
+| 695 | Max Area of Island | Graph Theory | `problems/695-max-area-of-island.html` |
+| 463 | Island Perimeter | Graph Theory | `problems/463-island-perimeter.html` |
+| 127 | Word Ladder | Graph Theory | `problems/127-word-ladder.html` |
+| 207 | Course Schedule | Graph Theory | `problems/207-course-schedule.html` |
 
 The sidebar lists the full curriculum: arrays, linked lists, hash tables, strings, two pointers, stack and queue, binary trees, backtracking, greedy, dynamic programming, monotonic stack, and graphs. Problems without an animation yet are greyed out.
 

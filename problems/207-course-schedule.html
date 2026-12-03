@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Schedule · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='207';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const K=t=>'<span class="kw">'+t+'</span>',N=t=>'<span class="nb">'+t+'</span>',C=t=>'  <span class="cm"># '+t+'</span>';
+const CS7_CODE=[
+K('from')+' collections '+K('import')+' deque, defaultdict',
+'',
+K('class')+' Solution:',
+'    '+K('def')+' canFinish(self, numCourses, prerequisites):',
+'        inDegree = ['+N('0')+'] * numCourses'+C(T('unfinished prerequisites of each course','每门课还没修完的先修课数量')),
+'        umap = defaultdict('+N('list')+')'+C(T('course → courses that need it first','课程 → 以它为先修课的课程')),
+'        '+K('for')+' cur, pre '+K('in')+' prerequisites:'+C(T('pair [cur, pre]: take pre before cur','[cur, pre]：先修 pre 再修 cur')),
+'            inDegree[cur] += '+N('1'),
+'            umap[pre].append(cur)'+C(T('edge pre → cur','边 pre → cur')),
+'        queue = deque([i '+K('for')+' i '+K('in')+' '+N('range')+'(numCourses) '+K('if')+' inDegree[i] == '+N('0')+'])',
+'        count = '+N('0')+C(T('courses taken so far','已修完的课程数')),
+'        '+K('while')+' queue:',
+'            cur = queue.popleft()'+C(T('take the course at the front','修队首的课程')),
+'            count += '+N('1'),
+'            '+K('for')+' nxt '+K('in')+' umap[cur]:',
+'                inDegree[nxt] -= '+N('1')+C(T('one prerequisite of nxt is done','nxt 的一门先修课修完了')),
+'                '+K('if')+' inDegree[nxt] == '+N('0')+':',
+'                    queue.append(nxt)'+C(T('nxt is free to take now','现在可以修 nxt 了')),
+'        '+K('return')+' count == numCourses'
+];
+
+const CS7_TEMPLATE=
+'<div class="eyebrow">'+T('Graph Theory','图论')+' · LeetCode 207</div>'+
+'<h1>'+T('Course schedule','课程表')+'</h1>'+
+UI.statement(T('There are <code>numCourses</code> courses, numbered <code>0</code> to <code>numCourses − 1</code>. Each pair <code>prerequisites[i] = [a, b]</code> means you must take course <code>b</code> before course <code>a</code>. Return <code>true</code> if you can finish every course, and <code>false</code> otherwise.','你需要修 <code>numCourses</code> 门课，编号从 <code>0</code> 到 <code>numCourses − 1</code>。每一对 <code>prerequisites[i] = [a, b]</code> 表示修课程 <code>a</code> 之前必须先修课程 <code>b</code>。如果能修完所有课程，返回 <code>true</code>，否则返回 <code>false</code>。'),
+  {input:'numCourses = 2, prerequisites = [[1,0],[0,1]]',output:'false',explain:T('Course 1 needs course 0 first, and course 0 needs course 1 first. Neither can ever be started.','课程 1 需要先修课程 0，课程 0 又需要先修课程 1。两门课都永远无法开始。')})+
+UI.approach_(T('<b>Topological sort (Kahn\'s algorithm).</b> Draw each pair [a, b] as an arrow <b>b → a</b> ("b comes before a"). A course\'s <b>in-degree</b> is the number of arrows pointing at it: how many prerequisites it still waits for. Start with every course whose in-degree is 0, since nothing blocks them. Each time you take a course, follow its outgoing arrows and lower those courses\' in-degrees by one; a course whose in-degree reaches 0 joins the queue. If the arrows contain a cycle, the courses on it keep waiting for each other, never reach in-degree 0, and never get taken. So the answer is simply <b>count == numCourses</b>. Every course and every arrow is handled once: O(V + E) time.','<b>拓扑排序（Kahn 算法）。</b>把每一对 [a, b] 画成箭头 <b>b → a</b>（“b 在 a 之前”）。一门课的<b>入度</b>就是指向它的箭头数，也就是它还在等待的先修课数量。先把所有入度为 0 的课放进队列，因为没有任何课挡住它们。每修完一门课，就沿着它的出边把对应课程的入度减一；入度变成 0 的课进入队列。如果箭头里有环，环上的课会互相等待，入度永远到不了 0，也就永远修不了。所以答案就是 <b>count == numCourses</b>。每门课和每条边只处理一次：时间 O(V + E)。'))+
+'<div class="legend">'+T('<span><b>Arrow b → a</b> = take b before a</span><span><b>Badge</b> = in-degree (prerequisites left)</span><span><b>Blue</b> = in the queue</span><span><b>Orange</b> = being taken</span><span><b>Green #k</b> = taken k-th</span><span><b>Faded arrow</b> = used up</span><span><b>Red</b> = stuck on a cycle</span>','<span><b>箭头 b → a</b> = 先修 b 再修 a</span><span><b>角标</b> = 入度（剩余先修课）</span><span><b>蓝色</b> = 在队列中</span><span><b>橙色</b> = 正在修</span><span><b>绿色 #k</b> = 第 k 个修完</span><span><b>变淡的箭头</b> = 已用过</span><span><b>红色</b> = 卡在环上</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>cur</small><strong id="vcur">–</strong></div><div><small>count</small><strong id="vcnt">–</strong></div><div><small>len(queue)</small><strong id="vq">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="cnin">numCourses</label><input id="cnin" style="width:110px" value="5"></div>'+
+ '<div><label for="cpin">prerequisites</label><input id="cpin" style="width:380px" value="[[1,0],[2,0],[3,1],[3,2],[4,3]]"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* Pure step generator (no DOM), so it is easy to test.
+   pairs[e] = [cur, pre] is edge e, drawn pre → cur. umap is a list of {k, e:[edge ids]}
+   in key-insertion order, like the Python defaultdict. */
+function buildCourseSteps(n,pairs){
+  const E=pairs.length,out=[];
+  const L=a=>'['+a.join(', ')+']';
+  let st={line:3,tag:'',msg:'',inDeg:null,umap:null,uKey:null,shown:0,act:null,ring:null,queue:null,cur:null,count:null,order:Array(n).fill(0),used:[],result:null,cyc:[],cycE:[],blocked:[],done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  const uCopy=()=>st.umap.map(x=>({k:x.k,e:x.e.slice()}));
+  push({line:3,tag:T('The problem','题目'),msg:T('There are <b>'+n+'</b> course'+(n===1?'':'s')+' and <b>'+E+'</b> prerequisite pair'+(E===1?'':'s')+'. Each pair becomes an arrow, and the question is really: <b>do the arrows contain a cycle?</b> If they do, some courses wait for each other forever.','共有 <b>'+n+'</b> 门课和 <b>'+E+'</b> 对先修关系。每一对都变成一条箭头，问题其实是：<b>这些箭头里有没有环？</b>如果有，一些课程会永远互相等待。')});
+  const zeros=Array(n).fill(0);
+  push({line:4,tag:T('Setup','初始化'),inDeg:zeros,msg:T('<b>['+'0] * numCourses</b> repeats the list [0] '+n+' time'+(n===1?'':'s')+': inDegree = <b>'+L(zeros)+'</b>. inDegree[c] will count how many prerequisites course c still waits for.','<b>[0] * numCourses</b> 把列表 [0] 重复 '+n+' 次：inDegree = <b>'+L(zeros)+'</b>。inDegree[c] 用来记录课程 c 还在等待几门先修课。')});
+  push({line:5,tag:T('Setup','初始化'),umap:[],msg:T('<b>umap</b> maps a course to the courses that need it first. It is a <b>defaultdict(list)</b>: reading a key that is not there yet creates it with an empty list [], so umap[pre].append(cur) works without checking first.','<b>umap</b> 记录每门课被哪些课当作先修课。它是 <b>defaultdict(list)</b>：读取还不存在的键时，会自动创建一个空列表 []，所以 umap[pre].append(cur) 不用先判断键是否存在。')});
+  const deg=zeros.slice();
+  for(let e=0;e<E;e++){
+    const [c,p]=pairs[e];
+    push({line:6,tag:T('Read a pair','读取一对'),shown:e+1,act:e,ring:null,uKey:null,msg:e===0
+      ?T('<b>for cur, pre in prerequisites</b> unpacks each pair into two names: [<b>'+c+'</b>, <b>'+p+'</b>] gives cur = '+c+', pre = '+p+'. The pair means "take course '+p+' before course '+c+'", so draw the arrow <b>'+p+' → '+c+'</b>.','<b>for cur, pre in prerequisites</b> 把每一对拆成两个变量：[<b>'+c+'</b>, <b>'+p+'</b>] 得到 cur = '+c+'，pre = '+p+'。它表示“先修 '+p+' 再修 '+c+'”，所以画箭头 <b>'+p+' → '+c+'</b>。')
+      :T('Pair [<b>'+c+'</b>, <b>'+p+'</b>]: take '+p+' before '+c+'. Arrow <b>'+p+' → '+c+'</b>.','一对 [<b>'+c+'</b>, <b>'+p+'</b>]：先修 '+p+' 再修 '+c+'。箭头 <b>'+p+' → '+c+'</b>。')});
+    const old=deg[c];deg[c]++;
+    push({line:7,tag:T('In-degree','入度'),inDeg:deg.slice(),ring:c,msg:T('One more arrow points at course '+c+': inDegree['+c+'] goes from '+old+' to <b>'+deg[c]+'</b>.','又有一条箭头指向课程 '+c+'：inDegree['+c+'] 从 '+old+' 变为 <b>'+deg[c]+'</b>。')});
+    const u=uCopy();let r=u.find(x=>x.k===p);const created=!r;if(!r){r={k:p,e:[]};u.push(r)}r.e.push(e);
+    push({line:8,tag:T('Adjacency','邻接表'),umap:u,uKey:p,ring:null,msg:(created?T('umap has no key '+p+' yet, so defaultdict first creates umap['+p+'] = []. ','umap 里还没有键 '+p+'，所以 defaultdict 先创建 umap['+p+'] = []。'):'')+T('Append '+c+': umap['+p+'] = <b>'+L(r.e.map(x=>pairs[x][0]))+'</b>. When course '+p+' is taken, these are the courses to update.','追加 '+c+'：umap['+p+'] = <b>'+L(r.e.map(x=>pairs[x][0]))+'</b>。修完课程 '+p+' 后，要更新的就是这些课程。')});
+  }
+  const q0=[];for(let i=0;i<n;i++)if(deg[i]===0)q0.push(i);
+  push({line:9,tag:T('Start queue','初始队列'),act:null,ring:null,uKey:null,queue:q0.slice(),msg:T('The list comprehension <b>[i for i in range('+n+') if inDegree[i] == 0]</b> keeps every i whose in-degree is 0: <b>'+L(q0)+'</b>. These courses wait for nothing. <b>deque(...)</b> turns the list into a queue that can remove from the front in O(1).','列表推导式 <b>[i for i in range('+n+') if inDegree[i] == 0]</b> 留下所有入度为 0 的 i：<b>'+L(q0)+'</b>。这些课不需要等待任何课。<b>deque(...)</b> 把列表变成可以 O(1) 从队首取出元素的队列。')+(q0.length?'':T(' The queue is empty: every course has a prerequisite, so the arrows must loop back somewhere.',' 队列是空的：每门课都有先修课，所以箭头一定在某处绕成了环。'))});
+  push({line:10,tag:T('Setup','初始化'),count:0,msg:T('<b>count</b> = 0 counts the courses taken.','<b>count</b> = 0，用来统计修完的课程数。')});
+  const queue=q0.slice(),order=Array(n).fill(0),used=[];let count=0,firstWhile=true,firstPop=true,u=st.umap;
+  while(queue.length){
+    push({line:11,tag:T('Loop','循环'),cur:null,act:null,ring:null,uKey:null,msg:T('queue = <b>'+L(queue)+'</b> is not empty'+(firstWhile?' (an empty deque counts as False, a non-empty one as True)':'')+', so keep going.','queue = <b>'+L(queue)+'</b> 不为空'+(firstWhile?'（空的 deque 当作 False，非空当作 True）':'')+'，继续。')});
+    firstWhile=false;
+    const cur=queue.shift();
+    push({line:12,tag:T('Take','修课'),cur,queue:queue.slice(),msg:T('<b>popleft()</b> removes the front of the queue: cur = <b>'+cur+'</b>.'+(firstPop?' Its in-degree is 0, so all its prerequisites are done.':''),'<b>popleft()</b> 取出队首：cur = <b>'+cur+'</b>。'+(firstPop?'它的入度是 0，说明所有先修课都修完了。':''))});
+    firstPop=false;
+    count++;order[cur]=count;
+    push({line:13,tag:T('Count','计数'),count,order:order.slice(),msg:T('Take course '+cur+'. count = <b>'+count+'</b>: it is the '+count+(count===1?'st':count===2?'nd':count===3?'rd':'th')+' course taken.','修课程 '+cur+'。count = <b>'+count+'</b>：它是第 '+count+' 门修完的课。')});
+    let r=u.find(x=>x.k===cur);
+    if(!r){
+      u=u.map(x=>({k:x.k,e:x.e.slice()}));r={k:cur,e:[]};u.push(r);
+      push({line:14,tag:T('Neighbors','邻居'),umap:u,uKey:cur,msg:T('No arrow leaves course '+cur+'. Reading umap['+cur+'] on a defaultdict creates the key with an empty list [], so the loop body runs 0 times.','没有箭头从课程 '+cur+' 出发。在 defaultdict 上读取 umap['+cur+'] 会创建这个键，值是空列表 []，所以循环体一次也不执行。')});
+    }else{
+      push({line:14,tag:T('Neighbors','邻居'),uKey:cur,msg:T('umap['+cur+'] = <b>'+L(r.e.map(x=>pairs[x][0]))+'</b>: these courses list '+cur+' as a prerequisite.','umap['+cur+'] = <b>'+L(r.e.map(x=>pairs[x][0]))+'</b>：这些课程以 '+cur+' 为先修课。')});
+      for(const e of r.e){
+        const nx=pairs[e][0],old=deg[nx];deg[nx]--;used.push(e);
+        push({line:15,tag:T('Update','更新'),act:e,ring:nx,inDeg:deg.slice(),used:used.slice(),msg:T('Course '+cur+' is done, so the arrow '+cur+' → '+nx+' is used up: inDegree['+nx+'] goes from '+old+' to <b>'+deg[nx]+'</b>.','课程 '+cur+' 修完了，箭头 '+cur+' → '+nx+' 用掉了：inDegree['+nx+'] 从 '+old+' 变为 <b>'+deg[nx]+'</b>。')});
+        if(deg[nx]===0){
+          push({line:16,tag:T('Check','检查'),act:null,msg:T('inDegree['+nx+'] is <b>0</b>: every prerequisite of course '+nx+' is taken.','inDegree['+nx+'] 是 <b>0</b>：课程 '+nx+' 的所有先修课都修完了。')});
+          queue.push(nx);
+          push({line:17,tag:T('Enqueue','入队'),queue:queue.slice(),msg:T('Append '+nx+' to the back of the queue: queue = <b>'+L(queue)+'</b>.','把 '+nx+' 放到队尾：queue = <b>'+L(queue)+'</b>。')});
+        }else{
+          push({line:16,tag:T('Check','检查'),act:null,msg:T('inDegree['+nx+'] is still <b>'+deg[nx]+'</b>, so course '+nx+' must keep waiting.','inDegree['+nx+'] 还是 <b>'+deg[nx]+'</b>，课程 '+nx+' 还得继续等。')});
+        }
+      }
+    }
+  }
+  push({line:11,tag:T('Loop','循环'),cur:null,act:null,ring:null,uKey:null,msg:T('The queue is empty, so the loop ends. '+count+' of '+n+' course'+(n===1?' was':'s were')+' taken.','队列空了，循环结束。'+n+' 门课中修完了 '+count+' 门。')});
+  const ok=count===n;
+  if(ok){
+    const seq=order.map((o,i)=>[o,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    push({line:18,tag:T('Done','完成'),result:true,done:true,msg:T('count == numCourses is '+count+' == '+n+': <b>True</b>. Every course was taken, in the order '+seq.join(' → ')+'. That order is a topological order: every arrow points forward in it.','count == numCourses 即 '+count+' == '+n+'：<b>True</b>。所有课都修完了，顺序是 '+seq.join(' → ')+'。这是一个拓扑序：每条箭头在其中都指向后面的课程。')});
+    return out;
+  }
+  /* Which stuck courses lie on a cycle? Reachability inside the stuck subgraph. */
+  const stuck=[];for(let i=0;i<n;i++)if(!order[i])stuck.push(i);
+  const isSt=v=>!order[v];
+  const R=Array.from({length:n},()=>Array(n).fill(false));
+  pairs.forEach(([c,p])=>{if(isSt(c)&&isSt(p))R[p][c]=true});
+  for(let k=0;k<n;k++)for(let i=0;i<n;i++)if(R[i][k])for(let j=0;j<n;j++)if(R[k][j])R[i][j]=true;
+  const cyc=stuck.filter(v=>R[v][v]),blocked=stuck.filter(v=>!R[v][v]);
+  const cycE=[];pairs.forEach(([c,p],e)=>{if(cyc.includes(c)&&cyc.includes(p)&&R[c][p])cycE.push(e)});
+  /* one concrete cycle to name in the text */
+  let path=[];
+  if(cyc.length){
+    const s0=cyc[0],prev=Array(n).fill(-1),seen=Array(n).fill(false),qq=[s0];seen[s0]=true;let found=-1;
+    while(qq.length&&found<0){const v=qq.shift();for(const [c,p] of pairs){if(p===v&&isSt(c)&&R[c][s0]){if(c===s0){found=v;break}if(!seen[c]){seen[c]=true;prev[c]=v;qq.push(c)}}}}
+    let v=found;path=[s0];const back=[];while(v!==s0&&v>=0){back.push(v);v=prev[v]}path=path.concat(back.reverse(),[s0]);
+  }
+  push({line:18,tag:T('Done','完成'),result:false,done:true,cyc,cycE,blocked,msg:T('count == numCourses is '+count+' == '+n+': <b>False</b>. '+(cyc.length?'Courses '+cyc.join(', ')+' form a cycle ('+path.join(' → ')+'): each waits for another one on the loop, so their in-degrees never reach 0 and they never enter the queue.':'')+(blocked.length?' Course'+(blocked.length>1?'s ':' ')+blocked.join(', ')+(blocked.length>1?' are':' is')+' blocked too, because '+(blocked.length>1?'they depend':'it depends')+' on the cycle.':''),'count == numCourses 即 '+count+' == '+n+'：<b>False</b>。'+(cyc.length?'课程 '+cyc.join('、')+' 构成一个环（'+path.join(' → ')+'）：每门课都在等环上的另一门课，入度永远到不了 0，也就永远进不了队列。':'')+(blocked.length?'课程 '+blocked.join('、')+' 也被卡住了，因为它依赖环上的课程。':''))});
+  return out;
+}
+
+/* Parse "[[1,0],[2,1]]" (brackets optional). Returns {pairs} or {err}. */
+function parseCoursePairs(t,n){
+  t=String(t).replace(/−/g,'-').trim();
+  if(t===''||/^\[\s*\]$/.test(t))return {pairs:[]};
+  const re=/\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]/g;
+  let inner=t;if(/^\[\s*\[/.test(inner)&&/\]\s*\]$/.test(inner))inner=inner.replace(/^\[/,'').replace(/\]$/,'');
+  if(inner.replace(re,'').replace(/[\s,]/g,'')!=='')return {err:'format'};
+  const pairs=[...inner.matchAll(re)].map(m=>[+m[1],+m[2]]);
+  if(pairs.length>10)return {err:'many'};
+  for(const [a,b] of pairs){if(a<0||b<0||a>=n||b>=n)return {err:'range'};if(a===b)return {err:'self'}}
+  const seen=new Set();for(const [a,b] of pairs){const k=a+','+b;if(seen.has(k))return {err:'dup'};seen.add(k)}
+  return {pairs};
+}
+
+function mountCourses(root){
+  const NR=22,GX=190,GY=150,QX=20,QY=322,RX=440;
+  const NS='http://www.w3.org/2000/svg';
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=CS7_TEMPLATE;
+  $q('code').innerHTML=CS7_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+(l||' ')+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  const SW=RX+392,SH=430;
+  let steps=[],cur=0,timer=null,n=0,pairs=[],pos=[],nodeEls=[],edgeEls=[],degCells=[],qCells=[],uBox;
+
+  function layout(k){
+    if(k===1)return [[GX,GY]];
+    const R=k===2?80:k<=4?100:118;
+    return Array.from({length:k},(_,i)=>{const a=-Math.PI/2+2*Math.PI*i/k;return [GX+R*Math.cos(a),GY+R*Math.sin(a)]});
+  }
+  function edgePath(e){
+    const [c,p]=pairs[e],A=pos[p],B=pos[c];
+    const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1;
+    const rev=pairs.some(([c2,p2])=>c2===p&&p2===c);
+    const bend=rev?26:10;
+    const mx=(A[0]+B[0])/2-dy/d*bend,my=(A[1]+B[1])/2+dx/d*bend;
+    const ua=[mx-A[0],my-A[1]],la=Math.hypot(ua[0],ua[1])||1,ub=[mx-B[0],my-B[1]],lb=Math.hypot(ub[0],ub[1])||1;
+    const sx=A[0]+ua[0]/la*(NR+2),sy=A[1]+ua[1]/la*(NR+2),ex=B[0]+ub[0]/lb*(NR+6),ey=B[1]+ub[1]/lb*(NR+6);
+    return 'M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1);
+  }
+
+  function setup(k,pr){
+    stop();
+    n=k;pairs=pr;steps=buildCourseSteps(n,pairs);cur=0;pos=layout(n);
+    let h='<div class="rowlabel" style="top:4px">'+T('<b>Courses</b>arrow b → a','<b>课程</b>箭头 b → a')+'</div>';
+    h+='<div class="hhd" style="left:'+RX+'px;top:2px">inDegree</div>';
+    h+='<div class="hhd" style="left:'+RX+'px;top:112px">umap</div>';
+    h+='<div class="qtube" style="left:'+QX+'px;top:'+QY+'px;width:'+(7*56+16)+'px"></div>';
+    h+='<div class="sqlab" style="left:'+QX+'px;top:'+(QY+70)+'px">queue: '+T('front ← → back','队首 ← → 队尾')+'</div>';
+    stage.innerHTML=h;
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);
+    svg.innerHTML='<defs>'+['n','act','used','bad'].map(k=>'<marker id="cs7-ah-'+k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cs7ah '+k+'"/></marker>').join('')+'</defs>';
+    stage.appendChild(svg);
+    edgeEls=pairs.map((_,e)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',edgePath(e));p.setAttribute('class','cs7e');p.setAttribute('fill','none');svg.appendChild(p);return p});
+    nodeEls=pos.map(([x,y],i)=>{
+      const d=document.createElement('div');d.className='tnode';d.style.transform='translate('+(x-NR)+'px,'+(y-NR)+'px)';
+      d.innerHTML=i+'<span class="cs7deg"></span><span class="cs7ord"></span>';stage.appendChild(d);return d;
+    });
+    degCells=[];
+    for(let i=0;i<n;i++){
+      const c=document.createElement('div');c.className='acell';c.style.transform='translate('+(RX+i*54)+'px,28px)';stage.appendChild(c);degCells.push(c);
+      stage.insertAdjacentHTML('beforeend','<span class="aidx" style="left:'+(RX+i*54)+'px;top:82px">['+i+']</span>');
+    }
+    uBox=document.createElement('div');uBox.className='cs7u';uBox.style.cssText='position:absolute;left:'+RX+'px;top:136px;width:380px';stage.appendChild(uBox);
+    qCells=[];
+    for(let i=0;i<n;i++){const c=document.createElement('div');c.className='acell alt';c.textContent=i;c.style.opacity=0;c.style.transform='translate('+(QX+8)+'px,'+(QY+6)+'px)';stage.appendChild(c);qCells.push(c)}
+    doFit();
+    render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    nodeEls.forEach((d,i)=>{
+      let c='tnode';
+      if(s.cyc.includes(i))c+=' cs7bad';
+      else if(s.blocked.includes(i))c+=' dim';
+      else if(s.cur===i)c+=' act ring';
+      else if(s.order[i])c+=' ok';
+      else if(s.queue&&s.queue.includes(i))c+=' alt';
+      if(s.ring===i&&s.cur!==i)c+=' ring';
+      d.className=c;
+      const b=d.querySelector('.cs7deg');
+      if(s.inDeg){b.textContent=s.inDeg[i];b.className='cs7deg'+(s.inDeg[i]===0?' z':'');b.style.opacity=1}else b.style.opacity=0;
+      const o=d.querySelector('.cs7ord');
+      if(s.order[i]){o.textContent='#'+s.order[i];o.style.opacity=1}else o.style.opacity=0;
+    });
+    edgeEls.forEach((p,e)=>{
+      const st=e>=s.shown?'hid':s.cycE.includes(e)?'bad':s.act===e?'act':s.used.includes(e)?'used':'n';
+      p.setAttribute('class','cs7e '+st);
+      p.setAttribute('marker-end',st==='hid'?'':'url(#cs7-ah-'+st+')');
+    });
+    degCells.forEach((c,i)=>{
+      if(!s.inDeg){c.style.opacity=0;return}
+      c.style.opacity=1;c.textContent=s.inDeg[i];
+      c.className='acell'+(s.ring===i?' act ring':'');
+    });
+    uBox.innerHTML=s.umap?(s.umap.length?s.umap.map((r,j)=>'<div class="hent'+(s.uKey===r.k?(s.cur===r.k?' act':' new'):'')+'" style="transform:translate(0,'+(j*36)+'px)"><span class="hk">'+r.k+'</span><span class="hv">→ ['+r.e.map(e=>pairs[e][0]).join(', ')+']</span></div>').join(''):'<span class="cs7empty">{ }</span>'):'';
+    qCells.forEach((c,i)=>{
+      const p=s.queue?s.queue.indexOf(i):-1;
+      if(p>=0){c.style.opacity=1;c.style.transform='translate('+(QX+8+p*56)+'px,'+(QY+6)+'px)'}
+      else{c.style.opacity=0;c.style.transform='translate('+(QX-40)+'px,'+(QY+6)+'px)'}
+    });
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vcur').textContent=s.cur===null?'–':s.cur;
+    const vc=$q('vcnt'),prev=vc.textContent;vc.textContent=s.count===null?'–':s.count;
+    if(prev!==vc.textContent){vc.classList.add('pop');setTimeout(()=>vc.classList.remove('pop'),500)}
+    $q('vq').textContent=s.queue?s.queue.length:'–';
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const fmt=p=>'['+p.map(x=>'['+x[0]+','+x[1]+']').join(',')+']';
+  const PRESETS=[
+    [T('Five courses','五门课'),5,[[1,0],[2,0],[3,1],[3,2],[4,3]]],
+    [T('Classic','经典'),2,[[1,0]]],
+    [T('Two-course loop','两门课的环'),2,[[1,0],[0,1]]],
+    [T('Three-course cycle','三门课的环'),4,[[1,0],[2,1],[3,2],[1,3]]],
+    [T('No prerequisites','没有先修课'),3,[]]
+  ];
+  const ERR={
+    n:T('numCourses must be a whole number from 1 to 7.','numCourses 必须是 1 到 7 之间的整数。'),
+    format:T('Write prerequisites as pairs like [[1,0],[2,1]].','请把先修关系写成数对，例如 [[1,0],[2,1]]。'),
+    many:T('Use at most 10 prerequisite pairs.','先修关系最多 10 对。'),
+    range:T('Every course number must be from 0 to numCourses − 1.','每个课程编号都必须在 0 到 numCourses − 1 之间。'),
+    self:T('A course cannot be its own prerequisite, like [1,1].','课程不能是自己的先修课，例如 [1,1]。'),
+    dup:T('Each pair may appear only once.','每一对只能出现一次。')
+  };
+  function runInputs(){
+    const nt=$q('cnin').value.trim();
+    if(!/^\d+$/.test(nt)||+nt<1||+nt>7){$q('err').textContent=ERR.n;return false}
+    const r=parseCoursePairs($q('cpin').value,+nt);
+    if(r.err){$q('err').textContent=ERR[r.err];return false}
+    $q('err').textContent='';setup(+nt,r.pairs);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['cnin','cpin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('cnin').value=p[1];$q('cpin').value=fmt(p[2]);runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountCourses(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>

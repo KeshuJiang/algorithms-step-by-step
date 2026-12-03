@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Ladder · Algorithms, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Problems"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="topbar"><button id="menu" aria-label="Open problem list">☰ Problems</button><span id="toptitle"></span></div>
+    <main id="view"><div class="wrap" id="root"></div></main>
+  </div>
+</div>
+<script>window.ROOT='../';window.PROBLEM_ID='127';</script>
+<script src="../assets/nav.js"></script>
+<script>
+const T=Algo.T,UI=Algo.ui;
+const kw=t=>'<span class="kw">'+t+'</span>',nb=t=>'<span class="nb">'+t+'</span>',cm=t=>'  <span class="cm"># '+t+'</span>';
+const LADDER_CODE=[
+kw('from')+' collections '+kw('import')+' deque'+cm(T('a double-ended queue','双端队列')),
+kw('class')+' Solution:',
+'    '+kw('def')+' ladderLength(self, beginWord, endWord, wordList):',
+'        wordSet = '+nb('set')+'(wordList)'+cm(T('O(1) "is this a word?" checks','O(1) 判断“是不是列表里的词”')),
+'        '+kw('if')+' '+nb('len')+'(wordSet) == '+nb('0')+' '+kw('or')+' endWord '+kw('not in')+' wordSet:',
+'            '+kw('return')+' '+nb('0')+cm(T('the ladder must end on a listed word','阶梯必须停在列表里的词上')),
+'        mapping = {beginWord: '+nb('1')+'}'+cm(T('word -> ladder length; also "visited"','词 -> 阶梯长度；同时充当“已访问”')),
+'        queue = deque([beginWord])',
+'        '+kw('while')+' queue:',
+'            word = queue.popleft()'+cm(T('take from the front','从队头取出')),
+'            path = mapping[word]',
+'            '+kw('for')+' i '+kw('in')+' '+nb('range')+'('+nb('len')+'(word)):'+cm(T('each letter position','每个字母位置')),
+'                word_list = '+nb('list')+'(word)'+cm(T('strings cannot be changed in place','字符串不能原地修改')),
+'                '+kw('for')+' j '+kw('in')+' '+nb('range')+'('+nb('26')+'):',
+'                    word_list[i] = '+nb('chr')+'('+nb('ord')+'('+nb("'a'")+') + j)'+cm(T("'a', 'b', ..., 'z'","'a'、'b'、…、'z'")),
+'                    newWord = '+nb("''")+'.join(word_list)',
+'                    '+kw('if')+' newWord == endWord:',
+'                        '+kw('return')+' path + '+nb('1')+cm(T('first arrival = shortest','第一次到达就是最短')),
+'                    '+kw('if')+' newWord '+kw('in')+' wordSet '+kw('and')+' newWord '+kw('not in')+' mapping:',
+'                        mapping[newWord] = path + '+nb('1'),
+'                        queue.append(newWord)'+cm(T('add to the back','加到队尾')),
+'        '+kw('return')+' '+nb('0')+cm(T('queue empty: endWord unreachable','队列空了：无法到达 endWord'))
+];
+
+const LADDER_TEMPLATE=
+'<div class="eyebrow">'+T('Graph Theory','图论')+' · LeetCode 127</div>'+
+'<h1>'+T('Word ladder','单词接龙')+'</h1>'+
+UI.statement(T('A <b>transformation sequence</b> from <code>beginWord</code> to <code>endWord</code> is a list of words where each word differs from the next by exactly one letter, and every word after <code>beginWord</code> is in <code>wordList</code>. (<code>beginWord</code> itself does not have to be in the list.) Return the <b>number of words</b> in the shortest such sequence, or <code>0</code> if there is none.','从 <code>beginWord</code> 到 <code>endWord</code> 的<b>转换序列</b>是一串单词：相邻两个词恰好相差一个字母，并且 <code>beginWord</code> 之后的每个词都在 <code>wordList</code> 中（<code>beginWord</code> 本身不必在列表里）。返回最短转换序列中的<b>单词个数</b>；如果不存在，返回 <code>0</code>。'),
+  {input:'beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log","cog"]',output:'5',explain:T('"hit" → "hot" → "dot" → "dog" → "cog" has 5 words.','"hit" → "hot" → "dot" → "dog" → "cog" 共 5 个词。')})+
+UI.approach_(T('<b>Breadth-first search on an implicit graph.</b> Think of every word as a node, with an edge between two words that differ in one letter. We never build the edges: from a word we generate all its one-letter changes (each position × 26 letters) and keep the ones in <b>wordSet</b>. BFS visits words in order of distance, like ripples: first everything 1 change away, then 2, and so on. So the first time it reaches <b>endWord</b>, that ladder is a shortest one. <b>mapping</b> stores each word\'s ladder length and also marks it visited, so no word is queued twice. Each word is popped at most once and tries L × 26 candidates: about O(N · L · 26) set lookups for N words of length L.','<b>在隐式图上做广度优先搜索。</b>把每个词看成一个节点，相差一个字母的两个词之间有一条边。我们并不真的建边：从一个词出发，生成它所有只改一个字母的变体（每个位置 × 26 个字母），只保留在 <b>wordSet</b> 里的。BFS 像水波一样按距离访问：先是改 1 次能到的词，再是改 2 次的，依此类推。所以第一次到达 <b>endWord</b> 时，走的就是最短阶梯。<b>mapping</b> 记录每个词的阶梯长度，同时标记它已访问，所以没有词会进队两次。每个词最多出队一次、尝试 L × 26 个候选：N 个长度为 L 的词，大约 O(N · L · 26) 次集合查询。'))+
+'<div class="legend">'+T('<span><b>Orange</b> = word just taken from the queue</span><span><b>Blue</b> = waiting in the queue</span><span><b>Green</b> = already explored</span><span><b>Ringed</b> = one-letter neighbours found at this position</span><span><b>Columns</b> = ladder length (BFS level)</span><span><b>Faint lines</b> = words one letter apart</span>','<span><b>橙色</b> = 刚从队列取出的词</span><span><b>蓝色</b> = 在队列中等待</span><span><b>绿色</b> = 已探索</span><span><b>带圈</b> = 在这个位置找到的相差一个字母的邻居</span><span><b>每一列</b> = 阶梯长度（BFS 层）</span><span><b>浅色线</b> = 相差一个字母的两个词</span>')+'</div>'+
+'<div class="card stagecard"><div id="fit"><div id="stage"></div></div></div>'+
+'<div class="bar"><i id="prog"></i></div>'+
+'<div class="controls">'+
+ '<button id="prev" aria-label="'+UI.prevAria+'">'+UI.back+'</button>'+
+ '<button id="play" class="primary">'+UI.play+'</button>'+
+ '<button id="next" aria-label="'+UI.nextAria+'">'+UI.next+'</button>'+
+ '<button id="reset">'+UI.reset+'</button>'+
+ '<select id="speed" aria-label="'+UI.speed+'"><option value="2">0.5×</option><option value="1" selected>1×</option><option value="0.5">2×</option></select>'+
+ '<span class="spacer"></span><span class="stepno" id="stepno"></span>'+
+'</div>'+
+'<div class="grid">'+
+ '<div class="code" aria-label="'+UI.code+'"><div class="lang">python</div><pre id="code"></pre></div>'+
+ '<div class="side">'+
+  '<div class="card state"><div><small>word</small><strong id="vword" class="wlsm">–</strong></div><div><small>path</small><strong id="vpath">–</strong></div><div><small>len(queue)</small><strong id="vlen">–</strong></div></div>'+
+  '<div class="card say" id="say" aria-live="polite"></div>'+
+ '</div>'+
+'</div>'+
+'<div class="card custom">'+
+ '<div style="width:100%"><div class="presets" id="presets"></div></div>'+
+ '<div><label for="bin">beginWord</label><input id="bin" style="width:110px" value="hit"></div>'+
+ '<div><label for="ein">endWord</label><input id="ein" style="width:110px" value="cog"></div>'+
+ '<div><label for="lin">wordList</label><input id="lin" style="width:360px" value="hot, dot, dog, lot, log, cog"></div>'+
+ '<button id="run" class="primary">'+UI.run+'</button>'+
+ '<div class="err" id="err"></div>'+
+'</div>';
+
+/* ---------- pure helpers (no DOM), easy to test ---------- */
+
+/* Parse the three inputs. Returns {begin, end, list} or {error}. */
+function parseLadder(b,e,l){
+  const clean=t=>String(t).trim().replace(/^["'“”]+|["'“”]+$/g,'').trim();
+  const begin=clean(b).toLowerCase(),end=clean(e).toLowerCase();
+  let t=String(l).trim();
+  if(t.startsWith('['))t=t.slice(1);
+  if(t.endsWith(']'))t=t.slice(0,-1);
+  const list=t.split(/[\s,]+/).map(clean).filter(x=>x!=='').map(x=>x.toLowerCase());
+  const ok=w=>/^[a-z]{2,5}$/.test(w);
+  if(!ok(begin)||!ok(end)||!list.every(ok))return {error:'bad'};
+  if(list.length<1||list.length>10)return {error:'count'};
+  if(end.length!==begin.length||list.some(w=>w.length!==begin.length))return {error:'len'};
+  if(begin===end)return {error:'same'};
+  return {begin,end,list};
+}
+
+/* Step generator: simulates the Python code exactly (BFS order, a..z order).
+   Each step: line, tag, msg, set (wordSet or null), queue, mapping [[word,len]...] in insertion order,
+   parent {child: parent}, popped [words popped so far, incl. cur], cur, path, pos, cand [{w,k}],
+   result, ladder (array of words) and done. */
+function buildLadderSteps(beginWord,endWord,wordList){
+  const Q=w=>'<b>"'+w+'"</b>';
+  const out=[];
+  let st={line:2,tag:'',msg:'',set:null,queue:[],mapping:[],parent:{},popped:[],cur:null,path:null,pos:null,cand:[],result:null,ladder:null,done:false};
+  const push=p=>{st={...st,...p};out.push(st)};
+  push({line:2,tag:T('The problem','题目'),msg:T('Turn '+Q(beginWord)+' into '+Q(endWord)+' by changing <b>one letter at a time</b>, where every new word must be in <b>wordList</b>. We want the number of words in the shortest such ladder, or 0 if there is none.','把 '+Q(beginWord)+' 变成 '+Q(endWord)+'：<b>每次只改一个字母</b>，而且每个新词都必须在 <b>wordList</b> 里。求最短阶梯中的单词个数；如果不存在，返回 0。')});
+  const wordSet=[...new Set(wordList)];
+  const dup=wordSet.length<wordList.length;
+  push({line:3,tag:T('Set','集合'),set:wordSet,msg:T('<b>set(wordList)</b> turns the list into a set'+(dup?' (the duplicate is dropped)':'')+': {'+wordSet.join(', ')+'}. Asking <code>x in wordSet</code> takes O(1) time on average, because a set finds a word by its hash instead of scanning every element like a list would.','<b>set(wordList)</b> 把列表变成集合'+(dup?'（重复的词被去掉）':'')+'：{'+wordSet.join(', ')+'}。在集合里问 <code>x in wordSet</code> 平均只要 O(1) 时间，因为集合按哈希值直接定位，而列表要一个个比对。')});
+  const missing=wordSet.length===0||!wordSet.includes(endWord);
+  push({line:4,tag:T('Check','检查'),msg:missing
+    ?T('Is wordSet empty, or is endWord missing from it? '+Q(endWord)+' is <b>not in</b> wordSet. Every word after beginWord must come from the list, so no ladder can end on '+Q(endWord)+'.','wordSet 是空的，或者 endWord 不在里面吗？'+Q(endWord)+' <b>不在</b> wordSet 中。beginWord 之后的每个词都必须来自列表，所以没有阶梯能停在 '+Q(endWord)+' 上。')
+    :T('Is wordSet empty, or is endWord missing from it? No: wordSet has '+wordSet.length+' word'+(wordSet.length>1?'s':'')+' and contains '+Q(endWord)+', so a ladder is possible. (<code>or</code> stops early: if the left side were True, Python would not even evaluate the right side.)','wordSet 是空的，或者 endWord 不在里面吗？都不是：wordSet 有 '+wordSet.length+' 个词，并且包含 '+Q(endWord)+'，所以有可能存在阶梯。（<code>or</code> 会提前结束：如果左边已经是 True，Python 根本不会计算右边。）')});
+  if(missing){
+    push({line:5,tag:T('Done','完成'),result:0,done:true,msg:T('Return <b>0</b>: there is no ladder.','返回 <b>0</b>：不存在这样的阶梯。')});
+    return out;
+  }
+  const map=new Map([[beginWord,1]]);
+  const mapArr=()=>[...map.entries()];
+  push({line:6,tag:T('Setup','初始化'),mapping:mapArr(),msg:T('<b>mapping</b> is a dict from a word to the length of the ladder that reaches it. {"'+beginWord+'": 1} says: the ladder that is just '+Q(beginWord)+' has 1 word. It also works as the <b>visited</b> set: a word gets an entry the first time BFS reaches it, and is never added again.','<b>mapping</b> 是一个字典：词 → 到达它的阶梯长度。{"'+beginWord+'": 1} 表示：只有 '+Q(beginWord)+' 的阶梯有 1 个词。它同时充当<b>已访问</b>集合：一个词在 BFS 第一次到达它时写入，之后不会再写。')});
+  const queue=[beginWord];
+  push({line:7,tag:T('Setup','初始化'),queue:queue.slice(),msg:T('<b>deque([beginWord])</b> creates a double-ended queue holding '+Q(beginWord)+'. <code>append</code> adds at the back and <code>popleft</code> removes from the front, both in O(1) (a list\'s <code>pop(0)</code> would shift every element, O(n)). The queue holds words whose neighbours we still have to explore.','<b>deque([beginWord])</b> 创建一个双端队列，里面放着 '+Q(beginWord)+'。<code>append</code> 加到队尾，<code>popleft</code> 从队头取出，都是 O(1)（列表的 <code>pop(0)</code> 要把所有元素往前挪，是 O(n)）。队列里放的是还要去探索邻居的词。')});
+  const parent={};
+  const popped=[];
+  let firstPop=true,firstPos=true,firstNew=true;
+  const ALPHA='abcdefghijklmnopqrstuvwxyz';
+  while(queue.length){
+    const word=queue.shift();popped.push(word);
+    push({line:9,tag:T('Pop','出队'),cur:word,path:null,pos:null,cand:[],queue:queue.slice(),popped:popped.slice(),msg:(firstPop?T('<b>while queue</b> runs as long as the queue is not empty (an empty deque counts as False). ','<b>while queue</b>：只要队列不空就继续（空的 deque 算作 False）。'):'')+T('<b>queue.popleft()</b> takes '+Q(word)+' from the front.'+(firstPop?' Words leave in the order they arrived, so every word of ladder length k is explored before any word of length k + 1.':''),'<b>queue.popleft()</b> 从队头取出 '+Q(word)+'。'+(firstPop?'词按进队的顺序出队，所以长度为 k 的词都会先于长度为 k + 1 的词被探索。':''))});
+    firstPop=false;
+    const path=map.get(word);
+    push({line:10,tag:T('Length','长度'),path,msg:T('path = mapping["'+word+'"] = <b>'+path+'</b>: the shortest ladder from '+Q(beginWord)+' to '+Q(word)+' has '+path+' word'+(path>1?'s':'')+'.','path = mapping["'+word+'"] = <b>'+path+'</b>：从 '+Q(beginWord)+' 到 '+Q(word)+' 的最短阶梯有 '+path+' 个词。')});
+    for(let i=0;i<word.length;i++){
+      const cands=[];let endHit=false;
+      for(let j=0;j<26;j++){
+        const nw=word.slice(0,i)+ALPHA[j]+word.slice(i+1);
+        if(nw===endWord){cands.push({w:nw,k:'end'});endHit=true;break}
+        if(wordSet.includes(nw))cands.push({w:nw,k:map.has(nw)?(nw===word?'self':'seen'):'new'});
+      }
+      const pattern=word.slice(0,i)+'_'+word.slice(i+1);
+      const lab=c=>c.k==='new'?T('new','新词'):c.k==='seen'?T('already in mapping','已在 mapping 中'):c.k==='self'?T('the word itself','就是它自己'):T('the end word!','终点词！');
+      const listEn=cands.length?' In wordSet: '+cands.map(c=>Q(c.w)+' ('+lab(c)+')').join(', ')+'.':' None of them is in wordSet.';
+      const listZh=cands.length?'在 wordSet 中的有：'+cands.map(c=>Q(c.w)+'（'+lab(c)+'）').join('、')+'。':'它们都不在 wordSet 中。';
+      const intro=firstPos?T('<b>range(len(word))</b> gives i = '+[...Array(word.length).keys()].join(', ')+', one position per letter. <b>list(word)</b> splits the word into letters, list("'+word+'") = ['+word.split('').map(c=>'"'+c+'"').join(', ')+'], because a Python string cannot be changed in place. For j in range(26), <b>chr(ord(\'a\') + j)</b> is the j-th letter: ord(\'a\') = 97 is the character code of "a", and chr turns a code back into a character, so j = 0 gives chr(97) = "a", j = 2 gives chr(99) = "c", … j = 25 gives "z". <b>\'\'.join(word_list)</b> glues the letters back into one string. ','<b>range(len(word))</b> 给出 i = '+[...Array(word.length).keys()].join('、')+'，每个字母位置一个。<b>list(word)</b> 把词拆成字母：list("'+word+'") = ['+word.split('').map(c=>'"'+c+'"').join(', ')+']，因为 Python 的字符串不能原地修改。对 range(26) 中的 j，<b>chr(ord(\'a\') + j)</b> 就是第 j 个字母：ord(\'a\') = 97 是 "a" 的字符编码，chr 再把编码变回字符，所以 j = 0 得到 chr(97) = "a"，j = 2 得到 chr(99) = "c"，… j = 25 得到 "z"。<b>\'\'.join(word_list)</b> 把字母重新拼成一个字符串。'):'';
+      const stopEn=endHit?' The loop stops at '+Q(endWord)+' because the next line returns.':'';
+      const stopZh=endHit?'循环在 '+Q(endWord)+' 处结束，因为下一行就会 return。':'';
+      push({line:13,tag:T('Position '+i,'位置 '+i),pos:i,cand:cands.map(c=>c.w),msg:intro+T('Position '+i+': replace "'+word[i]+'" with each of a–z, giving the 26 words "'+pattern.replace('_','a')+'", "'+pattern.replace('_','b')+'", …, "'+pattern.replace('_','z')+'".'+listEn+stopEn,'位置 '+i+'：把 "'+word[i]+'" 依次换成 a–z，得到 26 个词 "'+pattern.replace('_','a')+'"、"'+pattern.replace('_','b')+'"、…、"'+pattern.replace('_','z')+'"。'+listZh+stopZh)});
+      firstPos=false;
+      for(const c of cands){
+        if(c.k==='new'){
+          map.set(c.w,path+1);parent[c.w]=word;queue.push(c.w);
+          push({line:19,tag:T('Enqueue','进队'),mapping:mapArr(),parent:{...parent},queue:queue.slice(),msg:(firstNew?T(Q(c.w)+' is in wordSet and <b>not in</b> mapping, so BFS reaches it for the first time. ',Q(c.w)+' 在 wordSet 中，并且<b>不在</b> mapping 里，所以这是 BFS 第一次到达它。'):'')+T('mapping["'+c.w+'"] = path + 1 = '+path+' + 1 = <b>'+(path+1)+'</b>, and queue.append("'+c.w+'") puts it at the back.'+(firstNew?' Because BFS reaches each word first along a shortest ladder, this value is final; checking "not in mapping" also keeps a word from being queued twice.':''),'mapping["'+c.w+'"] = path + 1 = '+path+' + 1 = <b>'+(path+1)+'</b>，queue.append("'+c.w+'") 把它放到队尾。'+(firstNew?'BFS 第一次到达一个词时走的一定是最短阶梯，所以这个值就是最终值；检查 "not in mapping" 也保证一个词不会进队两次。':''))});
+          firstNew=false;
+        }else if(c.k==='end'){
+          parent[endWord]=word;
+          const ladder=[endWord];let w=endWord;while(parent[w]!==undefined){w=parent[w];ladder.unshift(w)}
+          push({line:17,tag:T('Done','完成'),parent:{...parent},result:path+1,ladder,done:true,msg:T('newWord == endWord: '+Q(endWord)+' is one letter away from '+Q(word)+'. Return path + 1 = '+path+' + 1 = <b>'+(path+1)+'</b>. One shortest ladder: '+ladder.map(x=>'"'+x+'"').join(' → ')+'. BFS explores ladders in order of length, so the first ladder that reaches the end word is a shortest one.','newWord == endWord：'+Q(endWord)+' 与 '+Q(word)+' 只差一个字母。返回 path + 1 = '+path+' + 1 = <b>'+(path+1)+'</b>。一条最短阶梯：'+ladder.map(x=>'"'+x+'"').join(' → ')+'。BFS 按长度从短到长探索阶梯，所以第一条到达终点词的阶梯就是最短的。')});
+          return out;
+        }
+      }
+    }
+  }
+  push({line:21,tag:T('Done','完成'),cur:null,pos:null,cand:[],result:0,done:true,msg:T('The queue is empty: every word reachable from '+Q(beginWord)+' has been explored, and '+Q(endWord)+' was never reached. Return <b>0</b>.','队列空了：从 '+Q(beginWord)+' 能到达的词都探索完了，却始终没有到达 '+Q(endWord)+'。返回 <b>0</b>。')});
+  return out;
+}
+
+/* Layout from the final step: level columns (ladder length), plus a pool column on the right for words
+   not reached yet (all words start there, and slide into their column when BFS reaches them). */
+function layoutLadder(beginWord,endWord,wordList,steps){
+  const last=steps[steps.length-1];
+  const set=[...new Set(wordList)];
+  const nodes=[beginWord].concat(set.filter(w=>w!==beginWord));
+  if(!nodes.includes(endWord))nodes.push(endWord);
+  const level={};
+  last.mapping.forEach(([w,l])=>{level[w]=l});
+  if(last.result&&last.ladder)level[endWord]=last.result;
+  const maxL=Math.max(1,...Object.values(level));
+  const colOf={},rowOf={},count={};
+  const order=last.mapping.map(m=>m[0]);
+  if(level[endWord]!==undefined&&!order.includes(endWord))order.push(endWord);
+  order.forEach(w=>{const c=level[w]-1;count[c]=(count[c]||0);colOf[w]=c;rowOf[w]=count[c]++});
+  const pool=nodes.filter(w=>w!==beginWord);
+  const poolRow={};pool.forEach((w,k)=>{poolRow[w]=k});
+  const rows=Math.max(1,...Object.values(count),pool.length);
+  return {nodes,level,colOf,rowOf,poolRow,cols:maxL,rows};
+}
+
+function oneApart(a,b){
+  if(a.length!==b.length||a===b)return false;
+  let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;
+  return d===1;
+}
+
+function mountLadder(root){
+  const COLW=108,ROWH=44,GX=26,GY=58,NW=64;
+  const $q=id=>root.querySelector('#'+id);
+  root.innerHTML=LADDER_TEMPLATE;
+  $q('code').innerHTML=LADDER_CODE.map((l,i)=>'<div class="ln" data-l="'+i+'">'+l+'</div>').join('');
+  const stage=$q('stage'),fit=$q('fit');
+  let steps=[],cur=0,timer=null,lay=null,begin='',end='',nodeEls={},tagEls={},edges=[],qEls={},mEls={},hdEls=[],setEl,poolHd,SW=0,SH=0,PX=0,TY=0,MX=0,QSLOTS=0;
+  const NS='http://www.w3.org/2000/svg';
+
+  function setup(inp){
+    stop();
+    begin=inp.begin;end=inp.end;
+    steps=buildLadderSteps(inp.begin,inp.end,inp.list);cur=0;
+    lay=layoutLadder(inp.begin,inp.end,inp.list,steps);
+    PX=GX+lay.cols*COLW+20;                       /* pool column x */
+    const graphW=PX+COLW;
+    const graphH=GY+lay.rows*ROWH+10;
+    QSLOTS=Math.max(6,lay.nodes.length);
+    TY=graphH+34;
+    const tubeW=QSLOTS*74+16;
+    MX=Math.max(graphW,GX+86+tubeW)+30;
+    SW=MX+170;SH=Math.max(TY+64+34,40+(lay.nodes.length+1)*36);
+    let h='<div class="sqlab wlset" id="wlset" style="left:'+GX+'px;top:4px;text-align:left"></div>';
+    for(let c=0;c<lay.cols;c++)h+='<div class="sqlab wlhd" style="left:'+(GX+c*COLW)+'px;top:30px;width:'+COLW+'px">'+T('length ','长度 ')+'<b>'+(c+1)+'</b></div>';
+    h+='<div class="sqlab wlhd wlpoolhd" style="left:'+PX+'px;top:30px;width:'+COLW+'px"></div>';
+    h+='<div class="rowlabel" style="top:'+(TY+12)+'px">'+T('<b>queue</b>front →','<b>queue</b>队头 →')+'</div>';
+    h+='<div class="qtube" style="left:'+(GX+86)+'px;top:'+TY+'px;width:'+tubeW+'px"></div>';
+    h+='<div class="hhd" style="left:'+MX+'px;top:4px">mapping</div>';
+    stage.innerHTML=h;
+    setEl=stage.querySelector('#wlset');
+    hdEls=[...stage.querySelectorAll('.wlhd:not(.wlpoolhd)')];
+    poolHd=stage.querySelector('.wlpoolhd');
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lsvg');svg.setAttribute('width',SW);svg.setAttribute('height',SH);stage.appendChild(svg);
+    edges=[];
+    for(let a=0;a<lay.nodes.length;a++)for(let b=a+1;b<lay.nodes.length;b++){
+      if(!oneApart(lay.nodes[a],lay.nodes[b]))continue;
+      const p=document.createElementNS(NS,'path');p.setAttribute('class','tedge wledge');p.setAttribute('fill','none');svg.appendChild(p);
+      edges.push({a:lay.nodes[a],b:lay.nodes[b],el:p});
+    }
+    nodeEls={};tagEls={};qEls={};mEls={};
+    lay.nodes.forEach(w=>{
+      const e=document.createElement('div');e.className='hent wlnode';e.innerHTML='<span class="hk">'+w+'</span>';stage.appendChild(e);nodeEls[w]=e;
+      if(w===begin||w===end){
+        const t=document.createElement('div');t.className='sqlab wltag';t.textContent=w===begin?'begin':'end';stage.appendChild(t);tagEls[w]=t;
+      }
+      const q=document.createElement('div');q.className='hent wlnode wlq';q.innerHTML='<span class="hk">'+w+'</span>';q.style.opacity=0;stage.appendChild(q);qEls[w]=q;
+      const m=document.createElement('div');m.className='hent wlmap';m.innerHTML='<span class="hk">'+w+'</span><span class="hv"></span>';m.style.opacity=0;stage.appendChild(m);mEls[w]=m;
+    });
+    doFit();render(0);
+  }
+
+  function doFit(){
+    const cw=fit.clientWidth,sc=Math.min(1,cw/SW);
+    stage.style.width=SW+'px';stage.style.height=SH+'px';
+    stage.style.transform='scale('+sc+')';
+    fit.style.height=(SH*sc)+'px';
+  }
+
+  /* Centre of word w at step s. */
+  function pos(w,s){
+    const placed=w===begin||s.mapping.some(m=>m[0]===w)||(w===end&&s.ladder);
+    if(placed&&lay.colOf[w]!==undefined)return {x:GX+lay.colOf[w]*COLW+COLW/2,y:GY+lay.rowOf[w]*ROWH+ROWH/2,placed:true};
+    return {x:PX+COLW/2,y:GY+(lay.poolRow[w]||0)*ROWH+ROWH/2,placed:false};
+  }
+
+  function render(k){
+    const s=steps[k];cur=k;
+    const inQ=new Set(s.queue),popped=new Set(s.popped),cand=new Set(s.cand),ladder=s.ladder?new Set(s.ladder):null;
+    const P={};
+    lay.nodes.forEach(w=>{
+      const p=pos(w,s);P[w]=p;
+      const e=nodeEls[w];
+      let c='hent wlnode';
+      const missingEnd=w===end&&!(s.set||[]).includes(end)&&s.set!==null;
+      if(ladder){c+=ladder.has(w)?' ok':' wldim'}
+      else if(s.cur===w)c+=' act';
+      else if(inQ.has(w))c+=' wlq';
+      else if(popped.has(w))c+=' ok';
+      else if(s.done)c+=' wldim';
+      if(cand.has(w)&&!ladder)c+=' new';
+      if(missingEnd)c+=' wlmiss';
+      if(s.set===null&&w!==begin)c+=' wlhide';
+      e.className=c;
+      e.style.transform='translate('+(p.x-NW/2)+'px,'+(p.y-15)+'px)';
+      if(tagEls[w]){tagEls[w].style.transform='translate('+(p.x-NW/2)+'px,'+(p.y+16)+'px)';tagEls[w].style.opacity=(s.set===null&&w!==begin)?0:1}
+    });
+    edges.forEach(ed=>{
+      const pa=P[ed.a],pb=P[ed.b];
+      const tree=(s.parent[ed.b]===ed.a&&(pb.placed))||(s.parent[ed.a]===ed.b&&(pa.placed));
+      const act=s.cur&&!s.done&&((ed.a===s.cur&&cand.has(ed.b))||(ed.b===s.cur&&cand.has(ed.a)));
+      const show=act||(pa.placed&&pb.placed);
+      let c='tedge wledge';
+      if(ladder){const ia=s.ladder.indexOf(ed.a),ib=s.ladder.indexOf(ed.b);c+=(ia>=0&&ib>=0&&Math.abs(ia-ib)===1)?' ok':' dim'}
+      else if(act)c+=' act';
+      else if(tree)c+=' ok';
+      else c+=' dim';
+      ed.el.setAttribute('class',c);
+      ed.el.style.opacity=show?'':0;
+      let d;
+      if(Math.abs(pa.x-pb.x)<1){const bx=pa.x-42;d='M'+pa.x+' '+pa.y+' Q'+bx+' '+((pa.y+pb.y)/2)+' '+pb.x+' '+pb.y}
+      else d='M'+pa.x+' '+pa.y+' L'+pb.x+' '+pb.y;
+      ed.el.setAttribute('d',d);
+    });
+    /* queue chips */
+    lay.nodes.forEach(w=>{
+      const q=qEls[w],slot=s.queue.indexOf(w);
+      if(slot>=0){q.style.opacity=1;q.style.transform='translate('+(GX+86+8+slot*74)+'px,'+(TY+17)+'px)'}
+      else if(s.cur===w&&!s.done){q.style.opacity=0;q.style.transform='translate('+(GX+86+8-80)+'px,'+(TY+17)+'px)'}
+      else{q.style.opacity=0;q.style.transform='translate('+(GX+86+8+Math.min(s.queue.length,QSLOTS)*74)+'px,'+(TY+17)+'px)'}
+    });
+    /* mapping chips */
+    const ms=s.mapping.slice();
+    if(s.ladder&&!ms.some(m=>m[0]===end))ms.push([end,s.result,'ret']);
+    lay.nodes.forEach(w=>{mEls[w].style.opacity=0});
+    ms.forEach((m,i)=>{
+      const e=mEls[m[0]];if(!e)return;
+      e.style.opacity=1;
+      e.querySelector('.hv').textContent=(m[2]?'return ':'→ ')+m[1];
+      e.style.transform='translate('+MX+'px,'+(30+i*36)+'px)';
+      const fresh=(s.line===19&&i===s.mapping.length-1)||(s.line===6&&i===0)||(m[2]==='ret');
+      e.className='hent wlmap'+(fresh?' new':'')+(m[2]?' ok':(s.cur===m[0]&&!s.done?' act':''));
+    });
+    /* set line, headers */
+    setEl.innerHTML=s.set?'wordSet = {'+s.set.map(w=>'<b>'+w+'</b>').join(', ')+'}':'';
+    hdEls.forEach((h,c)=>{h.style.opacity=(c===0||s.mapping.some(m=>lay.colOf[m[0]]===c)||(s.ladder&&lay.colOf[end]===c))?1:0});
+    poolHd.innerHTML=s.set===null?'':(s.done?T('not reached','未到达'):T('not reached yet','尚未到达'));
+    root.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',+l.dataset.l===s.line));
+    $q('vword').textContent=s.cur&&!s.done?'"'+s.cur+'"':'–';
+    $q('vpath').textContent=s.path===null||s.done?(s.done&&s.result!==null?s.result:'–'):s.path;
+    const vl=$q('vlen');const prev=vl.textContent;vl.textContent=s.line<7?'–':s.queue.length;
+    if(prev!==vl.textContent){vl.classList.add('pop');setTimeout(()=>vl.classList.remove('pop'),500)}
+    $q('say').innerHTML='<span class="tag">'+s.tag+'</span>'+s.msg;
+    $q('stepno').textContent=UI.step(k+1,steps.length);
+    $q('prog').style.width=(steps.length>1?k/(steps.length-1)*100:100)+'%';
+    $q('prev').disabled=k===0;$q('next').disabled=k===steps.length-1;
+    $q('prev').style.opacity=k===0?.45:1;$q('next').style.opacity=k===steps.length-1?.45:1;
+    $q('play').textContent=timer?UI.pause:(k===steps.length-1?UI.replay:UI.play);
+  }
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+  function tick(){
+    if(cur>=steps.length-1){stop();render(cur);return}
+    render(cur+1);
+    timer=setTimeout(tick,500*parseFloat($q('speed').value));
+  }
+  $q('play').onclick=()=>{
+    if(timer){stop();render(cur);return}
+    if(cur>=steps.length-1){render(0)}
+    timer=setTimeout(tick,300);render(cur);
+  };
+  $q('next').onclick=()=>{stop();if(cur<steps.length-1)render(cur+1)};
+  $q('prev').onclick=()=>{stop();if(cur>0)render(cur-1)};
+  $q('reset').onclick=()=>{stop();render(0)};
+
+  const onKey=e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){$q('next').click()}
+    else if(e.key==='ArrowLeft'){$q('prev').click()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$q('play').click()}
+  };
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',doFit);
+
+  const PRESETS=[
+    [T('Classic','经典'),'hit','cog',['hot','dot','dog','lot','log','cog']],
+    [T('End word missing','终点词不在列表中'),'hit','cog',['hot','dot','dog','lot','log']],
+    [T('Unreachable','无法到达'),'hit','cog',['hot','dot','lot','cog']],
+    [T('Several ladders','多条最短阶梯'),'red','tax',['ted','tex','red','tax','tad','den','rex','pee']],
+    [T('Two words','只有两个词'),'hit','hot',['hot']]
+  ];
+  const ERR={
+    bad:T('Use only lowercase letters a–z, 2 to 5 letters per word, with the words in wordList separated by commas.','只能使用小写字母 a–z，每个词 2 到 5 个字母，wordList 中的词用逗号分隔。'),
+    count:T('wordList needs 1 to 10 words.','wordList 需要 1 到 10 个词。'),
+    len:T('All words, including beginWord and endWord, must have the same length.','所有词（包括 beginWord 和 endWord）长度必须相同。'),
+    same:T('beginWord and endWord must be different words.','beginWord 和 endWord 必须是不同的词。')
+  };
+  function runInputs(){
+    const r=parseLadder($q('bin').value,$q('ein').value,$q('lin').value);
+    if(r.error){$q('err').textContent=ERR[r.error];return false}
+    $q('err').textContent='';setup(r);return true;
+  }
+  $q('run').onclick=()=>{root.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));runInputs()};
+  ['bin','ein','lin'].forEach(id=>$q(id).addEventListener('input',()=>$q('err').textContent=''));
+  PRESETS.forEach((p,k)=>{
+    const b=document.createElement('button');b.textContent=p[0];if(k===0)b.classList.add('sel');
+    b.onclick=()=>{
+      root.querySelectorAll('.presets button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+      $q('bin').value=p[1];$q('ein').value=p[2];$q('lin').value=p[3].join(', ');runInputs();
+    };
+    $q('presets').appendChild(b);
+  });
+  runInputs();
+
+  return ()=>{stop();document.removeEventListener('keydown',onKey);window.removeEventListener('resize',doFit)};
+}
+
+const demo = mountLadder(document.getElementById('root'));
+Algo.finish();
+</script>
+</body>
+</html>
